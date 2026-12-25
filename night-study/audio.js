@@ -90,12 +90,12 @@ const Snd = (() => {
     [110, 116.6, 155.6, 164.9, 233.2].forEach(q => { const o = osc('sawtooth', q, t); chain(o, g(0.13), cf); });
     chain(cf, trem, L.chase, bus);
     // 她的歌聲
-    L.pan = dst([0, 1.5, 0], 0.8, 3.4);
+    L.pan = dst([0, 1.5, 0], 0.7, 5); L.pan.rolloffFactor = 1.1;
     L.hum = g(0); L.occ = f('lowpass', 2400);
     L.o1 = osc('sawtooth', 330, t); L.o2 = osc('triangle', 330, t);
     const vib = osc('sine', 5.1, t), va = g(4.5); vib.connect(va); va.connect(L.o1.frequency); va.connect(L.o2.frequency);
     L.note = g(0);
-    const h1 = f('bandpass', 420, 3), h2 = f('bandpass', 1050, 7), a1 = g(1.5), a2 = g(0.35), a3 = g(0.5);
+    const h1 = f('bandpass', 640, 2.2), h2 = f('bandpass', 1350, 5), a1 = g(1.4), a2 = g(0.8), a3 = g(0.6);
     chain(L.o1, h1, a1, L.note); chain(L.o1, h2, a2, L.note); chain(L.o2, a3, L.note);
     const br = g(0.03); chain(nz(t), f('bandpass', 1900, 1.5), br, L.note);
     chain(L.note, L.hum, L.occ, L.pan);
@@ -105,26 +105,28 @@ const Snd = (() => {
   }
   function ramp(p, v, s = 0.3) { if (c) p.setTargetAtTime(v, now(), s); }
 
-  /* ---- 哼歌：原創小調旋律 ---- */
-  const TUNE = [[0, 2], [3, 1], [2, 1], [0, 2], [-5, 2], [-2, 1], [0, 1], [2, 2], [0, 3], [null, 1], [3, 2], [5, 1], [3, 1], [2, 2], [-2, 2], [0, 1], [-2, 1], [-5, 2], [-7, 3], [null, 3]];
-  let ti = 0, tn = 0, humOn = false;
-  let lastHum = null;
+  /* ---- 哼歌：原創小調旋律。要聽起來像一個人，不能像配樂 ----
+     一句一句唱，句子之間換氣；音會往上滑、拍子不準、偶爾走音 */
+  const TUNE = [
+    [[0, 2], [3, 1], [2, 1], [0, 2], [-5, 3]], [[-2, 1], [0, 1], [2, 2], [0, 3]],
+    [[3, 2], [5, 1], [3, 1], [2, 2], [-2, 3]], [[0, 1], [-2, 1], [-5, 2], [-7, 4]]
+  ];
+  let ph = 0, ti = 0, tn = 0, humOn = false, lastHum = null;
+  function breath(t, d, v, out) { const a = g(0), b = f('bandpass', 1500, 1.6); b.frequency.setValueAtTime(1300, t); b.frequency.linearRampToValueAtTime(2700, t + d); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(v, t + d * 0.75); a.gain.exponentialRampToValueAtTime(0.0001, t + d); chain(nz(t, d + 0.05), b, a, out); }
   function humTick(on, x, y, z, blocked, gain = 1) {
     if (!c) return; lastHum = [on, x, y, z, blocked, gain];
     setP(L.pan, x, y, z);
-    if (on !== humOn) { humOn = on; ramp(L.hum.gain, on ? 1.7 * gain : 0, on ? 0.6 : 0.04); }
-    L.occ.frequency.setTargetAtTime(blocked ? 750 : 3000, now(), 0.2);
-    if (on && now() > tn) {
-      const [s, b] = TUNE[ti]; ti = (ti + 1) % TUNE.length; const d = b * 0.46, t = now();
-      if (s === null) L.note.gain.setTargetAtTime(0, t, 0.12);
-      else {
-        const q = 329.6 * Math.pow(2, (s - 2) / 12) * (1 + (Math.random() - 0.5) * 0.012);
-        L.o1.frequency.setTargetAtTime(q, t, 0.05); L.o2.frequency.setTargetAtTime(q, t, 0.05);
-        L.note.gain.setTargetAtTime(0.34, t, 0.08); L.note.gain.setTargetAtTime(0.2, t + d * 0.6, 0.15);
-      }
-      tn = t + d;
-    }
+    if (on !== humOn) { humOn = on; if (on) { ti = 0; tn = now() + 0.25; L.note.gain.setTargetAtTime(0, now(), 0.02); } ramp(L.hum.gain, on ? 1.7 * gain : 0, on ? 0.12 : 0.012); } // 停的時候是硬生生斷掉
+    L.occ.frequency.setTargetAtTime(blocked ? 1700 : 4200, now(), 0.2);
+    if (!on || now() < tn) return;
+    const line = TUNE[ph], t = now();
+    if (ti >= line.length) { L.note.gain.setTargetAtTime(0, t, 0.05); breath(t + 0.16, 0.55, 0.5, L.hum); ph = (ph + 1) % TUNE.length; ti = 0; tn = t + 0.86 + Math.random() * 0.25; return; }
+    const [s, b] = line[ti++], d = b * 0.4 * (0.88 + Math.random() * 0.3), off = Math.random() < 0.12 ? -0.45 : (Math.random() - 0.5) * 0.3, q = 523.3 * Math.pow(2, (s - 2 + off) / 12), last = ti === line.length;
+    for (const o of [L.o1, L.o2]) { o.frequency.cancelScheduledValues(t); o.frequency.setTargetAtTime(q * 0.955, t, 0.015); o.frequency.setTargetAtTime(q, t + 0.05, 0.06); if (last) o.frequency.setTargetAtTime(q * 0.93, t + d * 0.7, 0.18); }
+    L.note.gain.cancelScheduledValues(t); L.note.gain.setTargetAtTime(0.1, t, 0.02); L.note.gain.setTargetAtTime(0.28 + Math.random() * 0.12, t + 0.05, 0.05); L.note.gain.setTargetAtTime(last ? 0.02 : 0.15, t + d * 0.6, last ? 0.2 : 0.12);
+    tn = t + d;
   }
+  function gasp(pos) { if (!c) return; const t = now(), d = dst(pos, 0.5, 4); breath(t + 0.08, 0.34, 1.9, d); const o = osc('sine', 58, t, t + 1), a = g(0); o.frequency.exponentialRampToValueAtTime(31, t + 0.8); env(a, t, 0.01, 0.7, 0.8); chain(o, a, bus); }
 
   /* ---- 廣播數數：用共振峰拼出國語數字 ---- */
   const DIG = {
@@ -227,7 +229,7 @@ const Snd = (() => {
     else { l.setPosition(x, y, z); l.setOrientation(fx, 0, fz, 0, 1, 0); }
   }
   return {
-    init, listener, humTick, tick, num, bell, step, door, knock, paper, click, beep, rattle: chain_, thunder, sting, swell, scream, heart, whisper, piano, ball, drip, pad,
+    init, listener, humTick, gasp, tick, num, bell, step, door, knock, paper, click, beep, rattle: chain_, thunder, sting, swell, scream, heart, whisper, piano, ball, drip, pad,
     get ok() { return !!c; }, get live() { return !!c && c.state === 'running'; },
     humKeep() { if (lastHum) humTick(...lastHum); },
     setVol(v) { vol = v; if (c) master.gain.setTargetAtTime(v, now(), 0.05); },
