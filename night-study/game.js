@@ -15,9 +15,9 @@ const PAGES = [
 ];
 const NAMES = ['許念慈', '林念雨', '許念雨', '許思雨'];
 const DIFF = [
-  { n: '膽小', d: '她走得比較慢，被抓到可以一直重來，還會告訴你缺頁在哪一間。', sp: 0.84, see: 0.65, lives: 99, bat: 330, rc: [110, 150] },
-  { n: '普通', d: '被她點到三次就結束。', sp: 1, see: 1, lives: 3, bat: 250, rc: [80, 115] },
-  { n: '惡夢', d: '只有一次機會。她更快，電池更少，沒有任何提示。', sp: 1.13, see: 1.4, lives: 1, bat: 150, rc: [60, 85] }
+  { n: '膽小', d: '她走得比較慢，躲進櫃子一定安全，被抓到可以一直重來，還會告訴你缺頁在哪一間。', sp: 0.84, see: 0.65, lives: 99, near: 0, bat: 330, rc: [110, 150] },
+  { n: '普通', d: '被她點到三次就結束。', sp: 1, see: 1, lives: 3, near: 2, bat: 250, rc: [80, 115] },
+  { n: '惡夢', d: '只有一次機會。她更快，電池更少，沒有任何提示。', sp: 1.13, see: 1.4, lives: 1, near: 4, bat: 150, rc: [60, 85] }
 ];
 const ENDS = {
   out: ['放學', '你跑出校門，一路沒有回頭。\n\n隔天晚上，二年二班照常晚自習。\n老師點名：應到三十一，實到三十一。\n你舉手說，老師，少唸一個。\n\n沒有人看你。'],
@@ -158,14 +158,14 @@ function toggle() { if (P.hide) return; P.light = !P.light; Snd.click(); }
 let cur = null, hold = 0;
 function targets() {
   const o = [], add = (x, y, z, label, fn, r = 1.75, h = 0) => o.push({ x, y, z, label, fn, r, hold: h }), r = G.run;
-  if (P.hide) return [{ label: '出去', fn: unhide, r: 9, force: 1 }];
+  if (P.hide) return [{ label: GH.st === 'look' || GH.st === 'chase' || (GH.st === 'patrol' && !P.far && GH.d < 16) ? '出去（她在附近）' : '出去', fn: () => { if (G.t - P.hideT > 0.6) unhide(); }, r: 9, force: 1 }]; // 連按兩下不會又跑出來
   pages.forEach((m, i) => m.visible && add(m.position.x, m.position.y, m.position.z, '撿起缺頁', () => takePage(i), 1.9));
   batts.forEach((m, i) => m.visible && add(m.position.x, m.position.y, m.position.z, '拿電池', () => { m.visible = false; r.bt[i] = 1; r.bat = Math.min(1, r.bat + 0.55); r.fl.bat = 1; Snd.click(900); sub('手電筒電量補充了。', 2.2); save(); }, 1.9));
   if (noteM.visible) add(noteM.position.x, 0.76, noteM.position.z, '看守則', () => showNote(NOTE, '', () => { if (!r.fl.note) { r.fl.note = 1; save(); r.last = r.time; goal(); if (!document.body.classList.contains('touch')) sub('W A S D 走路　Shift 跑　F 手電筒　Tab 書包', 6); } }), 1.9);
   add(rollM.position.x, 1.07, rollM.position.z, '翻點名簿', () => { if (nPages() < 4) showNote({ t: '二年二班　點名簿', b: '一號到三十一號，每一格都蓋了章。\n\n三十二號那一格是空的。\n後面有四頁被撕掉了。' }); else { Snd.paper(); open('rollb'); } }, 1.8);
   world.doors.forEach(d => add(d.x, 1.2, d.z, d.want ? '關門' : '開門', () => { if (d.iron && G.stuck > G.t) { Snd.knock([d.x, 1.2, d.z], 2); sub('門從外面卡住了。', 2); return; } d.want = d.want ? 0 : 1; Snd.door([d.x, 1.2, d.z]); G.noise = Math.max(G.noise, 7); }, 1.7));
   world.stalls.forEach(s => add(s.x, 1.1, s.z, s.want ? '關上' : '推開', () => { s.want = s.want ? 0 : 1; Snd.door([s.x, 1.1, s.z]); if (s.i === 3 && s.want && !r.fl.stall) { r.fl.stall = 1; after(0.7, () => { Snd.whisper([s.x - 1, 1.2, s.z]); sub('「……有人。」', 2.4); }); } }, 1.5));
-  world.lockers.forEach(l => add(l.x + l.fx * 0.25, 1.35, l.z + l.fz * 0.25, '躲進去', () => hide(l), 1.5));
+  const tooNear = watched(); world.lockers.forEach(l => add(l.x + l.fx * 0.25, 1.35, l.z + l.fz * 0.25, tooNear ? '躲進去（她太近，會被看到）' : '躲進去', () => hide(l), 1.5));
   add(world.gatePos[0], 1.1, world.gatePos[2], r.key ? '開鎖（按住）' : '檢查大門', () => { if (!r.key) { Snd.rattle([22.5, 1.1, 34]); if (!r.fl.gate) { r.fl.gate = 1; save(); wake(); } sub('鐵鍊上了鎖。鑰匙在教務處的鑰匙箱裡。', 3.4); G.noise = 8; } }, 1.9, r.key ? 3.6 : 0);
   if (!r.key) add(world.keybox[0], 1.5, world.keybox[2], '鑰匙箱', () => { if (!r.fl.box) { r.fl.box = 1; save(); wake(); } $('kc').textContent = r.got.map((v, i) => v ? r.code[i] : '＿').join('　'); code = ''; led(); open('pad'); }, 1.8);
   add(world.piano[0], 1, world.piano[2], '按一個鍵', () => { Snd.piano(pick([0, 3, 7, -5]), world.piano, 0.6); G.noise = 12; }, 1.5);
@@ -177,7 +177,7 @@ function targets() {
 function scan() {
   const fx = -Math.sin(P.yaw) * Math.cos(P.pitch), fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * Math.cos(P.pitch); let b = null, bs = -1;
   for (const o of targets()) { if (o.force) { b = o; break; } const dx = o.x - P.x, dy = o.y - P.eye, dz = o.z - P.z, d = Math.hypot(dx, dz); if (d > o.r) continue; const l = Math.hypot(d, dy) || 1, s = (dx * fx + dy * fy + dz * fz) / l; if (s < (d < 0.7 ? 0.55 : 0.8)) continue; const q = s - d * 0.05; if (q > bs) { bs = q; b = o; } }
-  const lb = b && b.label; if (lb !== scan.l) { scan.l = lb; $('tip').classList.toggle('on', !!b); $('bE').classList.toggle('on', !!b); if (b) { $('tip').innerHTML = `<kbd>E</kbd>${lb}`; $('bE').textContent = lb.replace('（按住）', ''); } } cur = b;
+  const lb = b && b.label; if (lb !== scan.l) { scan.l = lb; $('tip').classList.toggle('on', !!b); $('bE').classList.toggle('on', !!b); if (b) { $('tip').innerHTML = `<kbd>E</kbd>${lb}`; $('bE').textContent = lb.replace(/（.*/, ''); $('tip').classList.toggle('bad', lb.includes('她')); } } cur = b;
 }
 function use() { if (G.st === 'play' && !G.ui && cur && !cur.hold) cur.fn(); }
 function takePage(i) {
@@ -188,8 +188,10 @@ function takePage(i) {
     if (sr) { const d = world.doors.find(d => d.iron); after(0.5, () => { d.want = 0; d.open = Math.min(d.open, 0.25); Snd.door([d.x, 1.2, d.z], true); G.stuck = G.t + 8; G.shake = 0.5; if (!set.calm) P.flick = 7; }); after(3, () => Snd.knock([44.6, 1, 23], 3)); after(5, () => { Snd.knock([44.6, 1, 22], 4); sub('敲門聲是從裡面傳來的。', 3); }); }
   });
 }
-function hide(l) { P.hide = l; P.wasLight = P.light; P.light = false; P.bx = l.ox; P.bz = l.oz; Snd.door([l.x, 1.2, l.z]); $('slat').classList.add('on'); P.yaw = Math.atan2(-l.fx, -l.fz); P.pitch = 0; if (GH.st === 'chase') { const d = Math.hypot(GH.x - P.x, GH.z - P.z); GH.saw = GH.lost < 0.5 && d < 7.5; if (!GH.saw) search(l); } P.x = l.x + l.fx * 0.1; P.z = l.z + l.fz * 0.1; if (!G.run.fl.hid) { G.run.fl.hid = 1; sub('從百葉縫看出去。等她走遠再出來。', 4); } }
-function unhide() { const l = P.hide; P.hide = null; P.x = l.ox; P.z = l.oz; P.light = P.wasLight; Snd.door([l.x, 1.2, l.z]); $('slat').classList.remove('on'); G.noise = 5; }
+// 只有她就在你背後、眼睜睜看著你關門，躲進去才會被拖出來；膽小永遠安全
+const watched = () => GH.st === 'chase' && Math.hypot(GH.x - P.x, GH.z - P.z) < D().near && clear(GH.x, GH.z, P.x, P.z);
+function hide(l) { const saw = watched(), hunted = GH.st === 'chase' || GH.st === 'look'; P.hideT = G.t; P.far = 0; P.hide = l; P.wasLight = P.light; P.light = false; P.bx = l.ox; P.bz = l.oz; Snd.door([l.x, 1.2, l.z]); $('slat').classList.add('on'); P.yaw = Math.atan2(-l.fx, -l.fz); P.pitch = 0; if (GH.st === 'chase') { GH.saw = saw; if (!saw) search(l); } P.x = l.x + l.fx * 0.1; P.z = l.z + l.fz * 0.1; if (hunted && !saw) sub('躲好了。等她哼著歌走遠，再出來。', 4); else if (!saw && !G.run.fl.hid) { G.run.fl.hid = 1; sub('躲在裡面，她就找不到你。', 3.5); } }
+function unhide() { const l = P.hide; P.hide = null; P.outT = G.t; P.grace = P.far ? G.t + 4 : 0; P.x = l.ox; P.z = l.oz; P.light = P.wasLight; Snd.door([l.x, 1.2, l.z]); $('slat').classList.remove('on'); G.noise = 5; }
 
 /* ================= 玩家 ================= */
 function collide(r = 0.22) {
@@ -221,10 +223,10 @@ const GH = { x: 23.5, z: 24.5, yaw: 0, st: 'off', path: null, pi: 0, rep: 0, no:
 function wake() { if (GH.st !== 'off') return; spawnAway(14, 30); GH.st = 'patrol'; GH.path = null; if (G.nextRC > 1e8) G.nextRC = G.t + 70; }
 function vis(v) { ghost.root.visible = v; }
 function spawnAway(a, b) { let best = null, bs = -1e9; for (let i = 0; i < 26; i++) { const w = pick(world.waypoints), x = w[0] + rnd(-1, 1), z = w[1] + rnd(-1, 1), n = near(x, z); if (!n) continue; const px = (n[0] + 0.5) * 0.5, pz = (n[1] + 0.5) * 0.5, d = Math.hypot(px - P.x, pz - P.z), s = (d >= a && d <= b ? 10 : -Math.abs(d - (a + b) / 2)) - (clear(px, pz, P.x, P.z) ? 6 : 0) + Math.random(); if (s > bs) { bs = s; best = [px, pz]; } } GH.x = best[0]; GH.z = best[1]; GH.path = null; GH.no = 0; vis(true); }
-function chase() { if (GH.st === 'chase') return; GH.st = 'chase'; GH.lost = 0; GH.saw = false; GH.path = null; GH.rep = 0; Snd.sting(1); G.shake = 0.5; vis(true); if (!G.run.fl.ch) { G.run.fl.ch = 1; sub('跑，找掃具櫃躲起來。', 3); } }
+function chase() { if (GH.st === 'chase') return; GH.st = 'chase'; GH.lost = 0; GH.saw = false; GH.path = null; GH.rep = 0; Snd.sting(1); G.shake = 0.5; vis(true); if (!G.run.fl.ch) { G.run.fl.ch = 1; sub(D().near ? '跑！先甩開她，再躲進掃具櫃。' : '跑，找掃具櫃躲起來。', 3.4); } }
 function hunt() { spawnAway(12, 24); GH.st = 'look'; GH.tgt = [P.x, P.z]; GH.path = null; GH.wait = 0; Snd.whisper(); sub('「你要去哪裡？」', 3, true); if (!set.calm) flash(1); }
-function search(l) { GH.st = 'look'; GH.tgt = l && Math.random() < 0.5 ? [l.ox + l.fx * 0.5, l.oz + l.fz * 0.5] : [P.x + rnd(-2.5, 2.5), P.z + rnd(-2.5, 2.5)]; GH.path = null; GH.n = 2; GH.wait = 0; GH.saw = false; }
-function sees() { if (P.hide) return 0; const dx = P.x - GH.x, dz = P.z - GH.z, d = Math.hypot(dx, dz), R_ = P.light ? 15 : 6; if (d > R_) return 0; const f = (dx * Math.sin(GH.yaw) + dz * Math.cos(GH.yaw)) / (d || 1); if (f < 0.25 && d > 1.8) return 0; if (!clear(GH.x, GH.z, P.x, P.z)) return 0; return (1.25 - d / R_) * (P.light ? 1.4 : 0.8); }
+function search(l) { GH.st = 'look'; GH.tgt = l && Math.random() < 0.5 ? [l.ox + l.fx * 0.5, l.oz + l.fz * 0.5] : [P.x + rnd(-2.5, 2.5), P.z + rnd(-2.5, 2.5)]; GH.path = null; GH.n = l ? 1 : 2; GH.wait = 0; GH.saw = false; GH.no = Math.min(GH.no, 0.4); } // 不降下來的話，下一瞬間又會當成看到你
+function sees() { if (P.hide || G.t < (P.grace || 0)) return 0; const dx = P.x - GH.x, dz = P.z - GH.z, d = Math.hypot(dx, dz), R_ = P.light ? 15 : 6; if (d > R_) return 0; const f = (dx * Math.sin(GH.yaw) + dz * Math.cos(GH.yaw)) / (d || 1); if (f < 0.25 && d > 1.8) return 0; if (!clear(GH.x, GH.z, P.x, P.z)) return 0; return (1.25 - d / R_) * (P.light ? 1.4 : 0.8); }
 function follow(dt, sp) {
   if (!GH.path || GH.pi >= GH.path.length) return true; let left = sp * dt;
   for (const d of world.doors) if (!d.want && Math.hypot(d.x - GH.x, d.z - GH.z) < 0.95) { d.want = 1; Snd.door([d.x, 1.2, d.z], GH.st === 'chase'); GH.stall = GH.st === 'chase' ? 0.45 : 0.9; }
@@ -241,8 +243,8 @@ function her(dt) {
   }
   const s = sees(), nz = G.noise, blocked = !clear(GH.x, GH.z, P.x, P.z);
   if (GH.st === 'patrol') {
-    if (!GH.path) { if (GH.wait > 0) GH.wait -= dt; else { let w = pick(world.waypoints); if (Math.random() < 0.42 + n * 0.08) w = world.waypoints.filter(q => Math.hypot(q[0] - P.x, q[1] - P.z) < 13).sort(() => Math.random() - 0.5)[0] || w; goTo(w[0], w[1]); } }
-    else if (GH.no < 0.4 && follow(dt, (1.25 + n * 0.07) * df.sp)) { GH.path = null; GH.wait = rnd(0.6, 2.6); }
+    if (!GH.path) { if (GH.wait > 0) GH.wait -= dt; else { let w = pick(world.waypoints); if (P.hide || G.t - (P.outT || -99) < 12) w = pick(world.waypoints.filter(q => Math.hypot(q[0] - P.x, q[1] - P.z) > 14)) || w; else if (Math.random() < 0.42 + n * 0.08) w = world.waypoints.filter(q => Math.hypot(q[0] - P.x, q[1] - P.z) < 13).sort(() => Math.random() - 0.5)[0] || w; goTo(w[0], w[1]); } }
+    else if (GH.no < 0.4 && follow(dt, (1.25 + n * 0.07) * df.sp * (P.hide && GH.d < 16 ? 1.45 : 1))) { GH.path = null; GH.wait = rnd(0.6, 2.6); }
     GH.no = clamp(GH.no + (s > 0 ? s * dt * 1.15 * df.see : -dt * 0.5), 0, 1); if (GH.no > 0.4) GH.yaw = lerpA(GH.yaw, Math.atan2(P.x - GH.x, P.z - GH.z), clamp(dt * 3, 0, 1));
     if (GH.no >= 1) chase(); else if (nz > 0 && d < nz * (blocked ? 0.8 : 1) && !P.hide) { GH.st = 'look'; GH.tgt = [P.x + rnd(-1, 1), P.z + rnd(-1, 1)]; GH.path = null; GH.n = 1; GH.wait = 0; }
     GH.gone = d > 24 ? GH.gone + dt : 0; if (GH.gone > 14 && blocked) { GH.gone = 0; spawnAway(13, 20); }
@@ -254,8 +256,10 @@ function her(dt) {
   } else if (GH.st === 'chase') {
     GH.lost = blocked && !(P.hide && GH.saw) ? GH.lost + dt : 0; GH.rep -= dt; if (GH.rep <= 0 && GH.lost < 2.4) { GH.rep = 0.28; const t = P.hide ? [P.hide.ox, P.hide.oz] : [P.x, P.z]; if (!goTo(...t)) GH.lost += 1; }
     const v = (3.2 + n * 0.14 + (G.run.key ? 0.15 : 0)) * df.sp; if (follow(dt, v) && !P.hide && !blocked && d < 1.8) { GH.x += (P.x - GH.x) / d * v * dt; GH.z += (P.z - GH.z) / d * v * dt; }
-    if (GH.lost > 5.2) search(); if ((d < 0.92 && !blocked && !P.hide) || (P.hide && GH.saw && d < 1.35)) return caught();
+    if (GH.lost > 5.2) search(); if ((d < 0.92 && !blocked && !P.hide) || (P.hide && GH.saw && d < 1.35)) return caught(P.hide && GH.saw);
   }
+  // 說「可以出來」就要真的可以：她看不到櫃子前面，而且已經離開一段路
+  if (P.hide && !P.far) { P.clr = GH.st === 'patrol' && GH.no < 0.4 && G.t - P.hideT > 3 && (d > 16 || (d > 7 && !clear(GH.x, GH.z, P.hide.ox, P.hide.oz))) ? (P.clr || 0) + dt : 0; if (P.clr > 0.8) { P.far = 1; sub('她哼著歌走遠了，可以出來。', 3); } }
   GH.step += dt; if (GH.st === 'chase' && GH.step > 0.27) { GH.step = 0; Snd.step(true, [GH.x, 0.1, GH.z], true); } else if (GH.st !== 'chase' && GH.path && GH.no < 0.4 && GH.step > 0.62) { GH.step = 0; Snd.step(false, [GH.x, 0.1, GH.z], true); }
   const sing = GH.st === 'patrol' && GH.no < 0.4; if (GH.sing && !sing && d < 20) { Snd.gasp([GH.x, 1.5, GH.z]); G.hushT = G.t + 2; } GH.sing = sing;
   Snd.humTick(GH.st === 'patrol' && GH.no < 0.4, GH.x, 1.5, GH.z, blocked);
@@ -326,7 +330,7 @@ function director(dt) {
 }
 
 /* ================= 流程 ================= */
-function reset() { G.tasks = []; G.humPose = 0; G.humT = 0; G.hushT = 0; GH.sing = false; G.rc = 0; G.stuck = 0; G.echo = 0; G.noise = 0; G.fear = 0; G.hit = 0; G.shake = 0; hold = 0; rim.intensity = 0; scareL.intensity = 0; post.uniforms.white.value = 0; GH.st = 'off'; GH.no = 0; vis(false); ghost.face(false); ghost.body.scale.setScalar(1); P.hide = null; $('slat').classList.remove('on'); Object.assign(P, { x: 22.75, z: 5.03, yaw: 2.05, pitch: -0.32, vx: 0, vz: 0, stam: 1, light: true, sp: 0, room: null, flick: 0, dist: 0 }); player.n = -1; scan.l = 0; world.doors.forEach(d => d.want = d.open = 0); world.tubes.forEach(t => t.on = 0); keys.clear(); holdE = false; T0.jx = T0.jy = 0; }
+function reset() { G.tasks = []; G.humPose = 0; G.humT = 0; G.hushT = 0; GH.sing = false; P.outT = -99; P.grace = 0; G.rc = 0; G.stuck = 0; G.echo = 0; G.noise = 0; G.fear = 0; G.hit = 0; G.shake = 0; hold = 0; rim.intensity = 0; scareL.intensity = 0; post.uniforms.white.value = 0; GH.st = 'off'; GH.no = 0; vis(false); ghost.face(false); ghost.body.scale.setScalar(1); P.hide = null; $('slat').classList.remove('on'); Object.assign(P, { x: 22.75, z: 5.03, yaw: 2.05, pitch: -0.32, vx: 0, vz: 0, stam: 1, light: true, sp: 0, room: null, flick: 0, dist: 0 }); player.n = -1; scan.l = 0; world.doors.forEach(d => d.want = d.open = 0); world.tubes.forEach(t => t.on = 0); keys.clear(); holdE = false; T0.jx = T0.jy = 0; }
 function begin(fresh) {
   $('title').classList.remove('on'); black(1, 0.5); const r = G.run;
   setTimeout(() => {
@@ -336,10 +340,10 @@ function begin(fresh) {
   }, 600);
 }
 function resume() { const r = G.run, n = nPages(); if (n || r.fl.gate || r.fl.box) { after(9, wake); G.nextRC = G.t + 60; } goal(); }
-function caught() {
+function caught(dragged) {
   if (G.st !== 'play') return; const r = G.run; G.st = 'dead'; G.deadT = 0; G.tasks = []; G.rc = 0; $('slat').classList.remove('on'); $('hud').classList.remove('on'); $('hum').classList.remove('on'); Snd.humTick(false, 0, 0, 0); Snd.mix({ chase: 0 }); Snd.scream(); ghost.face(true); vis(true); r.lives--; r.died++; save();
   setTimeout(() => { black(1, 0.02); scareL.intensity = 0; }, 1350);
-  setTimeout(() => { if (G.st !== 'dead') return; if (r.lives <= 0) return ending('lost'); reset(); G.st = 'play'; $('hud').classList.add('on'); G.nextL = G.t + 8; r.bat = Math.max(r.bat, 0.45); setStage(); black(0, 3); sub(r.diff ? `你又回到教室裡。她還會再點你${['', '最後一', '兩'][r.lives]}次。` : '你又回到教室裡。', 4.5); resume(); }, 3600);
+  setTimeout(() => { if (G.st !== 'dead') return; if (r.lives <= 0) return ending('lost'); reset(); G.st = 'play'; $('hud').classList.add('on'); G.nextL = G.t + 8; r.bat = Math.max(r.bat, 0.45); setStage(); black(0, 3); if (dragged) after(5, () => sub('剛才她就在你背後，看著你躲進櫃子。下次先拉開距離再躲。', 5)); sub(r.diff ? `你又回到教室裡。她還會再點你${['', '最後一', '兩'][r.lives]}次。` : '你又回到教室裡。', 4.5); resume(); }, 3600);
 }
 function endOut() { G.st = 'end'; G.tasks = []; $('hud').classList.remove('on'); vis(false); Snd.mix({ chase: 0, drone: 0 }); Snd.rattle(); Snd.door(null, true); G.white = 1; setTimeout(() => ending('out'), 2600); }
 function endName() {
