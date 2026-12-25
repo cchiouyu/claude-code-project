@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>晚自習</title>
+<meta name="claude:search" content="第一人稱 3D 恐怖遊戲，場景是下雨深夜的台灣老校舍。玩家拿手電筒找回點名簿缺的四頁，聽歌聲判斷她在哪裡，躲進掃具櫃，並在鐘聲響起點名時關燈站好。有三種難度、三個結局，電腦與手機都能玩。First-person school horror game, survival horror, stealth, escape.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#e9efe6;--dim:#9fb0a6;--board:#12201a;--deep:#060a08;--red:#d8452e;--paper:#d8cfb0;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#000;color:var(--ink);font:17px/1.7 "LXGW WenKai TC","BiauKai","DFKai-SB",serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.scr{position:fixed;inset:0;display:none;z-index:20;padding:calc(20px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl))}
+.scr.on{display:flex}
+/* 標題 */
+#title{align-items:flex-end;justify-content:space-between;gap:20px;background:linear-gradient(0deg,rgba(3,6,5,.92) 0,rgba(3,6,5,.72) 45%,rgba(3,6,5,.12) 68%,transparent)}
+#title h1{pointer-events:none;position:absolute;top:calc(26px + var(--st));right:calc(5vw + var(--sr));margin:0;writing-mode:vertical-rl;font-size:clamp(76px,17vmin,168px);font-weight:700;line-height:1;letter-spacing:.06em;color:var(--ink);opacity:.93}
+#title .l{position:relative;width:min(430px,100%)}
+#title .hook{margin:0 0 18px;font-size:clamp(20px,3.4vmin,27px);line-height:1.5;text-shadow:0 0 12px #000,0 1px 3px #000}
+#title .hook b{color:#ff6a50;font-weight:700;display:inline-block}
+.go{display:block;width:100%;min-height:56px;padding:10px 20px;background:var(--ink);color:#0b1410;font-size:21px;font-weight:700;text-align:center}
+.go:hover{background:#fff}
+.go.two{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(233,239,230,.45);margin-top:10px;font-weight:400}
+.go.two:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 6px;box-shadow:inset 0 0 0 1px rgba(233,239,230,.35)}
+.seg button{min-height:46px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:rgba(233,239,230,.17);color:var(--ink);font-weight:700}
+.fine{margin:0 0 14px;font-size:15px;color:var(--dim);line-height:1.55;min-height:1.55em}
+.warn{margin:14px 0 0;font-size:14px;color:var(--dim);line-height:1.6}
+/* HUD */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
+#hud.on{display:block}
+#obj{position:absolute;left:calc(18px + var(--sl));top:calc(14px + var(--st));max-width:min(60vw,360px);font-size:16px;line-height:1.5;text-shadow:0 1px 4px #000,0 0 12px #000;opacity:0;transition:opacity .8s}
+#obj.on{opacity:.92}
+#bat{position:absolute;right:calc(70px + var(--sr));top:calc(23px + var(--st));display:flex;gap:3px;padding:3px;border:1.5px solid rgba(233,239,230,.55);height:21px}
+#bat i{width:9px;background:var(--ink);opacity:.85}#bat i.off{opacity:.1}#bat.low{border-color:var(--red)}#bat.low i{background:var(--red)}
+#stam{position:absolute;left:50%;bottom:calc(20px + var(--sb));width:150px;height:3px;margin-left:-75px;background:rgba(233,239,230,.16);opacity:0;transition:opacity .4s}#stam.on{opacity:1}#stam i{display:block;height:100%;background:var(--ink)}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(233,239,230,.5)}
+#tip{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);white-space:nowrap;font-size:18px;text-shadow:0 0 8px #000,0 1px 3px #000;opacity:0;transition:opacity .12s}#tip.on{opacity:1}
+#tip kbd{font:700 14px/1 ui-monospace,Menlo,monospace;display:inline-block;padding:5px 8px;margin-right:9px;border:1.5px solid currentColor;vertical-align:2px}
+#hold{position:absolute;left:50%;top:calc(50% + 74px);width:150px;height:6px;margin-left:-75px;background:rgba(0,0,0,.6);display:none}#hold i{display:block;height:100%;width:0;background:var(--red)}
+#sub{position:absolute;left:50%;bottom:calc(13vh + var(--sb));transform:translateX(-50%);width:min(88vw,640px);text-align:center;font-size:clamp(19px,2.6vmin,25px);line-height:1.5;text-shadow:0 0 10px #000,0 2px 4px #000;opacity:0;transition:opacity .25s}#sub.on{opacity:1}
+#sub.pa{color:#f2d7cf;letter-spacing:.12em}
+.ic{pointer-events:auto;position:absolute;width:46px;height:46px;display:grid;place-items:center;opacity:.8}.ic svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bP{right:calc(12px + var(--sr));top:calc(10px + var(--st))}
+#touch{display:none}.touch #touch{display:block}.touch #tip kbd{display:none}
+#joy{position:absolute;width:124px;height:124px;border-radius:50%;border:2px solid rgba(233,239,230,.25);left:calc(26px + var(--sl));bottom:calc(30px + var(--sb))}#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(233,239,230,.24)}
+.tb{pointer-events:auto;position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(10,18,14,.5);box-shadow:inset 0 0 0 2px rgba(233,239,230,.36);font-size:17px;line-height:1.15;touch-action:none}.tb.on{background:rgba(233,239,230,.34)}
+#bE{right:calc(24px + var(--sr));bottom:calc(98px + var(--sb));width:84px;height:84px;background:rgba(216,69,46,.75);display:none}#bE.on{display:block;background:rgba(216,69,46,.75)}
+#bF{right:calc(122px + var(--sr));bottom:calc(66px + var(--sb))}#bR{right:calc(32px + var(--sr));bottom:calc(22px + var(--sb))}#bB{right:calc(126px + var(--sr));bottom:calc(142px + var(--sb))}
+.touch #stam{bottom:calc(8px + var(--sb))}.touch #sub{bottom:calc(230px + var(--sb))}
+@media(max-height:480px){.touch #sub{bottom:calc(30px + var(--sb));width:44vw}#title h1{font-size:92px}#title .hook{margin-bottom:8px}.warn{margin-top:8px}.fine{margin-bottom:8px}#title{background:linear-gradient(90deg,rgba(3,6,5,.88) 0,rgba(3,6,5,.74) 48%,transparent 74%)}.go{min-height:48px;padding:6px 16px}}
+
+#slat{position:fixed;inset:0;z-index:5;display:none;pointer-events:none;background:repeating-linear-gradient(0deg,#0a0e0c 0 3.4vh,#1b2420 3.4vh 3.8vh,transparent 3.8vh 9.6vh,#030504 9.6vh 10vh);box-shadow:inset 0 0 22vmin 6vmin #000}#slat.on{display:block}
+#black{position:fixed;inset:0;z-index:15;background:#000;opacity:1;pointer-events:none;transition:opacity 1.2s}
+/* 紙張與選單 */
+.dim{background:rgba(2,4,3,.8);align-items:center;justify-content:center;overflow-y:auto;touch-action:pan-y}
+.paper{position:relative;width:min(520px,100%);margin:auto;padding:34px 30px 30px;color:#231e15;background:repeating-linear-gradient(0deg,transparent 0 33px,rgba(60,86,110,.24) 33px 34px),radial-gradient(circle at 80% 12%,rgba(120,84,30,.34),transparent 42%),radial-gradient(circle at 8% 94%,rgba(80,54,16,.45),transparent 38%),var(--paper);box-shadow:0 18px 60px #000;transform:rotate(-.7deg);font-size:18px;line-height:34px}
+.paper h2{margin:0 0 0;font-size:24px;line-height:34px}.paper p{margin:0;white-space:pre-line}.paper .pc{color:#5a5548}
+.paper .n{position:absolute;right:24px;top:22px;width:54px;height:54px;border:3px solid #a8281c;border-radius:50%;color:#a8281c;font-size:34px;font-weight:700;line-height:48px;text-align:center;transform:rotate(9deg)}
+.paper .go{margin-top:26px;background:#231e15;color:var(--paper);line-height:1.5}
+.pan{width:min(560px,100%);margin:auto;padding:26px;background:var(--board);box-shadow:inset 0 0 0 7px #6f5637,0 18px 60px #000}
+.pan h2{margin:0 0 14px;font-size:30px;line-height:1.1}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;margin:0 0 20px}.set label{min-height:44px;display:flex;align-items:center}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);background:none}input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;margin:0 0 20px;font-size:16px;color:var(--dim)}.keys b{color:var(--ink);font-weight:700;display:inline-block;min-width:5.2em}
+.touch .kb{display:none}body:not(.touch) .tc{display:none}
+#led{height:64px;margin:0 0 14px;background:#0b130c;color:#9be08a;font:700 38px/64px ui-monospace,Menlo,monospace;letter-spacing:.42em;text-align:center;padding-left:.42em}#led.bad{color:var(--red)}
+#kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}#kp button{min-height:56px;font-size:24px;background:rgba(233,239,230,.12)}#kp button:hover{background:rgba(233,239,230,.24)}
+#pad .pan,#rollb .pan{width:min(360px,100%)}
+#names{display:grid;gap:9px;margin:14px 0}#names button{min-height:54px;font-size:23px;background:rgba(233,239,230,.12)}#names button:hover{background:rgba(233,239,230,.26)}
+#map{display:block;width:100%;height:auto;margin:0 0 14px}#map rect{fill:rgba(233,239,230,.05);stroke:rgba(233,239,230,.7);stroke-width:.16}#map .v{fill:rgba(233,239,230,.16)}#map .me{fill:var(--red)}#map text{fill:var(--ink);font-size:1.62px;text-anchor:middle}#map .y{stroke-dasharray:.5 .4}
+#pgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}#pgs button{min-height:70px;background:var(--paper);color:#231e15;font-size:16px;line-height:1.3}#pgs button b{display:block;color:#a8281c;font-size:24px}#pgs button:disabled{background:rgba(233,239,230,.07);color:var(--dim);cursor:default}
+#end{background:#050806;align-items:center;justify-content:center;overflow-y:auto;touch-action:pan-y;transition:background 2s}
+#end.dawn{background:linear-gradient(0deg,#d9a487,#c9c6bd 46%,#8fa6b3)}#end.dawn{color:#14201b}#end.dawn .fine{color:#2c3a34}
+#end>div{width:min(560px,100%);margin:auto}#end h2{font-size:clamp(54px,12vmin,92px);line-height:1.05;margin:0 0 20px}#end p.t{white-space:pre-line;font-size:20px;line-height:1.85;margin:0 0 22px}
+#end.dawn .go{background:#14201b;color:#f2ece2}#end.dawn .go.two{background:transparent;color:#14201b;box-shadow:inset 0 0 0 2px #14201b}
+#load{position:fixed;inset:0;z-index:30;background:#050806;display:grid;transition:opacity .8s,background 1.4s}#load.ok{background:rgba(3,6,5,.58)}#enter{width:100%;height:100%;padding:20px;color:var(--dim);font-size:22px;outline:none!important}#enter span,#enter small{display:block}#enter small{margin-top:10px;font-size:16px;color:var(--dim);visibility:hidden}.ok #enter{color:var(--ink);font-size:clamp(28px,5vmin,42px)}.ok #enter small{visibility:visible}
+@media(max-height:480px){.paper{font-size:16px;line-height:27px;padding:20px 26px;width:min(660px,100%)}.paper h2{font-size:20px;line-height:27px}.paper .go{margin-top:12px}.pan{width:min(700px,100%);padding:18px 22px}.pan h2{font-size:24px;margin-bottom:8px}#kp{grid-template-columns:repeat(6,minmax(0,1fr))}#kp button{min-height:46px}#pad .pan,#rollb .pan{width:min(560px,100%)}#led{height:48px;line-height:48px;font-size:30px;margin-bottom:8px}#names{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0}#map{max-height:44vh}#pgs button{min-height:52px}.keys{margin-bottom:8px}.set{margin-bottom:8px}#end h2{font-size:48px;margin-bottom:10px}#end p.t{font-size:17px;line-height:1.6}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="遊戲畫面"></canvas>
+<div id="slat"></div>
+<div id="hud">
+  <div id="obj" role="status"></div>
+  <div id="bat" aria-label="手電筒電量"></div>
+  <button class="ic" id="bP" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="dot"></div><div id="tip"></div><div id="hold"><i></i></div>
+  <div id="sub" aria-live="polite"></div><div id="stam"><i></i></div>
+  <div id="touch"><div id="joy"><i></i></div><button class="tb" id="bE">開門</button><button class="tb" id="bF">燈</button><button class="tb" id="bR">跑</button><button class="tb" id="bB">書包</button></div>
+</div>
+<div id="black"></div>
+
+<section class="scr" id="title">
+  <h1>晚自習</h1>
+  <div class="l">
+    <p class="hook">黑板上寫著：應到三十一，<b>實到三十二。</b></p>
+    <div class="seg" id="diff" role="group" aria-label="難度"><button data-d="0">膽小</button><button data-d="1">普通</button><button data-d="2">惡夢</button></div>
+    <p class="fine" id="dd"></p>
+    <button class="go" id="start">開始</button>
+    <button class="go two" id="cont" hidden>繼續上次</button>
+    <p class="warn">聲音會告訴你她在哪裡，建議戴耳機。遊戲有突發驚嚇與閃光，可在暫停選單減少閃光。<span id="unl"></span></p>
+  </div>
+</section>
+
+<section class="scr dim" id="note"><div class="paper"><h2 id="nT"></h2><div class="n" id="nN"></div><p id="nB"></p><p class="pc" id="nP"></p><button class="go" id="nX">收起來</button></div></section>
+<section class="scr dim" id="pad"><div class="pan"><h2>鑰匙箱</h2><div id="led">____</div><div id="kp"></div><button class="go two" id="kX">離開</button></div></section>
+<section class="scr dim" id="rollb"><div class="pan"><h2>點名簿</h2><p style="margin:0">三十二號那一格是空的。<br>你拿起粉筆旁的鉛筆，寫下：</p><div id="names"></div><button class="go two" id="rX">先不寫</button></div></section>
+<section class="scr dim" id="bag"><div class="pan"><h2>書包</h2><svg id="map" viewBox="0.6 0.6 45.8 34.8" role="img" aria-label="校舍平面圖"></svg><div id="pgs"></div><button class="go" id="bX">繼續找</button></div></section>
+<section class="scr dim" id="pause"><div class="pan"><h2>暫停</h2>
+  <div class="keys kb"><span><b>W A S D</b>走路</span><span><b>滑鼠</b>轉頭</span><span><b>Shift</b>跑</span><span><b>E</b>互動</span><span><b>F</b>手電筒</span><span><b>Tab</b>書包、地圖</span></div>
+  <div class="keys tc"><span><b>左半邊</b>走路</span><span><b>右半邊</b>轉頭</span></div>
+  <div class="set"><label for="sV">音量</label><input id="sV" type="range" min="0" max="1" step=".05"><label for="sS">轉頭速度</label><input id="sS" type="range" min=".3" max="2.4" step=".1"><label for="sB">亮度</label><input id="sB" type="range" min=".6" max="2.4" step=".1"><label for="sF">減少閃光</label><input id="sF" type="checkbox"></div>
+  <button class="go" id="pX">回到走廊</button><button class="go two" id="pQ">回標題</button></div></section>
+<section class="scr" id="end"><div><h2 id="eT"></h2><p class="t" id="eB"></p><p class="fine" id="eS"></p><button class="go" id="eA">再上一次晚自習</button><button class="go two" id="eQ">回標題</button></div></section>
+<div id="load"><button id="enter" disabled><span id="lt">校門要關了</span><small>請打開音量，最好戴耳機</small></button></div>
+
+<script src="three.min.js"></script>
+<script src="audio.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
