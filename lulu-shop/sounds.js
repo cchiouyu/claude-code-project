@@ -1,0 +1,83 @@
+/* 音效第二份：借 music.js 的樂器做的音效、新玩法的音效、客人說話的聲音、下雨和蟲鳴。
+   第一份在 audio.js。這裡同名的會蓋過那邊的，拿掉這個檔案遊戲照樣能跑。 */
+(() => {
+  const { tone, noise, slide, now } = Snd.kit, H = Music.hit, put = o => { for (const k in o) Snd[k] = (...a) => { if (Snd.kit.ctx) try { o[k](...a); } catch (e) { console.warn('音效', k, e); } }; }, any_ = a => a[Math.random() * a.length | 0];
+  const run = (k, ms, gap, len = 0.6, v = 1, d = 0) => ms.forEach((m, i) => H(k, m, d + i * gap, len, v)), strum = (ms, d = 0, len = 0.9, v = 1) => run('uke', ms, 0.018, len, v * 1.5, d);
+  const C = [60, 64, 67, 72], G = [62, 67, 71, 74], F = [60, 65, 69, 72];
+
+  put({
+    /* ---- 原本就有的，換成跟配樂同一組樂器 ---- */
+    bell() { const [a, b] = any_([[91, 88], [88, 84], [96, 91]]); H('box', a, 0, 1.2, 1.1); H('box', b, 0.17, 1.6, 1); },
+    give() { run('mari', [72, 76, 79], 0.06, 0.7, 0.9); H('box', 84, 0.18, 1, 0.8); },
+    find() { strum([60, 64, 67, 72, 76]); run('box', [84, 88, 91, 96], 0.07, 1.4, 0.9, 0.08); },
+    sad() { [[67, 0, 0.17], [63, 0.19, 0.17], [60, 0.38, 0.5]].forEach(([m, t, d]) => H('clar', m, t, d, 0.95)); },
+    shine() { run('box', [91, 96, 100, 103], 0.05, 0.9, 0.6); },
+    light() { H('mari', 60, 0, 1, 1); H('mari', 67, 0.03, 1, 0.8); run('box', [84, 91], 0.07, 2, 1, 0.05); },
+    beep() { tone(1760, now(), 0.09, 0.16, 'square'); },
+    tick(v = 10) { if (v >= 100) { noise(now(), 0.12, 0.3, 3200, 0.7); noise(now() + 0.05, 0.07, 0.2, 5200, 1.2); return H('mari', 79, 0, 0.3, 0.6); } const m = v >= 50 ? 91 : v >= 10 ? 95 : v >= 5 ? 98 : 101; H('box', m, 0, 0.22, 1.1); H('box', m + 5, 0.035, 0.16, 0.7); noise(now(), 0.03, 0.16, 6000, 1.4); },
+    drawer() { noise(now(), 0.06, 0.5, 900, 0.9); H('wood', 0.7, 0, 0, 0.8); H('box', 91, 0.05, 1.2, 1.4); H('box', 96, 0.05, 1.2, 1.1); H('tamb', 1.2, 0.05, 0, 1); noise(now() + 0.1, 0.2, 0.2, 700, 0.8); },
+    stamp(q) { tone(150, now(), 0.16, 0.6, 'sine', undefined, 52); noise(now(), 0.07, 0.5, 900); if (q > 1) { strum(C, 0.12); run('box', [79, 84, 88, 91], 0.055, 1.2, 1, 0.12); } else if (q) run('mari', [76, 79], 0.08, 0.6, 0.8, 0.12); else H('pizz', 51, 0.12, 0.3, 1); },
+
+    step(v = 1) { noise(now(), 0.05, 0.26 * v, 380 + Math.random() * 120, 0.8); },
+
+    /* ---- 連續好評：一個比一個高，每五個來一下大的 ---- */
+    combo(n = 1) { const P = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96], m = P[Math.min(P.length - 1, Math.max(0, n - 1))]; H('mari', m, 0, 0.7, 1); H('box', m + 12 > 99 ? m : m + 12, 0.03, 0.9, 0.6 + Math.min(n, 8) * 0.05); if (n > 0 && n % 5 === 0) { strum(n % 10 ? G : C, 0.05); run('box', [84, 88, 91, 96], 0.05, 1.2, 0.9, 0.08); H('tamb', 1, 0.05, 0, 1.4); } },
+    comboBreak() { run('pizz', [67, 63, 60, 55], 0.075, 0.25, 0.95); H('wood', 0.6, 0.34, 0, 0.7); },
+    /* ---- 早上三選一 ---- */
+    deal() { [0, 0.13, 0.26].forEach((t, i) => { noise(now() + t, 0.09, 0.3, 2600 + i * 500, 0.7); H('wood', 1.1 + i * 0.15, t + 0.05, 0, 0.5); H('mari', [67, 71, 74][i], t + 0.05, 0.5, 0.6); }); },
+    choose() { strum([60, 64, 67, 72], 0, 1.1, 1.1); run('box', [88, 91, 96], 0.06, 1.2, 0.9, 0.05); H('tamb', 1, 0.02, 0, 1); },
+    /* ---- 貼紙包 ---- */
+    pack() { noise(now(), 0.1, 0.4, 4200, 0.8); for (let i = 0; i < 7; i++) noise(now() + 0.08 + i * 0.03 + Math.random() * 0.012, 0.045, 0.3 + i * 0.035, 3000 + i * 420, 1.3); noise(now() + 0.31, 0.2, 0.5, 5200, 0.8); },
+    flip() { slide(900, 2600, 0.11, 0.2); H('wood', 1.35, 0.08, 0, 0.55); },
+    sticker(r = 0) {
+      if (r < 1) { H('mari', 79, 0, 0.6, 0.9); return H('box', 84, 0.06, 0.9, 0.8); }
+      if (r < 2) { strum(F, 0); run('box', [77, 81, 84, 89, 93, 96], 0.055, 1.4, 0.95, 0.03); return H('tamb', 1.1, 0, 0, 1.3); }
+      Music.duck(0.15, 1.9); for (let i = 0; i < 9; i++) H('snap', 0.8 + i * 0.05, i * 0.045, 0, 0.35 + i * 0.05); run('box', [72, 76, 79, 84, 88, 91, 96, 99], 0.06, 2, 1.1, 0.42); [60, 64, 67, 72].forEach(m => H('pad', m, 0.42, 1.5, 2.2)); strum([60, 67, 72, 76], 0.42, 1.4, 1.2); H('kick', 1, 0.42, 0, 1); H('tamb', 1, 0.42, 0, 1.8); strum([64, 67, 72, 76], 0.9, 1.4, 1.2); setTimeout(() => Snd.play('bark2', 0.6, 1.1), 1000);
+    },
+    /* 集滿一頁：嚕嚕主題的第一句 */
+    page() { Music.duck(0.1, 2.6); const b = 0.2; [[67, 0], [67, 1], [64, 3], [64, 4], [72, 6], [76, 7.5], [79, 9]].forEach(([m, t], i) => { H('whis', m + 12, t * b, i > 3 ? (i > 5 ? 0.9 : 0.28) : 0.17, 1.2); H('mari', m, t * b, 0.6, 0.9); H('box', m + 12, t * b, 1.2, 0.6); }); strum(C, 0); strum(C, 3 * b); strum(F, 6 * b); strum(G, 7.5 * b); strum([60, 64, 67, 72, 76], 9 * b, 1.6, 1.2); [0, 3, 6, 9].forEach(t => H('kick', 1, t * b, 0, 0.9)); [1.5, 4.5, 7.5, 9].forEach(t => H('clap', 1, t * b, 0, 0.8)); run('box', [91, 96, 100, 103], 0.06, 1.6, 0.7, 9 * b + 0.05); },
+    /* ---- 熟客 ---- */
+    regular() { H('box', 91, 0, 1, 1); [[79, 0.18], [79, 0.3], [76, 0.5], [76, 0.62]].forEach(([m, t]) => { H('mari', m, t, 0.4, 0.85); }); H('box', 88, 0.62, 1.2, 0.6); },
+    letter() { noise(now(), 0.14, 0.24, 3400, 0.6); noise(now() + 0.12, 0.08, 0.16, 4600, 0.8); run('box', [88, 91], 0.13, 1.3, 0.9, 0.16); },
+    gift() { run('mari', [72, 76, 79, 84], 0.07, 0.7, 0.9); run('box', [88, 91, 96, 100], 0.06, 1.3, 0.8, 0.26); H('tamb', 1.2, 0.26, 0, 1); },
+    heart() { H('kick', 1.7, 0, 0, 0.35); H('kick', 1.9, 0.13, 0, 0.28); H('box', 96, 0.05, 0.6, 0.55); H('box', 100, 0.14, 0.8, 0.5); },
+    /* ---- 明天預告 ---- */
+    tomorrow() { run('box', [77, 80, 84, 86, 91], 0.11, 1.8, 0.8); [65, 68, 72].forEach(m => H('pad', m, 0, 1.1, 1.5)); },
+    /* ---- 擴店、請人、排行榜 ---- */
+    build() { [0, 0.2, 0.4].forEach((t, i) => { H('wood', 0.55 + i * 0.05, t, 0, 1.6); noise(now() + t, 0.06, 0.6, 1200, 0.9); tone(140, now() + t, 0.09, 0.4, 'sine', undefined, 70); }); strum([60, 64, 67, 72, 76], 0.68); run('box', [84, 88, 91, 96], 0.07, 1.4, 1, 0.72); },
+    hire() { Snd.bell(); strum(F, 0.32); strum(C, 0.55, 1.2); },
+    rankUp() { Music.duck(0.3, 1.2); for (let i = 0; i < 8; i++) H('snare', 1.1, i * 0.05, 0, 0.18 + i * 0.05); [[67, 0.42], [72, 0.56], [76, 0.7], [79, 0.84]].forEach(([m, t]) => { H('clar', m, t, t > 0.8 ? 0.6 : 0.12, 1); H('mari', m + 12, t, 0.8, 0.9); }); strum(C, 0.84, 1.4, 1.2); H('kick', 1, 0.84, 0, 0.9); H('tamb', 1, 0.84, 0, 1.6); }
+  });
+
+  /* ---- 客人說話：不是真的字，是照動物大小發出來的小小聲「嘰哩咕嚕」 ---- */
+  const VOICE = { calico: [1, 1.12], grey: [1, 0.92], fox: [1, 0.8], white: [2, 1.1], brown: [2, 0.96], panda: [0, 1.25], bear: [0, 1.02], polar: [0, 0.9] }, BASE = [[128, 0.86], [330, 1.12], [500, 1.36]], AIUEO = [[800, 1250, 2700], [320, 2300, 3000], [350, 1200, 2400], [500, 1900, 2600], [500, 900, 2500]], R = 32000, syl = {};
+  function voice(z, a) {
+    const id = z + '-' + a; if (syl[id]) return syl[id]; const [f0, k] = BASE[z], n = R * 0.15 | 0, o = new Float32Array(n), F = AIUEO[a], y = [[0, 0], [0, 0], [0, 0]]; let p = 0, lp = 0, pk = 0;
+    for (let i = 0; i < n; i++) { const t = i / R; p = (p + f0 * (1.05 - 0.55 * t + 0.03 * Math.sin(t * 90)) / R) % 1; lp += 0.35 * ((p < 0.45 ? Math.sin(p / 0.45 * Math.PI) : 0) - 0.28 + (Math.random() - 0.5) * 0.05 - lp); let s = 0; const op = Math.min(1, 0.45 + t / 0.035 * 0.55); for (let j = 0; j < 3; j++) { const f = Math.min(9000, F[j] * k * (j < 2 ? op : 1)), w = 2 * Math.PI * f / R, r = Math.exp(-Math.PI * [110, 160, 240][j] / R), q = y[j], v = lp * (1 - r) * [6, 4, 2.2][j] + 2 * r * Math.cos(w) * q[0] - r * r * q[1]; q[1] = q[0]; q[0] = v; s += v; } o[i] = s * Math.min(1, t / 0.008) * Math.pow(Math.max(0, 1 - i / n), 0.7); }
+    for (const x of o) pk = Math.max(pk, Math.abs(x)); for (let i = 0; i < n; i++) o[i] *= 0.9 / pk; const b = new AudioBuffer({ length: n, numberOfChannels: 1, sampleRate: R }); b.copyToChannel(o, 0); return syl[id] = b;
+  }
+  let hush = 0;
+  function talk(c, t) {
+    const { ctx, sfx } = Snd.kit; if (!ctx || !c || c.lu || !t || ctx.currentTime < hush) return; const [z, r0] = VOICE[(LOOKS[c.ci] || {}).id] || [1, 1], kid = c.role === 'kid' ? 1.4 : 1, w = t.replace(/[^\p{L}\p{N}]/gu, ''), n = Math.max(2, Math.min(9, w.length)), loud = /[！!]/.test(t), ask = /[？?]\s*$/.test(t), gap = (z ? 0.082 : 0.1) * (loud ? 0.88 : 1); hush = ctx.currentTime + 0.3;
+    for (let i = 0; i < n; i++) { const h = w.charCodeAt(i % w.length) || 7, at = ctx.currentTime + 0.02 + i * gap, k = i / (n - 1), r = r0 * kid * (1 + ((h % 7) - 3) * 0.022) * (ask ? 1 + 0.22 * k * k : 1.05 - 0.12 * k) * (loud ? 1.08 : 1), s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = voice(z, h % 5); s.playbackRate.value = r; g.gain.value = (loud ? 0.26 : 0.17) * (z ? 1 : 1.9) * (i === n - 1 ? 0.85 : 1); s.connect(g); g.connect(sfx); s.start(at); }
+  }
+  put({ talk });
+
+  /* ---- 休息選單裡的兩個音量按鈕 ---- */
+  const NAME = { sndm: ['m', '配樂'], snds: ['s', '音效'] }, show = () => { for (const id in NAME) { const e = document.getElementById(id), [k, n] = NAME[id]; if (e) e.textContent = `${n}：${['關', '小聲', '大聲'][Snd.level(k)]}`; } }; Snd.show = show;
+  for (const id in NAME) { const e = document.getElementById(id); if (e) e.addEventListener('click', () => { Snd.cycle(NAME[id][0]); hud(); Snd.pop(); }); }
+
+  /* ---- 環境聲：下雨、晚上的蟲、早上的鳥 ---- */
+  let amb = null, bird = 0; const loops = {};
+  function loop(k) {
+    if (loops[k]) return loops[k]; const d = k === 'rain' ? 5 : 4.2, n = R * d | 0, f = R * 0.5 | 0, o = new Float32Array(n + f);
+    if (k === 'rain') { let a = 0, b = 0; for (let i = 0; i < o.length; i++) { const x = Math.random() * 2 - 1; a += 0.32 * (x - a); b += 0.035 * (a - b); o[i] = (a - b) * 0.32; } for (let i = 0; i < n; i++) o[i] *= i < f ? i / f : 1; for (let i = 0; i < f; i++) o[i] += o[n + i] * (1 - i / f); for (let j = 0; j < 240; j++) { const s = Math.random() * n | 0, w = 2 * Math.PI * (1100 + Math.random() * 2600) / R, v = 0.05 + Math.random() * 0.14, l = 260 + Math.random() * 500 | 0; for (let i = 0; i < l; i++) o[(s + i) % n] += Math.sin(i * w * (1 + i / l * 0.15)) * v * Math.pow(1 - i / l, 2); } }
+    else for (const [at, w, v] of [[0.2, 4350, 1], [1.25, 4350, 0.9], [2.3, 4350, 1], [3.3, 4350, 0.8], [0.9, 3720, 0.4], [2.75, 3720, 0.45]]) for (let i = 0; i < R * 0.5; i++) { const t = i / R; o[(at * R | 0) + i] += Math.sin(2 * Math.PI * w * t) * Math.pow(Math.max(0, Math.sin(2 * Math.PI * 17 * t)), 2) * Math.sin(t / 0.5 * Math.PI) * v * 0.3; }
+    const b = new AudioBuffer({ length: n, numberOfChannels: 1, sampleRate: R }); b.copyToChannel(o.subarray(0, n), 0); return loops[k] = b;
+  }
+  Snd.air = () => {
+    const { ctx, sfx } = Snd.kit; if (!ctx || typeof S === 'undefined') return; const out = ['title', 'end', 'cert'].includes(S.st), rain = S.ev === 'rain' && !S.vent && !out && !['load', 'day', 'calm', 'mail', 'pack'].includes(S.st), want = { rain: rain ? 0.34 : 0, bug: out ? 0.05 : 0 };
+    if (!amb || amb.ctx !== ctx) amb = { ctx }; for (const k in want) { let a = amb[k]; if (!a) { if (!want[k]) continue; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = loop(k); s.loop = true; g.gain.value = 0; s.connect(g); g.connect(sfx); s.start(); a = amb[k] = { g, v: 0, s }; } if (a.v !== want[k]) { a.v = want[k]; a.g.gain.cancelScheduledValues(ctx.currentTime); a.g.gain.setTargetAtTime(a.v, ctx.currentTime, 0.6); a.end = a.v ? 0 : ctx.currentTime + 4; } if (a.end && ctx.currentTime > a.end) { a.s.stop(); delete amb[k]; } }
+    if (S.st === 'prep' && !rain && ctx.currentTime > bird) { if (bird) { const f = 2500 + Math.random() * 900, n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) tone(f * (1 + (i % 2) * 0.12), ctx.currentTime + i * 0.13, 0.09, 0.03, 'sine', undefined, f * 1.35); } bird = ctx.currentTime + 2.5 + Math.random() * 5; }
+  };
+})();
