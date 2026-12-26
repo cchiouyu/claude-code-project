@@ -1,6 +1,6 @@
 // 把店面從遊戲匯出給 Blender 算光：node export.js <輸出資料夾>
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), out = process.argv[2];
-const html = `<!DOCTYPE html><canvas id="c"></canvas>${['three.min', 'kit', 'art', 'shop', 'models', 'audio', 'game', 'room', 'sim'].map(f => `<script src="${f}.js"></script>`).join('')}`;
+const html = `<!DOCTYPE html><canvas id="c"></canvas><script>var SITE = false, WEB = false, V = '';</script>${['net', 'three.min', 'kit', 'art', 'shop', 'models', 'audio', 'game', 'room', 'sim'].map(f => `<script src="${f}.js"></script>`).join('')}`;
 const srv = http.createServer((q, s) => { const u = q.url.split('?')[0]; if (q.method === 'POST') { const w = fs.createWriteStream(path.join(out, path.basename(u))); q.pipe(w); w.on('finish', () => s.end('ok')); return; } if (u === '/') { s.setHeader('content-type', 'text/html; charset=utf-8'); return s.end(html); } fs.readFile(path.join(ROOT, u), (e, b) => { if (e) { s.writeHead(404); return s.end(); } s.setHeader('content-type', u.endsWith('.js') ? 'text/javascript' : 'application/octet-stream'); s.end(b); }); }).listen(0, async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', e => { console.error(e.stack); process.exit(1); }); await p.goto(`http://localhost:${srv.address().port}/`);
   console.log(await p.evaluate(async () => {
