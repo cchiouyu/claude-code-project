@@ -34,7 +34,7 @@ const LUCK = [
   { id: 'smile', n: '笑一個', ic: 'lulu', k: '口碑', h: '口碑漲得快一倍', g: () => '口碑越高，每天客人越多', b: e => `每樣少賣 $10，大約少賺 ${e}`, no: () => S.rep > 4.7, s: '口碑漲兩倍', rep: 2, price: -10 }];
 /* 照平常的樣子過一天，扣掉進貨大約賺多少 */
 function dayEst(l) {
-  const A_ = zs(), up = albUp(), hz = (EV().z || []).concat(l.z || []), w = z => WANT[z] * (hz.includes(z) ? 2.4 : 1), sum = A_.reduce((a, z) => a + w(z), 0), n = crowd(l.add || 0), k = 1.84 + (has('u_maneki') ? 0.55 : 0) + (has('u_room') ? 0.4 : 0) + hard().b;
+  const A_ = zs(), up = albUp(), hz = (EV().z || []).concat(l.z || []), w = z => wantOf(z) * (hz.includes(z) || (z > 7 && (EV().g || []).includes(S.sh[z - 8].t)) ? 2.4 : 1), sum = A_.reduce((a, z) => a + w(z), 0), n = crowd(l.add || 0), k = 1.84 + (has('u_maneki') ? 0.55 : 0) + (has('u_room') ? 0.4 : 0) + hard().b + (shelfN() > 3 ? 0.4 : 0) + (shelfN() > 9 ? 0.4 : 0);
   const q = A_.map(z => 1 - (1 - w(z) / sum) ** k), t = 0.95 * k / q.reduce((a, v) => a + v, 0), per = A_.reduce((a, z, i) => a + Math.min(1, q[i] * t) * (Math.max(10, BASE.p[z] + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)) - BASE.c[z]), 0); // 同一種一個人只買一樣，進貨的錢先扣掉
   return n * per + n * 0.7 * (l.tip || 0) + (clamp(Math.round(n * 0.24), 2, 5) + (l.dirt || 0)) * (l.mop || 0) + ((lv() ? hard().r : 2) + (l.rude || 0)) * (l.hunt || 0);
 }

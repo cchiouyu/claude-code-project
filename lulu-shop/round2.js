@@ -68,7 +68,14 @@ function lightFire() { if (S.st !== 'end' || S.fw >= 6 || S.t < (S.fwT || 0)) re
 
 /* ---- 證書 ---- */
 function certUI(two) {
+  const big = two > 1; $('cert').classList.toggle('green', big); if (big) return certBig(two);
   S.st = 'cert'; $('cert').classList.toggle('gold', !!two); $('certh').textContent = two ? '金色店長證書' : '店長證書'; $('certp').textContent = two ? '柴犬嚕嚕把招牌全部變成金色了。' : '柴犬嚕嚕把陸陸文具所的招牌全部點亮了。'; $('certr').textContent = two ? '傳說店長' : S.day <= 10 ? '金牌店長' : '人氣店長';
   $('certn').innerHTML = rows([['營業天數', `${S.day - 1} 天`], ['結帳的客人', `${S.served} 位`], ['解決的問題', `${S.solved} 個`], ['完美蓋章', `${S.perf} 次`], ['趕走的奧客', `${(S.tape || 0) + (S.yell || 0)} 位`], ...(two ? [['一天最多收進', cash(S.best)]] : [])]);
   $('certx').textContent = two ? '十二個目標全部達成。店可以繼續開，紀錄也可以再刷新。' : '還沒結束：第二輪有六個更難的目標，達成了，招牌會變成金色。'; $('certgo').textContent = two ? '繼續經營' : '挑戰第二輪'; ui('cert'); $('certgo').focus({ preventScroll: true });
+}
+/* 擴店的兩張證書：城裡第一名、全台灣 22 縣市 */
+function certBig(k) {
+  const a = k > 2; S.st = 'cert'; $('cert').classList.remove('gold'); $('certh').textContent = a ? '全台灣最大的文具店' : '城裡第一名'; $('certp').textContent = a ? '柴犬嚕嚕在 22 個縣市都開了分店。' : '柴犬嚕嚕把小小的文具店，做成城裡賺最多的一家。'; $('certr').textContent = a ? '文具大王' : '連鎖店長';
+  $('certn').innerHTML = rows([['營業天數', `${S.day - 1} 天`], ['一天最多收進', cash(S.best)], ['結帳的客人', `${S.served} 位`], ['買下的地', `${S.lots} 塊`], ['貨架', `${S.sh.length} 座`], ...(a ? [['分店', `${S.br.length} 間`]] : [])]);
+  $('certx').textContent = a ? '全部都達成了。店可以繼續開，紀錄也可以再刷新。' : '還沒結束：現在可以到別的縣市開分店了，在「擴店」的「土地」裡。'; $('certgo').textContent = '繼續經營'; ui('cert'); $('certgo').focus({ preventScroll: true });
 }

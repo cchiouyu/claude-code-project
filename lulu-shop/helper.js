@@ -1,4 +1,4 @@
-/* 工讀生貓熊今天忙什麼。走路和畫面在 room.js 的 aideStep，這裡決定牠下一件事。
+/* 工讀生貓熊今天忙什麼。走路和畫面在 grow.js 的 aideStep，這裡決定牠下一件事。
    先後順序：快賣完的先補 → 招呼等很久的客人 → 撿滾掉的紙膠帶 → 掃地拖地 → 跟進門的客人打招呼
              → 跟在逛的客人推薦商品（一天三次）→ 架上剩一半就補 → 整理架子。
    嚕嚕正在處理的牠不會來搶。牠掃地不加口碑，嚕嚕自己掃才加。
@@ -36,9 +36,9 @@ function aideJob(h, go) {
 
 /* 去倉庫搬一箱來補 */
 function aideFill(h, go, z) {
-  go(DOOR2.x, DOOR2.z - 0.02, () => {
-    const n = canFill(z); if (!n) { h.t = 0.7; return; } S.money -= n * COST[z]; D.out += n * COST[z]; hud(); h.box = { z, n }; setHand(h.a, boxModel(z)); const s = aideShelf(z);
-    go(s[0], s[1], () => { h.face = FACE[z]; h.box = null; const m = Math.min(n, cap() - S.stock[z]); S.stock[z] += m; S.money += (n - m) * COST[z]; D.out -= (n - m) * COST[z]; hud(); setHand(h.a, null); h.a.happy = 0.9; Snd.paper(); chipsN(); aided('aF'); toast(`工讀生補了 ${m} ${ZONES[z][2]}${ZONES[z][1]}`, 1800); backIn(z); h.t = 0.9; });
+  const o = storeDoor(h, z); h.job = z; go(o.x, o.z - (o === DOOR2 ? 0.02 : 0), () => {
+    h.job = null; const n = canFill(z); if (!n) { h.t = 0.7; return; } S.money -= n * COST[z]; D.out += n * COST[z]; hud(); h.box = { z, n }; setHand(h.a, boxModel(z)); const s = aideShelf(z);
+    go(s[0], s[1], () => { h.face = FACE[z]; h.box = null; const m = Math.min(n, cap() - S.stock[z]); S.stock[z] += m; S.money += (n - m) * COST[z]; D.out -= (n - m) * COST[z]; hud(); setHand(h.a, null); h.a.happy = 0.9; Snd.paper(); chipsN(); if (h.k === 'help') aided('aF'); if (!S.staff.stock) toast(`工讀生補了 ${m} ${ZONES[z][2]}${ZONES[z][1]}`, 1800); backIn(z); h.t = 0.9; });
   }); return true;
 }
 

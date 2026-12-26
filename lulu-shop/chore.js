@@ -7,7 +7,7 @@ let dirt = [], wiped = [], mopG = null, mopB = null;
 
 /* ---- 哪位客人會弄髒（key 是第幾位客人） ---- */
 function planDirt(n) {
-  const o = {}; if (S.day === 1) return { 2: 'mud' }; const rain = S.ev === 'rain', k = clamp(Math.round(n * 0.24), 2, 5) + (rain ? 2 : 0), l = rain ? ['mud', 'drink', 'mud', 'mud', 'paper', 'mud', 'mud'] : shuffle(['mud', 'drink', 'paper']).concat(shuffle(['drink', 'paper']));
+  const o = {}; if (S.day === 1) return { 2: 'mud' }; const rain = S.ev === 'rain', k = clamp(Math.round(n * 0.24), 2, 5 + (S.lots || 0)) + (rain ? 2 : 0), l = rain ? ['mud', 'drink', 'mud', 'mud', 'paper', 'mud', 'mud'] : shuffle(['mud', 'drink', 'paper']).concat(shuffle(['drink', 'paper'])); while (l.length < k) l.push(any(['mud', 'drink', 'paper']));
   for (let i = 0; i < k; i++) o[Math.min(n - 1, (i + 0.15 + R2() * 0.7) * n / k | 0)] = l[i]; return o;
 }
 const okSpot = (x, z) => x > 0.45 && z > 0.45 && free(x, z) && free(x + 0.16, z) && free(x - 0.16, z) && dirt.every(d => Math.hypot(d.x - x, d.z - z) > 0.75) && ZP.every(p => Math.hypot(p.x - x, p.z - z) > 0.42);
@@ -31,7 +31,7 @@ function makeDirt(k, x, z, ry, c) {
 }
 function choreStep(dt) {
   if (S.vent) return; for (const c of custs) {
-    if (c.mess && !c.out && dirt.length < 5) { const k = c.mess; if (k === 'mud') { const r = Math.hypot(c.x - 3.2, c.z - 0.62); if (c.z > 0.7 && (r > c.md || c.st === 'browse')) { const p = okSpot(c.x, c.z) ? [c.x, c.z] : c.st === 'browse' ? dirtSpot(c, 0.4, 1) : 0; if (p) { c.mess = 0; makeDirt(k, p[0], p[1], c.ry, c); } else if (c.st === 'browse') c.mess = 0; } } else if (c.st === 'browse' && c.t < 1.1 && c.x > 0.4) { const p = dirtSpot(c, 0.42, 0.9); c.mess = 0; if (p) makeDirt(k, p[0], p[1], 0, c); } }
+    if (c.mess && !c.out && dirt.length < 5 + Math.min(3, S.lots || 0)) { const k = c.mess; if (k === 'mud') { const r = Math.hypot(c.x - (c.dx || 3.2), c.z - 0.62); if (c.z > 0.7 && (r > c.md || c.st === 'browse')) { const p = okSpot(c.x, c.z) ? [c.x, c.z] : c.st === 'browse' ? dirtSpot(c, 0.4, 1) : 0; if (p) { c.mess = 0; makeDirt(k, p[0], p[1], c.ry, c); } else if (c.st === 'browse') c.mess = 0; } } else if (c.st === 'browse' && c.t < 1.1 && c.x > 0.4) { const p = dirtSpot(c, 0.42, 0.9); c.mess = 0; if (p) makeDirt(k, p[0], p[1], 0, c); } }
     if (c.role === 'kid' || c.st !== 'go' || !c.path || c.hold > 0) continue; for (const d of dirt) { if (d.hp < 1 || (c === d.c && d.t < 5) || Math.hypot(c.x - d.x, c.z - d.z) > (d.k === 'mud' ? 0.3 : 0.34)) continue; if (d.k === 'drink') { if (d.t > 1.5 && !c.slip) { slip(c, d); break; } } else if (d.t > 6 && !c.yuck) yuck(c, d); }
   } for (const d of dirt) d.t += dt;
 }
