@@ -46,8 +46,12 @@ function dirtAct(d) { const k = DIRT[d.k], end = !arr.length && !custs.length, a
 function standBy(d) { let b = null; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, x = d.x + Math.sin(a) * 0.52, z = d.z + Math.cos(a) * 0.52, l = Math.hypot(x - P.x, z - P.z); if (free(x, z) && (!b || l < b.l) && path(P.x, P.z, x, z)) b = { x, z, l }; } return b || d; }
 function mop(d) {
   if (S.st !== 'open' || S.aim || !dirt.includes(d)) return; if (!atDirt(d)) return task(() => { const s = standBy(d); if (goTo(s.x, s.z, () => mop(d))) P.go.d = d; }); if (P.box) return toast('先把手上這箱放好', 1500);
-  if (S.t < (S.mopT || 0)) return; S.mopT = S.t + 0.24; P.go = null; danceOff(); holdMop(d.k === 'paper'); P.face = aim2(P, d); if (CAM.fp) P.ry = P.face; lulu.mop = 0.4; d.hp--; Snd[d.k === 'paper' ? 'sweep' : 'mop'](); burst(d.x, 0.08, d.z, d.k === 'paper' ? '#ffe9a8' : '#bfe6ff', 7); if (d.hp) return;
-  dirt = dirt.filter(q => q !== d); wiped.push(d); d.el.remove(); D.mop++; rep(0.03); lulu.happy = 0.7; after(0.12, () => Snd.shine()); burst(d.x, 0.15, d.z, '#ffffff', 16); pow({ x: d.x, y: 0.2, z: d.z }, '乾淨！'); if (!dirt.length && !arr.length && !custs.length) toast('地板全部乾淨，可以打烊了', 2200);
+  if (S.t < (S.mopT || 0)) return; S.mopT = S.t + 0.24; P.go = null; danceOff(); holdMop(d.k === 'paper'); P.face = aim2(P, d); if (CAM.fp) P.ry = P.face; lulu.mop = 0.4; if (swipe(d)) { rep(0.03); lulu.happy = 0.7; }
+}
+/* 掃一下。掃乾淨了就回傳 true（工讀生也用這個） */
+function swipe(d) {
+  d.hp--; Snd[d.k === 'paper' ? 'sweep' : 'mop'](); burst(d.x, 0.08, d.z, d.k === 'paper' ? '#ffe9a8' : '#bfe6ff', 7); if (d.hp) return false;
+  dirt = dirt.filter(q => q !== d); wiped.push(d); d.el.remove(); D.mop++; after(0.12, () => Snd.shine()); burst(d.x, 0.15, d.z, '#ffffff', 16); pow({ x: d.x, y: 0.2, z: d.z }, '乾淨！'); if (!dirt.length && !arr.length && !custs.length) toast('地板全部乾淨，可以打烊了', 2200); return true;
 }
 function holdMop(br) { const o = lulu.hand.children[0]; S.mopOff = S.t + 1; if (mopG && o === mopG && mopG.br === br) return; if (o !== mopG || !mopG) mopB = o || null; mopG = br ? broomModel() : mopModel(); mopG.br = br; setHand(lulu, mopG); }
 function dropMop() { if (!mopG) return; if (lulu.hand.children[0] === mopG) setHand(lulu, mopB); mopG = mopB = null; lulu.hand.rotation.set(0, 0, 0); }
