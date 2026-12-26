@@ -19,5 +19,5 @@ addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url), v = u.searchParams.get('v');
   if (q.method !== 'GET' || u.origin !== location.origin || q.headers.has('range') || u.pathname.endsWith('.bin')) return;
   if (q.mode === 'navigate') e.respondWith(page(q));
-  else if (v || /\/img\/logo/.test(u.pathname)) e.respondWith(file(q, v));
+  else if (v || /\/img\/load/.test(u.pathname)) e.respondWith(file(q, v));
 });
