@@ -55,6 +55,12 @@
       [0, 3, 6, 7.5].forEach(t => H('kick', 1, t0 + t * b, 0, 0.9)); [1.5, 4.5].forEach(t => H('clap', 1, t0 + t * b, 0, 0.8));
       H('clar', 72, end, 1.1, 0.8); H('whis', 91, end, 1.1, 1); H('mari', 91, end, 1, 0.9); [60, 64, 67, 72].forEach(m => H('pad', m, end, 1.2, 2)); strum([60, 64, 67, 72, 76], end, 1.6, 1.2); H('kick', 1, end, 0, 1); H('snare', 1, end, 0, 0.7); H('tamb', 1, end, 0, 1.8); run('box', [84, 88, 91, 96, 100, 103], 0.055, 1.8, 0.8, end + 0.04); for (let i = 0; i < 12; i++) H('clap', 0.85 + Math.random() * 0.4, end + 0.3 + i * 0.075 + Math.random() * 0.04, 0, 0.3); setTimeout(() => Snd.play('bark2', 0.55, 1.08), (end + 0.35) * 1000);
     },
+    /* ---- 晚上：睡覺、買衣服、擺東西 ---- */
+    sleep() { Music.duck(0.02, 1.5); H('wood', 0.75, 0, 0, 0.6); Snd.play('whine', 0.2, 0.72); [[84, 0.12], [81, 0.42], [77, 0.76]].forEach(([m, t]) => H('box', m, t, 1.4, 0.85)); [60, 65, 69].forEach(m => H('pad', m, 0.1, 0.9, 1.5)); H('box', 72, 1.16, 1.6, 0.6); },
+    wear() { slide(1800, 4200, 0.13, 0.13); slide(4200, 1600, 0.17, 0.11); noise(now() + 0.1, 0.09, 0.2, 4600, 0.8); run('mari', [77, 81, 84], 0.065, 0.6, 0.8, 0.17); run('box', [89, 93, 96], 0.07, 1.3, 0.75, 0.25); },
+    place() { tone(128, now(), 0.15, 0.5, 'sine', undefined, 58); noise(now(), 0.06, 0.42, 620, 0.9); H('wood', 0.62, 0.01, 0, 1.1); H('mari', 72, 0.13, 0.5, 0.8); H('mari', 79, 0.22, 0.8, 0.85); H('box', 91, 0.24, 1.1, 0.5); },
+    /* 店員打起精神 */
+    zip() { slide(500, 2600, 0.16, 0.14); run('mari', [72, 76, 79, 84], 0.045, 0.4, 0.9, 0.06); H('clap', 1.1, 0.26, 0, 0.8); H('clap', 1.1, 0.4, 0, 0.9); H('box', 96, 0.26, 0.9, 0.6); },
     /* ---- 擴店、請人、排行榜 ---- */
     build() { [0, 0.2, 0.4].forEach((t, i) => { H('wood', 0.55 + i * 0.05, t, 0, 1.6); noise(now() + t, 0.06, 0.6, 1200, 0.9); tone(140, now() + t, 0.09, 0.4, 'sine', undefined, 70); }); strum([60, 64, 67, 72, 76], 0.68); run('box', [84, 88, 91, 96], 0.07, 1.4, 1, 0.72); },
     hire() { Snd.bell(); strum(F, 0.32); strum(C, 0.55, 1.2); },
@@ -62,7 +68,7 @@
   });
 
   /* ---- 客人說話：不是真的字，是照動物大小發出來的小小聲「嘰哩咕嚕」 ---- */
-  const VOICE = { sheep: [1, 1.12], grey: [1, 0.92], fox: [1, 0.8], white: [2, 1.1], mouse: [2, 1.22], panda: [0, 1.25], bear: [0, 1.02], tora: [0, 0.78] }, BASE = [[128, 0.86], [330, 1.12], [500, 1.36]], AIUEO = [[800, 1250, 2700], [320, 2300, 3000], [350, 1200, 2400], [500, 1900, 2600], [500, 900, 2500]], R = 32000, syl = {};
+  const VOICE = { sheep: [1, 1.12], grey: [1, 0.92], fox: [1, 0.8], white: [2, 1.1], mouse: [2, 1.22], panda: [0, 1.25], bear: [0, 1.02], tora: [0, 0.78], cat3: [1, 1], rab3: [2, 0.9], bear3: [0, 1.06] }, BASE = [[128, 0.86], [330, 1.12], [500, 1.36]], AIUEO = [[800, 1250, 2700], [320, 2300, 3000], [350, 1200, 2400], [500, 1900, 2600], [500, 900, 2500]], R = 32000, syl = {};
   function voice(z, a) {
     const id = z + '-' + a; if (syl[id]) return syl[id]; const [f0, k] = BASE[z], n = R * 0.15 | 0, o = new Float32Array(n), F = AIUEO[a], y = [[0, 0], [0, 0], [0, 0]]; let p = 0, lp = 0, pk = 0;
     for (let i = 0; i < n; i++) { const t = i / R; p = (p + f0 * (1.05 - 0.55 * t + 0.03 * Math.sin(t * 90)) / R) % 1; lp += 0.35 * ((p < 0.45 ? Math.sin(p / 0.45 * Math.PI) : 0) - 0.28 + (Math.random() - 0.5) * 0.05 - lp); let s = 0; const op = Math.min(1, 0.45 + t / 0.035 * 0.55); for (let j = 0; j < 3; j++) { const f = Math.min(9000, F[j] * k * (j < 2 ? op : 1)), w = 2 * Math.PI * f / R, r = Math.exp(-Math.PI * [110, 160, 240][j] / R), q = y[j], v = lp * (1 - r) * [6, 4, 2.2][j] + 2 * r * Math.cos(w) * q[0] - r * r * q[1]; q[1] = q[0]; q[0] = v; s += v; } o[i] = s * Math.min(1, t / 0.008) * Math.pow(Math.max(0, 1 - i / n), 0.7); }
@@ -70,7 +76,7 @@
   }
   let hush = 0;
   function talk(c, t) {
-    const { ctx, sfx } = Snd.kit; if (!ctx || !c || c.lu || !t || ctx.currentTime < hush) return; const [z, r0] = VOICE[(LOOKS[c.ci] || {}).id] || [1, 1], kid = c.role === 'kid' ? 1.4 : 1, w = t.replace(/[^\p{L}\p{N}]/gu, ''), n = Math.max(2, Math.min(9, w.length)), loud = /[！!]/.test(t), ask = /[？?]\s*$/.test(t), gap = (z ? 0.082 : 0.1) * (loud ? 0.88 : 1); hush = ctx.currentTime + 0.3;
+    const { ctx, sfx } = Snd.kit; if (!ctx || !c || c.lu || !t || ctx.currentTime < hush) return; const [z, r0] = VOICE[(LOOKS[c.ci] || (typeof CREW !== 'undefined' && CREW[c.k]) || {}).id] || [1, 1], kid = c.role === 'kid' ? 1.4 : 1, w = t.replace(/[^\p{L}\p{N}]/gu, ''), n = Math.max(2, Math.min(9, w.length)), loud = /[！!]/.test(t), ask = /[？?]\s*$/.test(t), gap = (z ? 0.082 : 0.1) * (loud ? 0.88 : 1); hush = ctx.currentTime + 0.3;
     for (let i = 0; i < n; i++) { const h = w.charCodeAt(i % w.length) || 7, at = ctx.currentTime + 0.02 + i * gap, k = i / (n - 1), r = r0 * kid * (1 + ((h % 7) - 3) * 0.022) * (ask ? 1 + 0.22 * k * k : 1.05 - 0.12 * k) * (loud ? 1.08 : 1), s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = voice(z, h % 5); s.playbackRate.value = r; g.gain.value = (loud ? 0.26 : 0.17) * (z ? 1 : 1.9) * (i === n - 1 ? 0.85 : 1); s.connect(g); g.connect(sfx); s.start(at); }
   }
   put({ talk });
@@ -88,8 +94,12 @@
     const b = new AudioBuffer({ length: n, numberOfChannels: 1, sampleRate: R }); b.copyToChannel(o.subarray(0, n), 0); return loops[k] = b;
   }
   Snd.air = () => {
-    const { ctx, sfx } = Snd.kit; if (!ctx || typeof S === 'undefined') return; const out = ['title', 'end', 'cert'].includes(S.st), rain = S.ev === 'rain' && !S.vent && !out && !['load', 'day', 'calm', 'mail', 'pack'].includes(S.st), want = { rain: rain ? 0.34 : 0, bug: out ? 0.05 : 0 };
+    const { ctx, sfx } = Snd.kit; if (!ctx || typeof S === 'undefined') return; const out = ['title', 'end', 'cert'].includes(S.st), rain = S.ev === 'rain' && !S.vent && !S.ngt && !out && /* 晚上的 S.ev 是明天的天氣 */ !['load', 'day', 'calm', 'mail', 'pack'].includes(S.st), want = { rain: rain ? 0.34 : 0, bug: out ? 0.05 : S.ngt ? 0.022 : 0 };
     if (!amb || amb.ctx !== ctx) amb = { ctx }; for (const k in want) { let a = amb[k]; if (!a) { if (!want[k]) continue; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = loop(k); s.loop = true; g.gain.value = 0; s.connect(g); g.connect(sfx); s.start(); a = amb[k] = { g, v: 0, s }; } if (a.v !== want[k]) { a.v = want[k]; a.g.gain.cancelScheduledValues(ctx.currentTime); a.g.gain.setTargetAtTime(a.v, ctx.currentTime, 0.6); a.end = a.v ? 0 : ctx.currentTime + 4; } if (a.end && ctx.currentTime > a.end) { a.s.stop(); delete amb[k]; } }
-    if (S.st === 'prep' && !rain && ctx.currentTime > bird) { if (bird) { const f = 2500 + Math.random() * 900, n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) tone(f * (1 + (i % 2) * 0.12), ctx.currentTime + i * 0.13, 0.09, 0.03, 'sine', undefined, f * 1.35); } bird = ctx.currentTime + 2.5 + Math.random() * 5; }
+    if (S.st === 'prep' && !S.ngt && !rain && ctx.currentTime > bird) { if (bird) { const f = 2500 + Math.random() * 900, n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) tone(f * (1 + (i % 2) * 0.12), ctx.currentTime + i * 0.13, 0.09, 0.03, 'sine', undefined, f * 1.35); } bird = ctx.currentTime + 2.5 + Math.random() * 5; }
   };
+
+  /* ---- 快轉（pace.js）：店裡走 3 倍快，一樣的聲音會擠在一起。太密的跳過，其他照常；平常不受影響。數字是最少隔幾秒 ---- */
+  const GAP = { step: 0.22, bell: 1.1, slide: 1.1, pop: 0.3, paper: 0.45, beep: 0.22, drawer: 0.9, give: 0.9, shine: 0.7, mop: 0.35, sweep: 0.35, light: 1, heart: 1.2, combo: 0.6, talk: 1.1 }, last = {}, fast = () => typeof ffRun !== 'undefined' && ffRun;
+  for (const k in GAP) { const f = Snd[k]; if (f) Snd[k] = (...a) => { const x = Snd.kit.ctx; if (x) { if (fast() && x.currentTime - (last[k] ?? -9) < GAP[k]) return; last[k] = x.currentTime; } return f(...a); }; }
 })();
