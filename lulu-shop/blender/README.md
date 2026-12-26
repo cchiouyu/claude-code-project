@@ -8,6 +8,7 @@
 | 要改什麼 | 指令 | 產生 |
 | --- | --- | --- |
 | 嚕嚕和客人 | `python animals.py` | `../animals.bin` |
+| 只有嚕嚕（其他動物照舊） | `python animals.py shiba`，臉的尺寸都在 `LK` | `../animals.bin` |
 | 桌布、公仔、植物等小擺設 | `python props.py` | `../props.bin` |
 | 隔壁房間的擺設、布包、馬克杯 | `python room.py` | `../room.bin` |
 | 店裡的光（搬動過家具就要重算） | `node export.js <資料夾>`，再 `python bake.py <資料夾> 160` | `../light.bin` |

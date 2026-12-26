@@ -16,8 +16,13 @@ KINDS = {
 }
 E = {'shiba': ((.125, .150, -.015), .088, .125, .036), 'fox': ((.13, .150, -.015), .09, .165, .034), 'cat': ((.128, .142, -.01), .082, .115, .032)}
 
+# 嚕嚕的臉：頭、臉頰、口鼻、耳朵、眼睛（位置都從頭的中心算起）
+LK = dict(c=('#eda55e', '#fff8ea', '#d08a45'), head=(.22, .194, .186), cheek=((.104, -.062, .056), (.104, .092, .112)), puff=((.146, -.07, .004), (.066, .07, .078)), mz=((0, -.056, .178), (.07, .05, .07)), lip=(.028, -.066, .218),
+          ear=((.13, .148, -.012), .084, .122, .036), eye=(.09, .008), er=(.028, .033), nose=(.026, .0185), ny=-.03, brow=(.078, .078, .025, .016), my=-.064, mw=.046, open=1)
+KINDS['shiba']['c'] = LK['c']; E['shiba'] = LK['ear']
+
 def build(o):
-    k = o['k']; sb = k in ('shiba', 'fox')
+    k = o['k']; sb = k in ('shiba', 'fox'); lu = LK if k == 'shiba' else None
     def ear(p):
         q = mirror(p) - np.array([0, HY, HZ])
         if k == 'rabbit':
@@ -27,9 +32,11 @@ def build(o):
         (cx, cy, cz), w, h, th = E[k]; r = rot(q, (cx, cy, cz), az=-.22, ay=.28); t = np.clip(r[..., 1] / h, -.5, 1); W = w * (1 - np.clip(t, 0, 1) ** 1.15) + .006
         d = np.maximum((np.sqrt((r[..., 0] / W) ** 2 + (r[..., 2] / (th * (1 - .55 * np.clip(t, 0, 1)))) ** 2) - 1) * np.minimum(W, th) * .8, r[..., 1] - h); d = smax(d, -r[..., 1] - .07, .02)
         ic = np.maximum((np.sqrt((r[..., 0] / (W * .6)) ** 2 + ((r[..., 2] - th * .9) / (th * .75)) ** 2) - 1) * .02, r[..., 1] - h * .78); return smax(d, -ic, .01)
-    mz = {'shiba': ((0, -.052, .175), (.072, .055, .092)), 'fox': ((0, -.056, .18), (.06, .048, .115)), 'cat': ((0, -.05, .172), (.066, .044, .052)), 'rabbit': ((0, -.048, .165), (.062, .046, .05)), 'bear': ((0, -.05, .172), (.076, .06, .07))}[k]
+    mz = {'shiba': LK['mz'], 'fox': ((0, -.056, .18), (.06, .048, .115)), 'cat': ((0, -.05, .172), (.066, .044, .052)), 'rabbit': ((0, -.048, .165), (.062, .046, .05)), 'bear': ((0, -.05, .172), (.076, .06, .07))}[k]
     def headf(p):
-        q = p - np.array([0, HY, HZ]); a = mirror(q); d = ell(q, (0, .005, 0), (.218, .192, .186)); d = smin(d, ell(a, (.108, -.06, .055), (.112, .098, .118)), .07)
+        q = p - np.array([0, HY, HZ]); a = mirror(q)
+        if lu: return smin(smin(smin(smin(ell(q, (0, .005, 0), lu['head']), ell(a, *lu['cheek']), .07), ell(a, *lu['puff']), .05), ell(q, *mz), .05), ell(a, lu['lip'], (.03, .024, .026)), .024)
+        d = ell(q, (0, .005, 0), (.218, .192, .186)); d = smin(d, ell(a, (.108, -.06, .055), (.112, .098, .118)), .07)
         if sb: d = smin(d, ell(a, (.165, -.075, .0), (.075, .08, .085)), .05)       # 蓬蓬的臉頰毛
         d = smin(d, ell(q, *mz), .05); d = smin(d, ell(a, (.026, -.058, .2 if not sb else .235), (.034, .028, .03)), .022)   # 嘴邊的兩塊肉
         d = smin(d, ell(a, (.075, .075, .15), (.045, .026, .03)), .035)               # 眉骨
@@ -53,11 +60,15 @@ def build(o):
         if k == 'bear': r = rot(q, (.15, .145, -.02), az=-.5); return np.where(r[..., 2] > .0, ell(r, (0, .02, 0), (.043, .043, .08)), 1)
         (cx, cy, cz), w, h, th = E[k]; r = rot(q, (cx, cy, cz), az=-.22, ay=.28); t = np.clip(r[..., 1] / h, 0, 1); return np.where(r[..., 2] > .0, np.maximum(np.abs(r[..., 0]) - w * (1 - t ** 1.15) * .56, r[..., 1] - h * .74), 1)
     f = lambda p: smin(smin(smin(headf(p), bodyf(p), .045), ear(p), .03), tailf(p), .025)
-    hi = 1.36 if k == 'rabbit' else 1.18; pts, F = grid(f, (-.36, -.03, -.47 if k in ('fox', 'cat') else -.33), (.36, hi, .37), .0165 if k == 'shiba' else .019); ob = smooth(obj(o['name'], pts, F), 2, .4); P, N, tri, _ = read(ob)
+    hi = 1.36 if k == 'rabbit' else 1.18; pts, F = grid(f, (-.36, -.03, -.47 if k in ('fox', 'cat') else -.33), (.36, hi, .37), .0145 if lu else .019); ob = smooth(obj(o['name'], pts, F), 2, .4); P, N, tri, _ = read(ob)
     # 顏色
     base, light, dark = map(lin, o['c']); q = P - np.array([0, HY, HZ]); a = mirror(q); C = np.tile(base, (len(P), 1)); y, z = P[:, 1], P[:, 2]; hd = ss(.66, .70, y) if k != 'x' else 0
     ih = headf(P) < .02; ea = ear(P) < .012
-    if sb:
+    if lu:       # 白色的臉頰和口鼻、兩顆豆豆眉、淡淡的腮紅
+        bx_, by_, bw, bh = lu['brow']; ex, ey = lu['eye']; (cx, cy, cz), (rx, ry, rz) = lu['cheek']
+        t = np.maximum.reduce([ss(.012, -.012, ell(q, (0, mz[0][1] - .012, .19), (mz[1][0] * 1.3, mz[1][1] * 1.32, .12))), ss(.012, -.012, ell(rot(a, (cx + .012, cy - .02, cz + .03), az=.25), (0, 0, 0), (rx * .92, ry * .92, rz * 1.1))), ss(.005, -.005, ell(rot(a, (bx_, by_, .165), az=-.3), (0, 0, 0), (bw, bh, .07))), ss(-.075, -.105, q[:, 1]) * ss(.0, .06, z)])
+        C = mix(C, light, t * (y > .6)); C = mix(C, lin('#f79d8c'), ss(1.25, .1, np.hypot((a[:, 0] - ex - .052) / .036, (q[:, 1] - ey + .058) / .024)) * (z > .05) * .4)
+    elif sb:
         t = np.maximum.reduce([ss(.03, -.02, ell(q, (0, -.062, .19), (.088, .066, .11))), ss(.03, -.025, ell(a, (.125, -.1, .07), (.085, .08, .12))), ss(.012, -.004, ell(a, (.078, .088, .165), (.034, .019, .06))), ss(-.13, -.18, q[:, 1]) * ss(-.02, .06, z)]); C = mix(C, light, t * (y > .6)); br = ss(.02, -.02, ell(q, (0, .02, .2), (.03, .09, .1))) * .25; C = mix(C, dark, br * (t < .5))
     elif not o.get('panda'): t = np.maximum(ss(.02, -.025, ell(q, mz[0], np.array(mz[1]) * 1.12)), ss(-.12, -.17, q[:, 1]) * ss(0, .06, z)); C = mix(C, light, t * (y > .6))
     if o.get('patch'):
@@ -76,11 +87,14 @@ def build(o):
         z0 = np.full(1, .45)
         for _ in range(60): d = f(np.array([[x, yy + HY, z0[0] + HZ]])); z0 -= np.maximum(d * .8, .0004) if d > 0 else 0
         return float(z0[0])
-    EZ = zat(.088, .028)
+    EX, EY = lu['eye'] if lu else (.088, .028); EZ = zat(EX, EY)
     # 毛的長度（存在 alpha）：臉中間短、臉頰和尾巴長
     L = np.full(len(P), .62); L = np.where(ih, .55, L); L = np.maximum(L, 1.0 * ss(.0, .05, headf(P) * -1 + .03) * ss(.12, .2, a[:, 0]) * ss(.02, -.05, q[:, 1]) if sb else 0); L = np.where(tailf(P) < .01, 1.0 if k != 'cat' else .6, L)
     fz = ss(.02, -.02, ell(q, (0, -.05, .21), (.05, .045, .08))); L = L * (1 - .75 * fz); 
-    for s in (-1, 1): L = L * (1 - .92 * ss(.034, .014, np.linalg.norm(q - np.array([s * .088, .028, EZ]), axis=1) - .02))
+    for s in (-1, 1): L = L * (1 - .92 * ss(.034, .014, np.linalg.norm(q - np.array([s * EX, EY, EZ]), axis=1) - .02))
+    if lu:
+        rr_ = np.hypot((a[:, 0] - EX) / (lu['er'][0] + .008), (q[:, 1] - EY) / (lu['er'][1] + .008)); L = np.where(ih & (z > .06), L * (1 - .55 * ss(.17, .08, a[:, 0])), L); L = L * (1 - .93 * ss(1.35, .85, rr_) * (z > .06))
+        L = L * (1 - .85 * ss(1.5, .8, np.hypot(q[:, 0] / (lu['mw'] + .012), (q[:, 1] - lu['my'] + .012) / .036)) * (z > .1))
     L = np.where(ea, .4, L); L = L * (1 - .6 * ss(.35, .3, y) * ss(.2, .21, am)); L = np.clip(L, .06, 1)
     # 骨架
     arm_ = bpy.data.armatures.new('a'); ao = bpy.data.objects.new('a', arm_); bpy.context.scene.collection.objects.link(ao); active(ao); bpy.ops.object.mode_set(mode='EDIT'); fx = fat
@@ -103,14 +117,22 @@ def build(o):
     J, w4 = top4(W); pk_.mesh(o['name'], P, N, tri, np.c_[C, L], j=J, w=w4, bones=[[n, par, [round(float(x), 4) for x in h]] for n, par, h, t in BN], kind=k)
     print(o['name'], len(P), 'verts', len(tri), 'tris')
     # 臉：沿著頭的表面放
-    face = dict(ez=round(zat(.088, .028), 4), nz=round(zat(0, mz[0][1] + .03), 4)); parts = {}
-    ln = lambda pts: [(x, yy + HY, zat(x, yy) + HZ + .011) for x, yy in pts]; my = mz[0][1] - .008
-    smile = [ln([(s * t * .05, my - np.sin(t * np.pi) * .017 + t * .012) for t in np.linspace(0, 1, 9)]) for s in (-1, 1)]; sad = [ln([(t * .036, my - .014 - t * t * .012) for t in np.linspace(-1, 1, 11)])]; brow = [ln([(s * .088 + t * .02 * s, .092 - t * .010) for t in np.linspace(-1, 1, 5)]) for s in (-1, 1)]
+    face = dict(ez=round(EZ, 4), nz=round(zat(0, lu['ny'] if lu else mz[0][1] + .03), 4)); face.update(dict(eye=[EX, EY, *lu['er']], nose=[lu['ny'], *lu['nose']], laugh=lu['open']) if lu else {}); parts = {}
+    ln = lambda pts: [(x, yy + HY, zat(x, yy) + HZ + .011) for x, yy in pts]; my = lu['my'] if lu else mz[0][1] - .008; mw = lu['mw'] if lu else .05; ms = mw / .05
+    smile = [ln([(s * t * mw, my - (np.sin(t * np.pi) * .017 - t * .012) * ms) for t in np.linspace(0, 1, 9)]) for s in (-1, 1)]; sad = [ln([(t * .036, my - .014 - t * t * .012) for t in np.linspace(-1, 1, 11)])]; brow = [ln([(s * EX + t * .02 * s, EY + .064 - t * .010) for t in np.linspace(-1, 1, 5)]) for s in (-1, 1)]
     ink = lin('#2e1a14')
     for nm, pa, r in (('smile', smile, .0036), ('sad', sad, .0036), ('brow', brow, .0048)):
         c = curve(nm, pa, r, 2); p_, n_, t_, _ = read(c); pk_.mesh(o['name'] + '.' + nm, p_, n_, t_, np.tile(ink, (len(p_), 1)))
-    arc = [[(s * .088 + np.cos(t) * .026, HY + .022 + np.sin(t) * .02, face['ez'] + HZ + .009 - (s * .088 + np.cos(t) * .026) ** 2 * 1.1 + .0085) for t in np.linspace(.15, np.pi - .15, 9)] for s in (-1, 1)]; c = curve('joy', arc, .0052, 3); p_, n_, t_, _ = read(c); pk_.mesh(o['name'] + '.joy', p_, n_, t_, np.tile(ink, (len(p_), 1)))
+    arc = [[(s * .088 + np.cos(t) * .026, HY + .022 + np.sin(t) * .02, face['ez'] + HZ + .009 - (s * .088 + np.cos(t) * .026) ** 2 * 1.1 + .0085) for t in np.linspace(.15, np.pi - .15, 9)] for s in (-1, 1)]; arc = [ln([(s * EX + np.cos(t) * lu['er'][0] * .92, EY - .012 + np.sin(t) * .026) for t in np.linspace(.1, np.pi - .1, 9)]) for s in (-1, 1)] if lu else arc; c = curve('joy', arc, .0052, 3); p_, n_, t_, _ = read(c); pk_.mesh(o['name'] + '.joy', p_, n_, t_, np.tile(ink, (len(p_), 1)))
     # 張嘴笑：凹進去的嘴巴和舌頭
+    if lu:       # 嚕嚕：咧嘴笑，舌頭軟軟地垂出來
+        w_, h_ = max(mw * .85, .031), max(mw * .85, .031) * .98; zc = HZ + zat(0, my - h_ * .4); top = HY + my - .001; bend = lambda p: np.stack([p[..., 0], p[..., 1], p[..., 2] + p[..., 0] ** 2 * 5], -1)
+        inn = lambda p: smax(ell(bend(p), (0, top, zc + .002), (w_, h_, .012)), p[..., 1] - top + .003 - np.abs(p[..., 0]) * .12, .006)
+        ton = lambda p: smax(ell(p, (0, top - h_ * .82, zc + .008), (w_ * .52, h_ * .56, .012)), -ell(p, (0, top - h_ * .8, zc + .021), (.0022, h_ * .4, .004)), .003)
+        ps, ns, ts, cs = [], [], [], []; n0 = 0
+        for g_, cc in ((inn, '#7a2430'), (ton, '#f58f95')):
+            a_, b_ = grid(g_, (-.07, top - .09, zc - .03), (.07, top + .02, zc + .04), .0034); p_, n_, t_, _ = read(smooth(obj('m', a_, b_), 2)); ps.append(p_); ns.append(n_); ts.append(t_ + n0); cs.append(np.tile(lin(cc), (len(p_), 1))); n0 += len(p_)
+        pk_.mesh(o['name'] + '.open', *map(np.concatenate, (ps, ns, ts, cs))); pk_.h[o['name']].update(face); return ob, ao, W, names, P, lambda p: smin(headf(p), bodyf(p), .045), fat
     mo = lambda p: smax(ell(p, (0, HY + my - .02, HZ + zat(0, my - .02) - .004), (.031, .024, .016)), p[..., 1] - (HY + my - .006), .006); a_, b_ = grid(mo, (-.05, HY + my - .06, HZ + .1), (.05, HY + my + .02, HZ + .34), .0042); m_ = smooth(obj('m', a_, b_), 1); p_, n_, t_, _ = read(m_); tg = ss(HY + my - .022, HY + my - .03, p_[:, 1]); pk_.mesh(o['name'] + '.open', p_, n_, t_, mix(np.tile(lin('#6b1f1c'), (len(p_), 1)), lin('#ee8b84'), tg))
     pk_.h[o['name']].update(face); return ob, ao, W, names, P, lambda p: smin(headf(p), bodyf(p), .045), fat
 
@@ -168,7 +190,14 @@ if len(sys.argv) > 2:      # 子程序：做一種動物，存成暫存檔
 else:                      # 主程序：四個一起跑，再合併
     import subprocess, tempfile, pickle; from concurrent.futures import ThreadPoolExecutor
     d = tempfile.mkdtemp(); run = lambda n: subprocess.run([sys.executable, __file__, n, f'{d}/{n}'], capture_output=True, text=True)
-    out = Pack(); names = sys.argv[1:] or list(KINDS)
+    out = Pack(); names = sys.argv[1:] or list(KINDS); BIN = os.path.join(HERE, '..', 'animals.bin')
+    if sys.argv[1:]:       # 只重做指定的動物，其他的從舊檔原封不動搬過來
+        b = open(BIN, 'rb').read(); n, = struct.unpack('<I', b[:4]); old = json.loads(b[4:4 + n]); b = b[4 + n:]
+        for k, e in old.items():
+            if k.split('.')[0] in names or (k.split('.')[0] == 'apron' and 'shiba' in names): continue
+            for a, z in dict(p=6 * e['v'], n=3 * e['v'], i=e['t'] * (2 if e['v'] < 65536 else 4), c=4 * e['v'], u=4 * e['v'], j=4 * e['v'], w=4 * e['v']).items():
+                if a in e: e[a] = out.put(np.frombuffer(b[e[a]:e[a] + z], 'u1'))
+            out.h[k] = e
     with ThreadPoolExecutor(4) as ex: res = list(ex.map(run, names))
     for n, r in zip(names, res):
         if r.returncode: print(n, r.stderr[-1500:]); continue
@@ -177,4 +206,4 @@ else:                      # 主程序：四個一起跑，再合併
             for a in 'pnicujw':
                 if a in e: e[a] += o
             out.h[k] = e
-    out.save(os.path.join(HERE, '..', 'animals.bin'))
+    out.save(BIN)
