@@ -12,7 +12,7 @@ const UPS = [
   /* 玩幾天之後才會進的。dy：第幾天上架；need：要先有什麼 */
   { id: 'u_notice', dy: 3, n: '「請牽好您的小孩」告示牌', p: 600, d: '放任小孩的家長少一半，來了也講一次就聽', at: [2.36, 0.7, 0.44], v: [Math.PI + 0.3, 0.12] },
   { id: 'u_lights', dy: 3, n: '星星燈串', p: 900, d: '氣氛變好，奧客少一半', at: [3.2, 1.6, 3.2], v: [Math.PI + 0.3, 0.5] },
-  { id: 'u_room', dy: 4, n: '打通隔壁房間', ok: '隔壁打通了', p: 2400, d: '店面多一間，每天多三位客人，還能再放新家具', at: [-1.7, 0.7, 5.7], v: [HP - 0.45, 0.12] },
+  { id: 'u_room', dy: 4, n: '打通隔壁房間', ok: '隔壁打通了', p: 2400, d: '店面多一間，客人多一位，也會多買一點，還能再放新家具', at: [-1.7, 0.7, 5.7], v: [HP - 0.45, 0.12] },
   { id: 'u_tote', dy: 4, need: 'u_room', n: '布包架', p: 1400, d: '開始賣布包，一個賣 $280。先送 4 個', at: [-3.6, 0.8, 4.75], v: [Math.PI - 0.5, 0.2] },
   { id: 'u_bigtape', dy: 5, n: '特大捲膠帶', p: 1000, d: '丟出去的膠帶變大捲，砸一下抵兩下。門口也擺一卷', at: [1.1, 0.4, -0.52], v: [Math.PI + 0.6, 0.35] },
   { id: 'u_mug', dy: 5, need: 'u_room', n: '馬克杯櫃', p: 1800, d: '開始賣馬克杯，一個賣 $220。先送 4 個', at: [-2.35, 0.8, 6.8], yw: 0.75, v: [Math.PI + 0.35, 0.15] },
@@ -45,7 +45,7 @@ function goals(end) { const two = !!S.over, got = goalGot(); goalSet().forEach((
 /* ---- 開店 ---- */
 function openShop() {
   clearShop(); D = day0(); S.shutW = 0; do S.kci = R2() * cast.length | 0; while (hired(S.kci)); kidOf(S.kci); S.d0 = S.b0 = 0; S.clock = 0; S.len = (has('u_room') ? 172 : 150) + (hard().n + joyN()) * 8; shut = 0; goals();
-  const n = clamp(Math.round(4 + Math.min(S.day, 5) + (S.rep - 2)) + (has('u_board') ? 2 : 0) + (has('u_room') ? 3 : 0) + (EV().n || 0) + hard().n, 4, (has('u_room') ? 18 : 14) + hard().n) + joyN(); D.n = n; D.plan = planDirt(n); arr = Array.from({ length: n }, (_, i) => ({ t: 1.2 + (S.len * 0.84) * i / n + (i ? rr(-2, 2) : 0), i })).concat(planRude(n), planKid()).sort((a, b) => a.t - b.t); joyOpen();
+  const n = clamp(Math.round(4 + Math.min(S.day, 5) + (S.rep - 2)) + (has('u_board') ? 2 : 0) + (has('u_room') ? 1 : 0) + (EV().n || 0) + hard().n, 4, (has('u_room') ? 18 : 14) + hard().n) + joyN(); D.n = n; D.plan = planDirt(n); arr = Array.from({ length: n }, (_, i) => ({ t: 1.2 + (S.len * 0.84) * i / n + (i ? rr(-2, 2) : 0), i })).concat(planRude(n), planKid()).sort((a, b) => a.t - b.t); joyOpen();
   Object.assign(P, { x: 4.56, z: 6.36, ry: Math.PI, go: null, box: null, next: null }); setTod(0.15); S.st = 'open'; ui('open'); Snd.bell(); after(0.4, () => { Snd.play('bark', 0.7); lulu.happy = 0.9; }); toast(S.day === 1 ? '開門了！第一位客人馬上來' : `第 ${S.day} 天，開門！今天大概有 ${n} 位客人`, 3200);
 }
 function clearShop() { clearKid(); clearDirt(); aideHome(); S.aim = 0; tapes.forEach(q => scene.remove(q.g)); tapes = []; cast.forEach(calmDown); custs.forEach(c => { clearDrop(c); c.a.root.visible = c.a.sh.visible = false; c.el.remove(); }); custs = []; rolls.forEach(dropRoll); rolls = []; endTrack(); arr = []; pay = ask = stamp = null; payG.clear(); setHand(lulu, null); P.go = P.box = P.next = null; tasks.length = 0; }
@@ -54,7 +54,7 @@ const dropRoll = r => { scene.remove(r.g); r.el.remove(); };
 /* ---- 客人 ---- */
 function plan(i, rk) {
   if (rk) return { list: [rk === 'mess' ? S.stock.indexOf(Math.max(...S.stock)) : rk === 'pen' ? 5 : any(rk === 'read' ? [0, 1, 3, 4].filter(z => !blockedBy(z)) : [0, 1, 3, 5])] };
-  const A_ = zs(), w = [3, 3, 2, 2.4, 1.6, 2.4, 1.9, 1.7].map((v, z) => v * ((EV().z || []).includes(z) ? 2.4 : 1)), list = []; let n = 1 + (R2() < 0.62 ? 1 : 0) + (R2() < 0.22 ? 1 : 0) + (has('u_maneki') && R2() < 0.55 ? 1 : 0);
+  const A_ = zs(), w = [3, 3, 2, 2.4, 1.6, 2.4, 1.9, 1.7].map((v, z) => v * ((EV().z || []).includes(z) ? 2.4 : 1)), list = []; let n = 1 + (R2() < 0.62 ? 1 : 0) + (R2() < 0.22 ? 1 : 0) + (has('u_maneki') && R2() < 0.55 ? 1 : 0) + (R2() < hard().b ? 1 : 0) + (has('u_room') && R2() < 0.4 ? 1 : 0); n = Math.min(4, n);
   while (n--) { let s = A_.reduce((a, z) => a + (list.includes(z) ? 0 : w[z]), 0) * R2(), z = 0; for (z of A_) { if (list.includes(z)) continue; s -= w[z]; if (s <= 0) break; } if (!list.includes(z)) list.push(z); } let t = null; const can = Object.keys(PROB).filter(k => PROB[k].d <= S.day), now = can.filter(k => PROB[k].d === S.day);
   if (S.day === 1) { if (i === 0) return { list: [1] }; if (i === 1 || i === 3) t = 'find'; } else if (i >= 1 && i <= now.length) t = now[i - 1]; else if (R2() < (lv() ? 0.6 : 0.5)) t = any(S.day > 2 ? [...can, 'find', 'gift'] : can); /* 挑東西的問法最多種，多問一點 */
   if (['spill', 'lost'].includes(t) && custs.some(c => c.prob && c.prob.t === t)) t = 'find'; let p = null; if (t) { const ok = A_.filter(z => S.stock[z] > 0), z = t === 'stamp' ? 2 : t === 'spill' ? 0 : t === 'good' ? 4 : t === 'lost' ? list[0] : any(ok.length ? ok : [1]); p = { t, z, k: R2() * 6 | 0 }; const j = list.indexOf(z); if (j >= 0) list.splice(j, 1); list.unshift(z); if (list.length > 3) list.pop(); } return { list, p };
@@ -144,9 +144,15 @@ function paid() {
   const st = S.served === 2 || (S.served > 2 && R2() < 0.3), p0 = pay; after(0.9, () => { if (pay !== p0) return; if (st) openStamp({ c, k: c.cart[0].k, title: `幫${look(c)}蓋集點卡`, done: q => { if (q === 2) { S.perf++; rep(0.04); } if (!q) { lulu.marks.push([KINDS[c.cart[0].k][0], rr(110, 400), rr(215, 400), rr(-0.6, 0.6)]); lulu.redraw(); Snd.play('whine', 0.5); } bye(c); } }); else bye(c); }); }
 function bye(c) { pay.items.forEach(q => q.el.remove()); payG.clear(); pay = null; const b = bagModel(); b.scale.setScalar(0.85); b.position.y = -0.1; setHand(c.a, b); if (c.a.cap) { leave(c, 1); c.sp = 3; c.a.base = 'sad'; } else { c.a.happy = 1; c.a.wave = 1.4; leave(c, 1); c.hold = 1.0; } S.st = 'open'; ui('open'); goals(); }
 
+/* ---- 店裡的時鐘 ----
+   沒有人需要嚕嚕的時候走快一點，下一位客人早點來；空店更快。結帳、幫忙的時候走慢（simStep 的 run）。 */
+const TICK = { quiet: 2.5, empty: 7 };
+const quiet = () => !S.dance && !track && !rolls.length && !dirt.length && !P.box && !kidOn() && custs.length < 4 && !custs.some(c => c.role || ['queue', 'prob', 'pay', 'rude'].includes(c.st));
+const tick = () => S.st !== 'open' ? 1 : !custs.length ? TICK.empty : quiet() ? TICK.quiet : 1;
+
 /* ---- 每一步 ---- */
 function simStep(dt) {
-  const run = S.st === 'open' ? 1 : MODAL.includes(S.st) ? 0.35 : 0; if (!run) return; const idle = !custs.length && S.st === 'open'; if (!S.vent) S.clock += dt * run * (idle ? 7 : 1); if (pay && pay.stage !== 'end') pay.t += dt;
+  const run = S.st === 'open' ? 1 : MODAL.includes(S.st) ? 0.35 : 0; if (!run) return; if (!S.vent) S.clock += dt * run * tick(); if (pay && pay.stage !== 'end') pay.t += dt;
   if (arr.length && arr[0].t <= S.clock && custs.filter(c => !c.role).length < (touch ? 5 : 6)) spawn(arr.shift());
   rudeStep(dt * run); kidStep(dt * run); choreStep(dt * run); const loud = noisy();
   for (const c of custs.slice()) { temper(c);

@@ -4,8 +4,8 @@
    坐著不走（read）：擋住一個架子。戴耳機，罵他聽不到，要先用膠帶把耳機砸掉。
    一直試寫（pen）：把原子筆寫到沒水，不能再賣。手腳快，膠帶很難丟中，用罵的比較有用。 */
 const lv = () => S.over && !S.vent ? S.day - S.over : 0;
-/* 客人多幾位、耐心剩幾成、奧客幾個 */
-const hard = () => { const l = lv(); return l ? { n: 1 + Math.min(3, l >> 1), w: Math.max(0.55, 0.95 - 0.05 * l), r: Math.ceil(Math.min(9, 5 + (l >> 1)) * (has('u_lights') ? 0.5 : 1)) } : { n: 0, w: 1, r: 0 }; };
+/* n 客人多幾位，b 多買一樣的機會，w 耐心剩幾成，r 奧客幾個。人不再越來越多，一天才不會越拖越長 */
+const hard = () => { const l = lv(); return l ? { n: 1, b: 0.15 * Math.min(4, l), w: Math.max(0.55, 0.95 - 0.05 * l), r: Math.ceil(Math.min(9, 5 + (l >> 1)) * (has('u_lights') ? 0.5 : 1)) } : { n: 0, w: 1, r: 0, b: 0 }; };
 const day0 = () => ({ in: 0, out: S.d0 || 0, buy: S.b0 || 0, served: 0, solved: 0, left: 0, tape: 0, yell: 0, oops: 0, kids: 0, loss: 0, mop: 0, slip: 0, jig: 0, chg: 0, bad: 0, rep0: S.rep, got: [] });
 
 /* ---- 目標 ---- */
@@ -22,7 +22,7 @@ function goldUI() { discs.forEach((d, i) => { d.gold.visible = (S.gold || []).in
 
 /* ---- 每天早上的說明 ---- */
 const NEWS2 = { 1: '第二輪開始。今天會有人把店裡當圖書館，坐在架子前面不走，客人過不去。他戴耳機罵不到，先用膠帶丟他。', 2: '今天會有人一直試寫又不買，把原子筆寫到沒水。他手腳很快，膠帶很難丟中，罵他比較有用。' };
-const news2 = () => { const h = hard(); return lv() ? [NEWS2[lv()], `第二輪第 ${lv()} 天：客人多 ${h.n} 位，耐心少 ${Math.round((1 - h.w) * 100)}%，大約 ${h.r} 個奧客。`] : []; };
+const news2 = () => { const h = hard(); return lv() ? [NEWS2[lv()], `第二輪第 ${lv()} 天：客人多 ${h.n} 位、買得更多，耐心少 ${Math.round((1 - h.w) * 100)}%，大約 ${h.r} 個奧客。`] : []; };
 
 /* ---- 新的奧客 ---- */
 Object.assign(RUDE, { read: { b: '坐著不走', t: 45, q: 1 }, pen: { b: '一直試寫', t: 32, q: 1 } });
