@@ -12,14 +12,16 @@
 <meta property="og:type" content="website"><meta property="og:title" content="陸陸文具所"><meta property="og:description" content="柴犬嚕嚕經營陸陸文具所的 3D 小遊戲。"><meta property="og:image" content="https://cchiouyu.github.io/claude-code-project/lulu-shop/img/shop.jpg">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="陸陸文具所">
 <!-- 網站上要從主畫面打開才是遊戲；用瀏覽器打開只顯示「加到主畫面」的教學（install.js），遊戲檔案都不會載入。放在別的地方（本機、Artifact）直接玩。
-     改了任何檔案，V 就加一，手機才不會拿舊檔案配新檔案 -->
+     版本號 V 自動用網站更新的時間，改檔案時不用動它 -->
 <script>
-var SITE = /\.github\.io$/.test(location.hostname), V = SITE ? '?v=4' : '';
+var SITE = /\.github\.io$/.test(location.hostname), V = '';
+(function () { var t = Date.parse(document.lastModified); if (SITE && t && Date.now() - t > 5000) V = '?v=' + t / 1000; })();
 var WEB = SITE && !navigator.standalone && !['standalone', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; });
 if (WEB) document.documentElement.className = 'web';
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Huninn&display=swap">
+<link rel="stylesheet" id="fonts" media="print" href="https://fonts.googleapis.com/css2?family=Iansui&family=Huninn&display=swap">
+<script>(function () { var l = document.getElementById('fonts'), f = function () { l.dataset.ok = 1; l.media = 'all'; }; l.addEventListener('load', f); l.addEventListener('error', f); })();</script>
 <style id="css">
 :root{--paper:#fbf4e4;--paper2:#f1e5cb;--ink:#3b2720;--soft:#75604f;--line:#d8c5a0;--red:#b8271f;--red2:#8f1c16;--green:#2f6f62;--t:Iansui,"LXGW WenKai TC","PingFang TC","Noto Serif TC",serif;--b:Huninn,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -61,7 +63,7 @@ h1,h2{font-family:var(--t);font-weight:400;text-wrap:balance;line-height:1.15}
 .chip{min-height:44px;padding:0 12px;display:flex;align-items:center;gap:7px;font-size:15px;color:#4a2a20;white-space:nowrap}.chip::before{content:"";position:absolute;z-index:-1;inset:6px 1px;border-radius:5px;background:#fbf4e4ec;box-shadow:0 1px 5px #0004}.chip:hover::before{background:#fff}.chip b{font-weight:400;font-variant-numeric:tabular-nums;min-width:20px;line-height:22px;padding:0 5px;text-align:center;border-radius:4px;background:#e6d8b8}.chip.low b{background:#f0b544}.chip.none b{background:var(--red);color:#fff6e4}
 .bub{min-width:78px;min-height:46px;padding:7px 13px 13px;border-radius:14px;background:#fffdf6;color:#3b2720;font-size:17px;line-height:1.25;white-space:nowrap;box-shadow:0 3px 12px #0005;margin-top:-8px;animation:pin .24s cubic-bezier(.2,1.5,.4,1)}.bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid #0000;border-top-color:#fffdf6;border-bottom:0}.bub:hover{background:#fff4d8}.bub:hover::after{border-top-color:#fff4d8}
 .bub u{position:absolute;left:12px;right:12px;bottom:6px;height:5px;border-radius:3px;background:#0000001f;overflow:hidden}.bub i{display:block;height:100%;background:#4f8f63;transform-origin:0 0}.bub.pay{background:var(--red);color:#fff6e4}.bub.pay::after{border-top-color:var(--red)}.bub.pay:hover{background:#c93229}.bub.pay:hover::after{border-top-color:#c93229}.bub.pay u{background:#ffffff3a}.bub.pay i{background:#ffd98a}.bub.low i{background:#e2402f}.bub.pay.low i{background:#fff}.bub.low:not(.mini){animation:shk .5s infinite}
-.bub.pay:not(.mini){z-index:1}.bub.mini{min-width:36px;min-height:44px;padding:0 0 9px;border-radius:12px;background:var(--red);color:#fff6e4;font:400 21px/34px var(--t)}
+.bub{z-index:1}.bub.pay:not(.mini){z-index:2}.bub.mini{min-width:36px;min-height:44px;padding:0 0 9px;border-radius:12px;background:var(--red);color:#fff6e4;font:400 21px/34px var(--t)}
 .bub.mini::before{content:"";position:absolute;inset:0}
 .bub.mini u{left:7px;right:7px;bottom:7px;background:#ffffff3a}
 .bub.mini i{background:#ffd98a}
@@ -127,6 +129,12 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
 @media (max-height:680px){#cert img{display:none}#cert .card{padding:22px 28px}#cert .row{margin-top:14px}}
 @media (max-height:480px){#cert .card{padding:14px 24px 16px}#cert h2{font-size:27px;margin:0}#cert p{font-size:15px}#certr{margin:5px 0 4px;padding:1px 14px;font-size:20px}#cert dl div{padding:5px 0;font-size:16px}#cert .row{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 帳單一次看得完：直的拉高，橫的排兩欄 */
+@media (min-height:481px){#bille{max-height:min(48vh,340px)!important}}
+@media (max-height:480px){#bille{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}#bille li{font-size:14px;white-space:nowrap}}
+/* 找東西時，訊息不要蓋住「味道」那條；窄手機的進貨清單不折行 */
+@media (min-height:481px){body[data-st=open]:has(#sniff.on) #toast{bottom:calc(152px + var(--sb))}.touch[data-st=open]:has(#sniff.on) #toast{bottom:calc(240px + var(--sb))}}
+@media (max-width:379px){#plist li{grid-template-columns:42px 1fr auto;gap:7px}#plist img{width:42px;height:42px}.stp button{width:38px}.stp b{width:48px;font-size:17px}#plist li:not(.up) small{white-space:nowrap;font-size:12.5px}}
 </style>
 </head>
 <body data-st="load">
@@ -189,7 +197,7 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
   <p class="ctl kb">E 或空白鍵：去做最急的事。F 拿膠帶、R 罵人，再點人或按他身上的數字。T 跳舞。WASD 或方向鍵走路，拖曳畫面轉方向，滾輪拉近拉遠。</p><p class="ctl tc">下面的大按鈕會帶你去做最急的事。左下角的搖桿用來走路，拖曳畫面轉方向，兩指拉近拉遠。</p></div>
   <div class="row"><button class="btn" id="howgo">知道了</button></div></div></section>
 
-<section class="pan" id="menu" role="dialog" aria-labelledby="menuh" hidden><div class="card"><h2 id="menuh">休息一下</h2><p>每天打烊會自動存檔。中途回標題的話，會從這一天的早上重來。</p><div class="row"><button class="btn" id="resume">繼續顧店</button><button class="btn pl" id="goalm">看目標</button><button class="btn pl" id="howm">怎麼玩</button><button class="btn pl" id="sound2">關聲音</button><button class="btn pl" id="quit">回標題</button></div></div></section>
+<section class="pan" id="menu" role="dialog" aria-labelledby="menuh" hidden><div class="card"><h2 id="menuh">休息一下</h2><p>每天打烊會自動存檔，切出去或鎖螢幕也會接著玩。按「回標題」的話，會從這一天的早上重來。</p><div class="row"><button class="btn" id="resume">繼續顧店</button><button class="btn pl" id="goalm">看目標</button><button class="btn pl" id="howm">怎麼玩</button><button class="btn pl" id="sound2">關聲音</button><button class="btn pl" id="quit">回標題</button></div></div></section>
 
 <section class="pan" id="goals" role="dialog" aria-labelledby="goalh" hidden><div class="card"><h2 id="goalh">點亮招牌的六個目標</h2><p id="goalp"></p><ol id="glist"></ol><div class="row"><button class="btn" id="goalgo">知道了</button></div></div></section>
 
@@ -205,7 +213,11 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
 <div id="load"><img src="img/logo.webp" alt="陸陸文具所" width="405" height="240"><h1>陸陸文具所</h1><div><i id="loadb"></i></div><p id="loadt">打掃店面…</p></div>
 
 <script>
-(WEB ? ['install'] : ['three.min', 'kit', 'art', 'shop', 'models', 'audio', 'game', 'room', 'sim', 'rude', 'kid', 'yell', 'round2', 'chore', 'play']).forEach(function (n) { var e = document.createElement('script'); e.src = n + '.js' + V; e.async = false; document.body.appendChild(e); });
+/* 程式沒載到或寫壞了：不要停在載入畫面，讓人可以再試一次 */
+var NOJS;
+function noBoot() { NOJS = 1; if (window.game || WEB || document.getElementById('retry')) return; document.getElementById('loadt').innerHTML = '遊戲沒有載完。<br><button class="btn" id="retry" style="margin-top:12px" onclick="location.reload()">再試一次</button>'; }
+addEventListener('error', function (e) { if (e.error) noBoot(); });
+(WEB ? ['install'] : ['net', 'three.min', 'kit', 'art', 'shop', 'models', 'audio', 'game', 'room', 'sim', 'rude', 'kid', 'yell', 'round2', 'chore', 'safe', 'play']).forEach(function (n) { var e = document.createElement('script'); e.src = n + '.js' + V; e.async = false; e.onerror = noBoot; document.body.appendChild(e); });
 </script>
 </body>
 </html>

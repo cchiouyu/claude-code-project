@@ -1,0 +1,5 @@
+# 遊戲的程式一行很長，用 tools/merge.mjs 合併時會一段一段比，不會整行打架
+lulu-shop/*.js merge=words
+lulu-shop/index.html merge=words
+lulu-shop/three.min.js -merge -diff
+*.bin binary
