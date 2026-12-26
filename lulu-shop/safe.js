@@ -2,7 +2,7 @@
 
 /* ================= 存檔 ================= */
 /* 讀檔時補齊壞掉或缺少的欄位；主檔讀不到就用前一天的備份（shop-bak） */
-const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0, combo: 0, cbest: 0, packs: 0, dust: 0, albY: 0, lots: 0, top: 0, all: 0, xseen: 0, ngt: 0, nseen: 0, pzseen: 0 }, SAVE_ARR = ['ups', 'signs', 'gold', 'lk3', 'mail', 'sh', 'br', 'wr', 'dc'], SAVE_OBJ = ['staff', 'ads', 'fit', 'pz', 'web'];
+const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0, combo: 0, cbest: 0, packs: 0, dust: 0, albY: 0, lots: 0, top: 0, all: 0, xseen: 0, ngt: 0, eve: 0, nseen: 0, pzseen: 0 }, SAVE_ARR = ['ups', 'signs', 'gold', 'lk3', 'mail', 'sh', 'br', 'wr', 'dc'], SAVE_OBJ = ['staff', 'ads', 'fit', 'pz', 'web'];
 function fixSave(s) {
   if (!s || typeof s !== 'object' || !Array.isArray(s.stock) || !(s.day >= 1)) return null;
   for (const k in SAVE_NUM) if (!Number.isFinite(s[k])) s[k] = SAVE_NUM[k];

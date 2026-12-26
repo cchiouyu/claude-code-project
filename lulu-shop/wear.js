@@ -84,31 +84,31 @@ function wearIcon(w) {
 }
 
 /* ---- 衣櫃的畫面（晚上） ---- */
-const WD = { k: 'lulu', s: 'hat', t: null }; // t：正在試穿、還沒買的
+const WD = { k: 'lulu', s: 'hat', t: null, msg: '' }; // t：正在試穿、還沒買的；msg：剛買完要說的話，寫在面板上，不跳提示，才不會擋到臉
 const wearWho = () => [['lulu', '嚕嚕'], ...Object.keys(CREW).filter(k => CREW[k].on()).map(k => [k, CREW[k].me || CREW[k].n])];
 const wearNow = () => (S.fit[WD.k] || {})[WD.s];
 function wearList() {
   if (!wearWho().some(w => w[0] === WD.k)) WD.k = 'lulu'; const on = WD.t || wearNow(), cell = (id, img, n, t, c = '') => `<button data-w="${id}" class="${c}" aria-pressed="${c.includes('on')}">${img ? `<img src="${img}" alt="">` : '<i class="no"></i>'}<span>${n}</span><em>${t}</em></button>`;
-  const t = WD.t && wearOf(WD.t); $('prepn').innerHTML = t ? `試穿「${t.n}」，買下來魅力 +${t.c}` : `<b class="chm">魅力 ${charm()}</b>再 ${10 - charm() % 10} 點，多一位客人`; const all = !t && WD.s === 'apron' && wearWho().length > 1; $('fill').hidden = !t && !all; $('fill').disabled = !!t && S.money < t.p; if (all) $('fill').textContent = '全店都穿這件'; if (t) $('fill').textContent = S.money < t.p ? `還差 ${cash(t.p - S.money)}` : `${cash(t.p)} 買下`;
+  const t = WD.t && wearOf(WD.t); $('prepn').innerHTML = WD.msg ? `<b class="chm">${WD.msg}</b>` : t ? `試穿「${t.n}」，買下來魅力 +${t.c}` : `<b class="chm">魅力 ${charm()}</b>再 ${10 - charm() % 10} 點，多一位客人`; const all = !t && WD.s === 'apron' && wearWho().length > 1; $('fill').hidden = !t && !all; $('fill').disabled = !!t && S.money < t.p; if (all) $('fill').textContent = '全店都穿這件'; if (t) $('fill').textContent = S.money < t.p ? `還差 ${cash(t.p - S.money)}` : `${cash(t.p)} 買下`;
   return `<li class="wide"><div class="subs">${wearWho().map(([k, n]) => `<button data-wk="${k}" aria-selected="${k === WD.k}">${n}</button>`).join('')}</div></li><li class="wide"><div class="subs sl">${SLOTS.map(([k, n]) => `<button data-ws="${k}" aria-selected="${k === WD.s}">${n}</button>`).join('')}</div></li>`
     + `<li class="wide"><div class="mine cl">${cell('_own', 0, WD.s === 'apron' ? '原本的' : '不戴', '', on ? '' : 'on')}${WEAR.filter(w => w.s === WD.s).map(w => { const h = S.wr.includes(w.id), o = on === w.id; return cell(w.id, wearIcon(w), w.n, h ? o ? '穿著' : '有了' : cash(w.p), (o ? 'on' : '') + (h ? '' : ' buy')); }).join('')}</div></li>`;
 }
 function wearShow() { dress(WD.k, WD.t ? [WD.s, WD.t] : null); }
 function wearPut(id) { const f = S.fit[WD.k] = S.fit[WD.k] || {}; if (id === undefined) delete f[WD.s]; else f[WD.s] = id; WD.t = null; wearShow(); bodyOf(WD.k).happy = 1; save(); drawPrep(); }
 function wearClick(b) {
-  const d = b.dataset, top = $('plist').scrollTop, sx = document.querySelector('#plist .cl').scrollLeft; if (d.wk || d.ws) { WD.t = null; wearShow(); if (d.wk) { WD.k = d.wk; seats(WD.k); } else WD.s = d.ws; Snd.pop(); drawPrep(); return; } const i = d.w;
+  WD.msg = ''; const d = b.dataset, top = $('plist').scrollTop, sx = document.querySelector('#plist .cl').scrollLeft; if (d.wk || d.ws) { WD.t = null; wearShow(); if (d.wk) { WD.k = d.wk; seats(WD.k); } else WD.s = d.ws; Snd.pop(); drawPrep(); return; } const i = d.w;
   if (i === '_own') { Snd.back(); return wearPut(undefined); }
   if (S.wr.includes(i)) { Snd.paper(); wearPut(wearNow() === i ? undefined : i); } else { WD.t = WD.t === i ? null : i; Snd.pop(); wearShow(); if (WD.t) bodyOf(WD.k).nodT = 0.4; drawPrep(); } $('plist').scrollTop = top; document.querySelector('#plist .cl').scrollLeft = sx;
 }
-function wearAll() { const v = wearNow(); for (const [k] of wearWho()) { const f = S.fit[k] = S.fit[k] || {}; if (v === undefined) delete f.apron; else f.apron = v; dress(k); bodyOf(k).happy = 1.4; } snd('wear', () => Snd.find()); toast(v ? `全店都換上${wearOf(v).n}了` : '大家都換回原本的圍裙了', 2400); save(); }
+function wearAll() { const v = wearNow(); for (const [k] of wearWho()) { const f = S.fit[k] = S.fit[k] || {}; if (v === undefined) delete f.apron; else f.apron = v; dress(k); bodyOf(k).happy = 1.4; } snd('wear', () => Snd.find()); WD.msg = v ? `全店都換上${wearOf(v).n}了` : '大家都換回原本的圍裙了'; drawPrep(); save(); }
 /* 衣櫃的鏡頭：把正在換衣服的那位放在「上面的按鈕」和「下面的面板」中間，臉一定看得到。頭、臉、脖子湊近看上半身，背後和圍裙看全身。
    面板的高度每次重新量，換一格、換手機大小都會跟著調 */
 const TALL = { clean: 1.38, pack: 1.52 }, WBOX = new T.Box3();
 function wearView(o, fv) {
-  const w = innerWidth, h = innerHeight, r = document.querySelector('#prep .card').getBoundingClientRect(), side = r.width <= w * 0.72, a = document.querySelector('.top').getBoundingClientRect().bottom + 8, b = side ? h - 12 : r.top - 8, hat = ((bodyOf(WD.k).wear || {}).hat || {}).m;
+  const w = innerWidth, h = innerHeight, r = document.querySelector('#prep .card').getBoundingClientRect(), side = sideCard(), a = document.querySelector('.top').getBoundingClientRect().bottom + 8, b = side ? h - 12 : r.top - 8, hat = ((bodyOf(WD.k).wear || {}).hat || {}).m;
   const y1 = Math.max(TALL[WD.k] || 1.26, hat ? WBOX.setFromObject(hat).max.y + 0.03 : 0), y0 = ['hat', 'face', 'neck'].includes(WD.s) ? 0.42 : -0.05, y = (y0 + y1) / 2, d = clamp((y1 - y0) * 1.06 * h / Math.max(110, b - a) / (2 * Math.tan(fv * Math.PI / 360)), 1.7, 8);
   CAM.oy = h / 2 - (a + b) / 2; CAM.ox = side ? (w - r.left) / 2 : 0; wearClear(o, d); return [y, d];
 }
 /* 擺在鏡頭和他中間的小東西先收起來，才不會擋到臉；離開衣櫃（hub）就放回去 */
 function wearClear(o, d) { for (const m of DCM) m.visible = !o || KNICK[m.t].rug || Math.abs(m.position.x - o.x) > 0.95 || m.position.z > o.z + 0.1 || m.position.z < o.z - d - 0.4; }
-function wearBuy() { if (!WD.t && WD.s === 'apron') return wearAll(); const w = wearOf(WD.t); if (!w || S.money < w.p || S.wr.includes(w.id)) return; const n = charmN(); S.money -= w.p; S.b0 += w.p; S.wr.push(w.id); snd('wear', () => Snd.find()); wearPut(w.id); const h = bodyOf(WD.k).root.position; burst(h.x, 1.2, h.z, '#ffd36a', 22); charmUp(w.n, w.c, n); save(); }
+function wearBuy() { if (!WD.t && WD.s === 'apron') return wearAll(); const w = wearOf(WD.t); if (!w || S.money < w.p || S.wr.includes(w.id)) return; const n = charmN(); S.money -= w.p; S.b0 += w.p; S.wr.push(w.id); snd('wear', () => Snd.find()); const k = charmN(); WD.msg = k > n ? `買好了！現在每天多 ${k} 位客人` : `買好了！魅力 +${w.c}`; wearPut(w.id); const h = bodyOf(WD.k).root.position; burst(h.x, 1.2, h.z, '#ffd36a', 22); if (k > n) after(0.4, () => Snd.play('bark3', 0.7)); save(); }

@@ -11,7 +11,7 @@ function seats(who) {
   }
 }
 function night() {
-  clearShop(); dropMid(); S.ngt = 1; S.pb = ZONES.map(() => 0); S.d0 = 0; S.b0 = 0; tab = 5; WD.k = 'lulu'; WD.t = null; discs.forEach((d, i) => d.on = S.signs.includes(i) ? 1 : 0); lulu.marks = []; lulu.redraw(); staffIn(); applyUps(); goldUI(); setTod(1); CAM.fp = 0; Object.assign(CAM, { yaw: 0, pitch: cam.aspect < 0.8 ? 0.86 : 0.72, dist: 6.2 }); D = day0(); reprice(); joyFix(); faces(); joyBtns(); save(); hub(); if (!S.nseen) { S.nseen = 1; save(); }
+  clearShop(); dropMid(); S.ngt = 1; S.eve = 0; S.pb = ZONES.map(() => 0); S.d0 = 0; S.b0 = 0; tab = 5; WD.k = 'lulu'; WD.t = null; discs.forEach((d, i) => d.on = S.signs.includes(i) ? 1 : 0); lulu.marks = []; lulu.redraw(); staffIn(); applyUps(); knickFix(); goldUI(); setTod(1); CAM.fp = 0; Object.assign(CAM, { yaw: 0, pitch: cam.aspect < 0.8 ? 0.86 : 0.72, dist: 6.2 }); D = day0(); reprice(); joyFix(); faces(); joyBtns(); save(); hub(); if (!S.nseen) { S.nseen = 1; save(); }
 }
 /* 休息時的主畫面 */
 function hub() {
@@ -20,7 +20,7 @@ function hub() {
   const c = charm(), T_ = [['wear', '衣櫃', S.wr.length ? `有 ${S.wr.length} 件，換一套吧` : '幫大家買衣服和制服', 'w_beret'], ['deco', '佈置', S.dc.length ? `擺了 ${S.dc.length} 樣，魅力 ${c}` : '擺盆栽、地毯、小東西', 'kn0'], ['buy', '添購', f.length ? `新到：${f.map(u => u.n)[0].replace(/^「.*?」/, '')}` : can ? `有 ${can} 樣買得起` : '店裡好用的設備', 'u_maneki', f.length], ['grow', '擴店', L ? '可以買下隔壁了' : S.lots ? `城裡第 ${ranking()} 名` : `存到 ${cash(LOTP[0])} 買隔壁`, 'grow', L], ['album', '收集冊', `${albGot()}／${ALL}` + (S.packs ? `，有 ${S.packs} 包沒拆` : ''), '1-0', S.packs], ['fans', '熟客', '看大家寫的信', 'lulu']];
   wearIcon(wearOf('beret')); knickIcon(0); $('nightg').innerHTML = T_.map(([k, n, d, ic, nw]) => `<button data-n="${k}"${nw ? ' class="new"' : ''}><img src="${icons[ic]}" alt=""><span><b>${n}</b><small>${d}</small></span></button>`).join(''); $('sleep').textContent = `睡覺，到第 ${S.day} 天`; hud();
 }
-function nightGo(k) { if (S.st !== 'night') return; if (k === 'album' || k === 'fans') { Snd.pop(); bookB = 'night'; return k === 'fans' ? openFans() : S.packs ? openPack(hub) : openAlbum(); } Snd.paper(); S.st = 'prep'; tab = NTAB[k]; if (tab === 5) { WD.t = null; CAM.yaw = 0; seats(WD.k); } ui('prep'); drawPrep(); $('plist').scrollTop = 0; }
+function nightGo(k) { if (S.st !== 'night') return; if (k === 'album' || k === 'fans') { Snd.pop(); bookB = 'night'; return k === 'fans' ? openFans() : S.packs ? openPack(hub) : openAlbum(); } Snd.paper(); S.st = 'prep'; tab = NTAB[k]; if (tab === 5) { WD.t = null; WD.msg = ''; CAM.yaw = 0; seats(WD.k); } ui('prep'); drawPrep(); $('plist').scrollTop = 0; }
 /* 從衣櫃、佈置那些回來 */
 function nightBack() { if (WD.t) { WD.t = null; wearShow(); } Snd.back(); save(); hub(); }
 /* 沒有面板，好好看看店裡。點誰，誰就回你一句 */
