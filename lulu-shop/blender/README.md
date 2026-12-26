@@ -9,8 +9,10 @@
 | --- | --- | --- |
 | 嚕嚕和客人 | `python animals.py` | `../animals.bin` |
 | 桌布、公仔、植物等小擺設 | `python props.py` | `../props.bin` |
+| 隔壁房間的擺設、布包、馬克杯 | `python room.py` | `../room.bin` |
 | 店裡的光（搬動過家具就要重算） | `node export.js <資料夾>`，再 `python bake.py <資料夾> 160` | `../light.bin` |
+| 隔壁房間的光（`../room.js` 改過就要重算） | 先跑同一個 `export.js`，再 `python bake.py <資料夾> 112 room` | `../light2.bin` |
 
-- 光是照頂點順序存的。店面的形狀一改，舊的 `light.bin` 就對不上，要重算。
+- 光是照頂點順序存的。店面的形狀一改，舊的 `light.bin` 就對不上，要重算。`light2.bin` 也一樣，它接在 `light.bin` 後面，只管 `room.js` 蓋的東西。
 - 只想重算晚上：`python bake.py <資料夾> 160 night`（同一個資料夾要先完整算過一次）。
-- 四核心電腦算一次大約 11 分鐘。
+- 四核心電腦算一次整間店大約 11 分鐘，隔壁房間大約 5 分鐘。

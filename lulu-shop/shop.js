@@ -130,9 +130,9 @@ function buildShop(scene) {
 
 /* 批次 → 網格；光影是 Blender 算好的（light.bin），一個頂點一組白天與晚上 */
 const LIGHT = { ok: false, d: null, i: 0, order: [] };
-function lightAttr(g, name, n) { const o = LIGHT.i * 6; LIGHT.i += n; LIGHT.order.push([name, n]); const a = new Uint8Array(n * 3), b = new Uint8Array(n * 3); const dim = name.startsWith('ext') ? 0.6 : 1; if (LIGHT.ok) for (let i = 0; i < n; i++) for (let q = 0; q < 3; q++) { a[i * 3 + q] = LIGHT.d[o + i * 6 + q] * dim; b[i * 3 + q] = LIGHT.d[o + i * 6 + 3 + q]; } else { a.fill(130); b.fill(110); } g.setAttribute('lD', new T.BufferAttribute(a, 3, true)); g.setAttribute('lN', new T.BufferAttribute(b, 3, true)); return g; }
-function finishShop(scene, mats) {
-  const out = {}; for (const n in GB) { const G = new T.Group(); G.name = n; for (const k in GB[n]) { const b = GB[n][k]; if (!b.p.length) continue; const g = b.geo(); if (k !== 'glow') { b.name = n + '/' + k; lightAttr(g, b.name, b.p.length / 3); } const m = new T.Mesh(g, n === 'ceil' && k === 'wall' ? mats.ceil : mats[k]); m.castShadow = (n === 'in' || n[1] === '_') && k !== 'glow'; m.receiveShadow = k !== 'glow'; G.add(m); } scene.add(G); out[n] = G; }
+function lightAttr(g, name, n) { const o = LIGHT.i * 6; LIGHT.i += n; LIGHT.order.push([name, n]); const a = new Uint8Array(n * 3), b = new Uint8Array(n * 3); const dim = name.startsWith('ext') ? 0.6 : 1; if (LIGHT.ok && o + n * 6 <= LIGHT.d.length) for (let i = 0; i < n; i++) for (let q = 0; q < 3; q++) { a[i * 3 + q] = LIGHT.d[o + i * 6 + q] * dim; b[i * 3 + q] = LIGHT.d[o + i * 6 + 3 + q]; } else { a.fill(130); b.fill(110); } g.setAttribute('lD', new T.BufferAttribute(a, 3, true)); g.setAttribute('lN', new T.BufferAttribute(b, 3, true)); return g; }
+function finishShop(scene, mats, from = GB) {
+  const out = {}; for (const n in from) { const G = new T.Group(); G.name = n; for (const k in from[n]) { const b = from[n][k]; if (!b.p.length) continue; const g = b.geo(); if (k !== 'glow') { b.name = n + '/' + k; lightAttr(g, b.name, b.p.length / 3); } const m = new T.Mesh(g, n === 'ceil' && k === 'wall' ? mats.ceil : mats[k]); m.name = n + '/' + k; m.castShadow = (n === 'in' || n[1] === '_') && k !== 'glow'; m.receiveShadow = k !== 'glow'; G.add(m); } scene.add(G); out[n] = G; }
   return out;
 }
 
@@ -145,5 +145,7 @@ function makeItem(z, k) {
   if (z === 3) p.box(0, 0, 0, 0.145, 0.2, 0.004, col('#fffaf0'), { uv: A.card[k], r: 0 }), p.box(0.02, -0.004, -0.008, 0.145, 0.2, 0.004, col('#efe3cb'), { r: 0 });
   if (z === 4) p.box(0, 0, 0, 0.145, 0.2, 0.024, col('#f7f0df'), { uv: A.note[k], r: 0.003 }), p.box(0, -0.002, -0.014, 0.149, 0.204, 0.006, col(b));
   if (z === 5) { g.cyl(0, 0.035, 0, 0.014, 0.15, col(b), { seg: 14 }); g.cyl(0, 0.12, 0, 0.0155, 0.035, col(a), { seg: 14 }); g.lathe(0, 0, 0, [[0.002, 0], [0.013, 0.035]], col('#e8e2d4'), { seg: 12, cap: 0 }); g.box(0.017, 0.12, 0, 0.004, 0.06, 0.008, col(a)); p.quad(0, 0.215, 0.002, 0.082, 0.082, A.mini[k]); push(0, 0.215, -0.002, Math.PI); p.quad(0, 0, 0, 0.082, 0.082, A.mini[k]); pop(); }
+  if (z === 6) { const c = col(['#f3ead7', '#cfd8e6', '#f6cdd2', '#f3ead7', '#fbe0dc', '#d5e2c4'][k]); push(0, 0.215, 0); p.model('tote', { c, s: 0.62 }); p.model('tote.strap', { c, s: 0.62 }); p.quad(0, -0.115, 0.027, 0.115, 0.115, A.mini[k]); pop(); }
+  if (z === 7) { const c = col(['#fbf6ea', '#dfe6f0', '#fbf6ea', '#fbf6ea', '#f9e3df', '#e4ecd8'][k]); push(0, 0.01, 0, 0.25); g.model('mug', { c, s: 1.7 }); g.model('mug.ear', { c, s: 1.7 }); mugArt(p, k, 1.7); pop(); }
   const G = new T.Group(); if (g.p.length) G.add(new T.Mesh(g.geo(), MAT.itemG)); if (p.p.length) G.add(new T.Mesh(p.geo(), MAT.itemP)); return G;
 }

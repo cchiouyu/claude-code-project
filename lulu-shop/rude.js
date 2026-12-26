@@ -10,9 +10,9 @@ const calmDown = a => { if (a.cap) { a.hd.remove(a.cap); a.cap = null; } a.rage 
 /* ---- 今天有哪些奧客 ---- */
 function planRude(n) {
   const k = S.day === 1 ? ['mess'] : S.day === 2 ? ['mess'] : S.day === 3 ? ['cut', 'mess'] : [any(['mess', 'cut']), ...(n > 8 ? [any(['mess', 'cut'])] : []), ...(n > 11 && R2() < 0.5 ? ['cut'] : [])];
-  return k.map((rk, i) => ({ t: S.len * (S.day === 1 ? 0.6 : 0.24 + 0.56 * (i + R2() * 0.7) / k.length), i: 99, rk }));
+  return k.filter(() => !has('u_lights') || R2() < 0.5).map((rk, i) => ({ t: S.len * (S.day === 1 ? 0.6 : 0.24 + 0.56 * (i + R2() * 0.7) / k.length), i: 99, rk }));
 }
-const planHag = i => S.day === 2 ? i === 3 : S.day > 2 && i > 0 && R2() < 0.13;
+const planHag = i => S.day === 2 ? i === 3 : S.day > 2 && i > 0 && R2() < (has('u_lights') ? 0.065 : 0.13);
 
 /* ---- 生氣 ---- */
 function temper(c) {
@@ -56,7 +56,7 @@ function tapeBtn() {
 }
 function throwAt(c) {
   if (c && c.role === 'kid') { c = KD.p; toast('小孩不懂事，帳要找家長算', 2200); } if (c && c.role && !kidOn()) return;
-  if (!mark(c) || S.t < (S.thrT || 0) || (pay && ['end', 'wait'].includes(pay.stage))) return; S.thrT = S.t + 0.27; S.aim = 0; const g = new T.Group(), m = makeItem(0, R2() * 6 | 0), py = S.st === 'pay', d = Math.hypot(c.x - P.x, c.z - P.z); m.position.y = -0.0425; g.add(m); g.scale.setScalar(py ? 1.05 : 1.7); scene.add(g);
+  if (!mark(c) || S.t < (S.thrT || 0) || (pay && ['end', 'wait'].includes(pay.stage))) return; S.thrT = S.t + 0.27; S.aim = 0; const g = new T.Group(), m = makeItem(0, R2() * 6 | 0), py = S.st === 'pay', d = Math.hypot(c.x - P.x, c.z - P.z); m.position.y = -0.0425; g.add(m); g.scale.setScalar((py ? 1.05 : 1.7) * (has('u_bigtape') ? 1.6 : 1)); scene.add(g);
   const s = Math.sin(CAM.yaw), o = Math.cos(CAM.yaw), a = py ? [4.86, 1.08, 6.05] : CAM.fp ? [P.x - s * 0.4 - o * 0.2, 1.12, P.z + o * 0.4 - s * 0.2] : [P.x, 1.0, P.z]; tapes.push({ g, c, a, t: 0, d: py ? 0.24 : clamp(0.24 + d * 0.06, 0.28, 0.56), h: py ? 0.07 : 0.22 + d * 0.09, air: 1, life: py ? 1.6 : 2.4 });
   lulu.thr = 0.34; lulu.madT = 0.9; if (!P.go) P.face = Math.atan2(c.x - P.x, c.z - P.z); Snd.whoosh();
 }
@@ -68,7 +68,7 @@ function tapeStep(dt) {
 }
 function bonk(c, p) {
   c.a.hit = 0.45; Snd.bonk(); burst(p.x, p.y, p.z, '#ffd36a', 14); pow(p); if (!custs.includes(c) || c.out) return; if (c.role) return bonkPa(c);
-  if (c.st === 'rude') { if (--c.hp <= 0) beaten(c); else Snd.play('huh', 0.7, 1.35); } else if (pay && pay.c === c && pay.stage === 'haggle') { Snd.play('huh', 0.8, 1.4); if (--pay.hp <= 0) scared(); else payMsg('「你、你幹嘛！」再砸一下他就乖了'); } else hurt(c);
+  if (c.st === 'rude') { if ((c.hp -= hitP()) <= 0) beaten(c); else Snd.play('huh', 0.7, 1.35); } else if (pay && pay.c === c && pay.stage === 'haggle') { Snd.play('huh', 0.8, 1.4); if ((pay.hp -= hitP()) <= 0) scared(); else payMsg('「你、你幹嘛！」再砸一下他就乖了'); } else hurt(c);
 }
 function hurt(c) {
   const n = look(c); lulu.happy = 0.5; D.oops++; rep(-0.2); if (!c.hurt) { c.hurt = 1; c.a.happy = 0; c.a.sadT = 2; if (c.max > 1) c.pat = Math.max(c.max * 0.12, c.pat - c.max * 0.25); Snd.play('whine', 0.5, 1.2); return toast(c.a.rage ? `${n}只是等太久，還不是奧客。口碑掉了` : `${n}不是奧客，被砸得好委屈。口碑掉了`, 3000); }

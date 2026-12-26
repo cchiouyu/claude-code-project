@@ -1,5 +1,5 @@
 /* 經營的規則：商品、客人、問題、錢、口碑、目標 */
-const PRICE = [60, 40, 120, 30, 150, 50], COST = [24, 16, 48, 12, 60, 20], FACE = [-HP, -HP, 0, HP, Math.PI, HP], LAT = [[0, 1], [0, 1], [1, 0], [0, 1], [1, 0], [0, 1]];
+const PRICE = [60, 40, 120, 30, 150, 50, 280, 220], COST = [24, 16, 48, 12, 60, 20, 110, 90], FACE = [-HP, -HP, 0, HP, Math.PI, HP, -HP, 0], LAT = [[0, 1], [0, 1], [1, 0], [0, 1], [1, 0], [0, 1], [0, 1], [1, 0]];
 const UPS = [
   { id: 'u_board', n: '小黑板', p: 300, d: '路過的人看得到，每天多兩位客人', at: [4.98, 0.6, 0.55], v: [Math.PI + 0.35, 0.12] },
   { id: 'u_tiger', n: '老虎抱枕', p: 400, d: '嚕嚕休息得好，走路快三成', at: [5.55, 0.7, 6.72], v: [Math.PI + 0.3, 0.2] },
@@ -8,12 +8,22 @@ const UPS = [
   { id: 'u_fan', n: '電扇', p: 800, d: '店裡涼涼的，需要幫忙的客人願意多等一半時間', at: [2.78, 0.6, 6.1], v: [Math.PI + 0.5, 0.15] },
   { id: 'u_maneki', n: '黃色招財貓', p: 1000, d: '客人常常會多買一件', at: [2.8, 1.3, 3.54], v: [Math.PI + 0.3, 0.15] },
   { id: 'u_gacha', n: '印章扭蛋機', p: 1300, d: '每位客人結完帳會轉一顆，多收 $30', at: [1.6, 0.7, 2.62], v: [Math.PI + 0.45, 0.2] },
-  { id: 'u_cards', n: '明信片牆', p: 1500, d: '來拍照的人變多，口碑漲得快一半', at: [6.3, 1.6, 5.7], v: [-HP, 0.05], yw: -1.25 }];
+  { id: 'u_cards', n: '明信片牆', p: 1500, d: '來拍照的人變多，口碑漲得快一半', at: [6.3, 1.6, 5.7], v: [-HP, 0.05], yw: -1.25 },
+  /* 玩幾天之後才會進的。dy：第幾天上架；need：要先有什麼 */
+  { id: 'u_notice', dy: 3, n: '「請牽好您的小孩」告示牌', p: 600, d: '放任小孩的家長少一半，來了也講一次就聽', at: [2.36, 0.7, 0.44], v: [Math.PI + 0.3, 0.12] },
+  { id: 'u_lights', dy: 3, n: '星星燈串', p: 900, d: '氣氛變好，奧客少一半', at: [3.2, 1.6, 3.2], v: [Math.PI + 0.3, 0.5] },
+  { id: 'u_room', dy: 4, n: '打通隔壁房間', ok: '隔壁打通了', p: 2400, d: '店面多一間，每天多三位客人，還能再放新家具', at: [-1.7, 0.7, 5.7], v: [HP - 0.45, 0.12] },
+  { id: 'u_tote', dy: 4, need: 'u_room', n: '布包架', p: 1400, d: '開始賣布包，一個賣 $280。先送 4 個', at: [-3.6, 0.8, 4.75], v: [Math.PI - 0.5, 0.2] },
+  { id: 'u_bigtape', dy: 5, n: '特大捲膠帶', p: 1000, d: '丟出去的膠帶變大捲，砸一下抵兩下。門口也擺一卷', at: [1.1, 0.4, -0.52], v: [Math.PI + 0.6, 0.35] },
+  { id: 'u_mug', dy: 5, need: 'u_room', n: '馬克杯櫃', p: 1800, d: '開始賣馬克杯，一個賣 $220。先送 4 個', at: [-2.35, 0.8, 6.8], yw: 0.75, v: [Math.PI + 0.35, 0.15] },
+  { id: 'u_desk', dy: 6, need: 'u_room', n: '手作長桌', p: 2200, d: '晚上開手帳課，每天打烊多收 $300', at: [-1.72, 0.6, 4.78], v: [Math.PI + 0.4, 0.4] },
+  { id: 'u_helper', dy: 6, n: '請貓熊來當工讀生', ok: '貓熊來上班了', p: 3000, d: '架上剩兩件以下，牠會自己去倉庫補，進貨的錢照算', at: [2.1, 0.6, 6.5], v: [0.4, 0.1] }];
+const isOpen = u => S.day >= (u.dy || 1) && (!u.need || S.ups.includes(u.need)), zs = () => [0, 1, 2, 3, 4, 5, ...(S.ups.includes('u_tote') ? [6] : []), ...(S.ups.includes('u_mug') ? [7] : [])], hitP = () => S.ups.includes('u_bigtape') ? 2 : 1;
 const GOALS = [
   { t: '幫 5 位客人結帳', v: () => S.served, n: 5 }, { t: '解決 5 個客人的問題', v: () => S.solved, n: 5 }, { t: '一天收進 $1,200', v: () => S.best, n: 1200, f: v => cash(v) },
-  { t: '添購 4 樣店裡的東西', v: () => S.ups.length, n: 4 }, { t: '口碑升到 4 顆星', v: () => Math.floor(S.rep * 10 + 0.001) / 10, n: 4 }, { t: '把 8 樣東西全部買齊', v: () => S.ups.length, n: 8 }];
+  { t: '添購 4 樣店裡的東西', v: () => S.ups.length, n: 4 }, { t: '口碑升到 4 顆星', v: () => Math.floor(S.rep * 10 + 0.001) / 10, n: 4 }, { t: '添購 8 樣店裡的東西', v: () => S.ups.length, n: 8 }];
 const LOOKS = [{ id: 'calico', n: '三花貓', o: { scarf: '#c8382e' } }, { id: 'panda', n: '貓熊', o: { bag: '#c98a1c' } }, { id: 'white', n: '白兔', o: { bag: '#6d8f5b' } }, { id: 'bear', n: '棕熊', o: { hat: '#33506e' } }, { id: 'grey', n: '灰貓', o: { glasses: 1 } }, { id: 'fox', n: '狐狸', o: { bow: '#b8271f' } }, { id: 'polar', n: '白熊', o: { scarf: '#3f8d8a' } }, { id: 'brown', n: '棕兔', o: { scarf: '#e2a13c' } }];
-const RID = ['有狗狗，尾巴捲捲的', '有貓咪', '有動物，耳朵長長的', '有紅紅的花', '有酸酸甜甜的水果', '有葉子，葉子上有洞洞'], USE = ['喜歡用膠帶裝飾手帳', '喜歡在水壺上貼東西', '喜歡在卡片上蓋圖案', '常常寄信給朋友', '日記本快寫完了', '原子筆老是寫到沒水'], PET = ['家裡養了一隻狗', '家裡養了一隻貓', '最喜歡耳朵長長的動物', '喜歡紅色的花', '最愛吃草莓', '窗台種滿大葉子的植物'];
+const RID = ['有狗狗，尾巴捲捲的', '有貓咪', '有動物，耳朵長長的', '有紅紅的花', '有酸酸甜甜的水果', '有葉子，葉子上有洞洞'], USE = ['喜歡用膠帶裝飾手帳', '喜歡在水壺上貼東西', '喜歡在卡片上蓋圖案', '常常寄信給朋友', '日記本快寫完了', '原子筆老是寫到沒水', '出門老是缺一個袋子', '每天早上都要泡牛奶'], PET = ['家裡養了一隻狗', '家裡養了一隻貓', '最喜歡耳朵長長的動物', '喜歡紅色的花', '最愛吃草莓', '窗台種滿大葉子的植物'];
 const PROB = { find: { d: 1, b: '找不到', n: '找不到想要的東西' }, gift: { d: 2, b: '挑禮物', n: '不知道該送什麼' }, stamp: { d: 2, b: '試印章', n: '想看印章怎麼蓋' }, spill: { d: 3, b: '打翻了', n: '把紙膠帶打翻了' }, lost: { d: 4, b: '掉東西', n: '東西掉在店裡了' }, good: { d: 5, b: '幫我挑', n: '想要一本沒有傷痕的筆記本' }, out: { d: 999, b: '賣完了', n: '想買的東西賣完了' } };
 const NEWS = { 1: '第一天，客人不多。客人頭上冒出泡泡，就是需要你。聽說有奧客會來，準備好膠帶。', 2: '收銀機不會再告訴你要找多少，自己算清楚。今天開始會有人來挑禮物、想看印章怎麼蓋。也會有人結帳時亂殺價，還有家長放任小孩在店裡搗亂。', 3: '紙膠帶會滾。有客人打翻時，過去把它們撿回來。今天還會有人插隊。', 4: '有客人會把東西掉在店裡。嚕嚕的鼻子很靈，按「嗅嗅」就知道方向。', 5: '有客人很在意封面，會請你挑一本沒有傷痕的筆記本。' };
 const EVS = { no: { t: '' }, rain: { t: '外面下雨，客人會少兩位，不過大家比較不急。', n: -2, w: 1.35 }, exam: { t: '學校段考結束，貼紙和原子筆會賣得特別好。', z: [1, 5] }, mail: { t: '附近郵局出了新郵票，明信片和印章會賣得特別好。', z: [3, 2] }, fair: { t: '隔壁巷子有市集，會多兩位客人。', n: 2 } };
@@ -25,7 +35,7 @@ const has = u => S.ups.includes(u), cap = () => has('u_ladder') ? 12 : 8, name =
 /* ---- 存檔 ---- */
 const KEEP = ['day', 'money', 'rep', 'stock', 'ups', 'served', 'solved', 'best', 'signs', 'perf', 'over', 'ev', 'fund', 'tape'];
 function save() { const o = {}; KEEP.forEach(k => o[k] = S[k]); store.set('shop', o); }
-function newGame() { Object.assign(S, { day: 1, money: 600, rep: 2, stock: [4, 4, 4, 4, 4, 4], ups: [], served: 0, solved: 0, best: 0, signs: [], perf: 0, tape: 0, over: 0, ev: 'no', fund: 0 }); lulu.marks = []; lulu.redraw(); save(); }
+function newGame() { Object.assign(S, { day: 1, money: 600, rep: 2, stock: [4, 4, 4, 4, 4, 4, 0, 0], ups: [], served: 0, solved: 0, best: 0, signs: [], perf: 0, tape: 0, over: 0, ev: 'no', fund: 0 }); lulu.marks = []; lulu.redraw(); save(); }
 
 /* ---- 錢、口碑、目標 ---- */
 function earn(v) { S.money += v; D.in += v; S.best = Math.max(S.best, D.in); hud(); }
@@ -34,26 +44,26 @@ function goals() { GOALS.forEach((g, i) => { if (S.signs.includes(i) || g.v() < 
 
 /* ---- 開店 ---- */
 function openShop() {
-  clearShop(); D = { in: 0, out: S.d0 || 0, buy: S.b0 || 0, served: 0, solved: 0, left: 0, tape: 0, oops: 0, kids: 0, loss: 0, rep0: S.rep, got: [] }; S.kci = R2() * cast.length | 0; kidOf(S.kci); S.d0 = S.b0 = 0; S.clock = 0; S.len = 150; shut = 0; goals();
-  const n = clamp(Math.round(4 + Math.min(S.day, 5) + (S.rep - 2)) + (has('u_board') ? 2 : 0) + (EV().n || 0), 4, 14); D.n = n; arr = Array.from({ length: n }, (_, i) => ({ t: 1.2 + (S.len * 0.84) * i / n + (i ? rr(-2, 2) : 0), i })).concat(planRude(n), planKid()).sort((a, b) => a.t - b.t);
+  clearShop(); D = { in: 0, out: S.d0 || 0, buy: S.b0 || 0, served: 0, solved: 0, left: 0, tape: 0, oops: 0, kids: 0, loss: 0, rep0: S.rep, got: [] }; do S.kci = R2() * cast.length | 0; while (hired(S.kci)); kidOf(S.kci); S.d0 = S.b0 = 0; S.clock = 0; S.len = has('u_room') ? 172 : 150; shut = 0; goals();
+  const n = clamp(Math.round(4 + Math.min(S.day, 5) + (S.rep - 2)) + (has('u_board') ? 2 : 0) + (has('u_room') ? 3 : 0) + (EV().n || 0), 4, has('u_room') ? 18 : 14); D.n = n; arr = Array.from({ length: n }, (_, i) => ({ t: 1.2 + (S.len * 0.84) * i / n + (i ? rr(-2, 2) : 0), i })).concat(planRude(n), planKid()).sort((a, b) => a.t - b.t);
   Object.assign(P, { x: 4.56, z: 6.36, ry: Math.PI, go: null, box: null, next: null }); setTod(0.15); S.st = 'open'; ui('open'); Snd.bell(); after(0.4, () => { Snd.play('bark', 0.7); lulu.happy = 0.9; }); toast(S.day === 1 ? '開門了！第一位客人馬上來' : `第 ${S.day} 天，開門！今天大概有 ${n} 位客人`, 3200);
 }
-function clearShop() { clearKid(); S.aim = 0; tapes.forEach(q => scene.remove(q.g)); tapes = []; cast.forEach(calmDown); custs.forEach(c => { clearDrop(c); c.a.root.visible = c.a.sh.visible = false; c.el.remove(); }); custs = []; rolls.forEach(dropRoll); rolls = []; endTrack(); arr = []; pay = ask = stamp = null; payG.clear(); setHand(lulu, null); P.go = P.box = P.next = null; tasks.length = 0; }
+function clearShop() { clearKid(); aideHome(); S.aim = 0; tapes.forEach(q => scene.remove(q.g)); tapes = []; cast.forEach(calmDown); custs.forEach(c => { clearDrop(c); c.a.root.visible = c.a.sh.visible = false; c.el.remove(); }); custs = []; rolls.forEach(dropRoll); rolls = []; endTrack(); arr = []; pay = ask = stamp = null; payG.clear(); setHand(lulu, null); P.go = P.box = P.next = null; tasks.length = 0; }
 const dropRoll = r => { scene.remove(r.g); r.el.remove(); };
 
 /* ---- 客人 ---- */
 function plan(i, rk) {
   if (rk) return { list: [rk === 'mess' ? S.stock.indexOf(Math.max(...S.stock)) : any([0, 1, 3, 5])] };
-  const w = [3, 3, 2, 2.4, 1.6, 2.4].map((v, z) => v * ((EV().z || []).includes(z) ? 2.4 : 1)), list = []; let n = 1 + (R2() < 0.62 ? 1 : 0) + (R2() < 0.22 ? 1 : 0) + (has('u_maneki') && R2() < 0.55 ? 1 : 0);
-  while (n--) { let s = w.reduce((a, b, z) => a + (list.includes(z) ? 0 : b), 0) * R2(), z = 0; for (; z < 5; z++) { if (list.includes(z)) continue; s -= w[z]; if (s <= 0) break; } if (!list.includes(z)) list.push(z); } let t = null; const can = Object.keys(PROB).filter(k => PROB[k].d <= S.day), now = can.filter(k => PROB[k].d === S.day);
+  const A_ = zs(), w = [3, 3, 2, 2.4, 1.6, 2.4, 1.9, 1.7].map((v, z) => v * ((EV().z || []).includes(z) ? 2.4 : 1)), list = []; let n = 1 + (R2() < 0.62 ? 1 : 0) + (R2() < 0.22 ? 1 : 0) + (has('u_maneki') && R2() < 0.55 ? 1 : 0);
+  while (n--) { let s = A_.reduce((a, z) => a + (list.includes(z) ? 0 : w[z]), 0) * R2(), z = 0; for (z of A_) { if (list.includes(z)) continue; s -= w[z]; if (s <= 0) break; } if (!list.includes(z)) list.push(z); } let t = null; const can = Object.keys(PROB).filter(k => PROB[k].d <= S.day), now = can.filter(k => PROB[k].d === S.day);
   if (S.day === 1) { if (i === 0) return { list: [1] }; if (i === 1 || i === 3) t = 'find'; } else if (i >= 1 && i <= now.length) t = now[i - 1]; else if (R2() < 0.5) t = any(can);
-  if (['spill', 'lost'].includes(t) && custs.some(c => c.prob && c.prob.t === t)) t = 'find'; let p = null; if (t) { const ok = [0, 1, 2, 3, 4, 5].filter(z => S.stock[z] > 0), z = t === 'stamp' ? 2 : t === 'spill' ? 0 : t === 'good' ? 4 : t === 'lost' ? list[0] : any(ok.length ? ok : [1]); p = { t, z, k: R2() * 6 | 0 }; const j = list.indexOf(z); if (j >= 0) list.splice(j, 1); list.unshift(z); if (list.length > 3) list.pop(); } return { list, p };
+  if (['spill', 'lost'].includes(t) && custs.some(c => c.prob && c.prob.t === t)) t = 'find'; let p = null; if (t) { const ok = A_.filter(z => S.stock[z] > 0), z = t === 'stamp' ? 2 : t === 'spill' ? 0 : t === 'good' ? 4 : t === 'lost' ? list[0] : any(ok.length ? ok : [1]); p = { t, z, k: R2() * 6 | 0 }; const j = list.indexOf(z); if (j >= 0) list.splice(j, 1); list.unshift(z); if (list.length > 3) list.pop(); } return { list, p };
 }
 function spawn({ i, rk, kid }) {
-  if (kid) return kidCome(S.kci);   let ci = castI++ % cast.length; while (custs.some(c => c.ci === ci) || ci === S.kci) ci = castI++ % cast.length; const a = cast[ci], q = plan(i, rk), el = document.createElement('button'), c = { id: ++uid, ci, a, x: 3.2 + rr(-0.12, 0.12), z: -1.3, ry: 0, list: q.list, prob: q.p, rk, hag: !rk && planHag(i), cart: [], slot: -1, pat: 1, max: 1, t: 0, sp: 1.35, el };
+  if (kid) return kidCome(S.kci);   let ci = castI++ % cast.length; while (custs.some(c => c.ci === ci) || ci === S.kci || hired(ci)) ci = castI++ % cast.length; const a = cast[ci], q = plan(i, rk), el = document.createElement('button'), c = { id: ++uid, ci, a, x: 3.2 + rr(-0.12, 0.12), z: -1.3, ry: 0, list: q.list, prob: q.p, rk, hag: !rk && planHag(i), cart: [], slot: -1, pat: 1, max: 1, t: 0, sp: 1.35, el };
   calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = () => { if (c.st === 'rude' || S.aim) return throwAt(c); Snd.pop(); tapCust(c); }; $('bubs').appendChild(el); custs.push(c); Snd.bell(); c.path = [[3.2, -0.5], [3.2, 0.62]]; c.st = 'go'; c.next = () => visit(c);
 }
-const free = (x, z) => { const i = x / NV.s | 0, j = (z - NV.z0) / NV.s | 0; return i >= 0 && j >= 0 && i < NV.w && j < NV.h && !NV.g[j * NV.w + i]; };
+const free = (x, z) => { const i = Math.floor((x - NV.x0) / NV.s), j = (z - NV.z0) / NV.s | 0; return i >= 0 && j >= 0 && i < NV.w && j < NV.h && !NV.g[j * NV.w + i]; };
 function spot(z, c) { for (const o of [0, 0.58, -0.58, 1.1, -1.1]) { const x = ZP[z].x + LAT[z][0] * o, q = ZP[z].z + LAT[z][1] * o; if (free(x, q) && !custs.some(p => p !== c && p.at && Math.hypot(p.at.x - x, p.at.z - q) < 0.42)) return { x, z: q }; } return ZP[z]; }
 function walk(c, x, z, next) { c.at = { x, z }; c.path = path(c.x, c.z, x, z) || [[x, z]]; c.st = 'go'; c.next = next; }
 function visit(c) { if (!c.list.length) return c.rk === 'cut' ? cutIn(c) : c.cart.length ? toQueue(c) : leave(c, 0); const z = c.list[0], s = spot(z, c); walk(c, s.x, s.z, () => { c.st = 'browse'; c.t = rr(1.3, 2.6); c.face = FACE[z]; }); }
@@ -96,20 +106,21 @@ function backIn(z) { custs.forEach(c => { if (c.st === 'prob' && c.prob.t === 'o
 function deliver() { const { z, n } = P.box; S.stock[z] = Math.min(cap(), S.stock[z] + n); P.box = null; P.go = null; P.face = FACE[z]; setHand(lulu, null); Snd.paper(); Snd.give(); chipsN(); toast(`${ZONES[z][1]}補了 ${n} ${ZONES[z][2]}`, 1800); backIn(z); const f = P.next; P.next = null; f && f(); }
 
 /* ---- 現在最急的事 ---- */
+const by = c => { if (P.go) return false; const a = c.st === 'queue' ? DESK : c; return Math.hypot(a.x - P.x, a.z - P.z) < 0.95; }; // 已經走到他旁邊了
 function urgent() {
-  const bad = rudes()[0]; if (bad) return { why: `奧客在${RUDE[bad.rk].b}，再砸 ${bad.hp} 下就跑`, label: '丟膠帶', f: () => throwAt(bad), at: bad, now: 1 };
+  const bad = rudes()[0]; if (bad) return { why: `奧客在${RUDE[bad.rk].b}，再砸 ${Math.ceil(bad.hp / hitP())} 下就跑`, label: '丟膠帶', f: () => throwAt(bad), at: bad, now: 1 };
   if (P.box) return { why: `把箱子送到${ZONES[P.box.z][1]}區`, label: '送過去', f: () => goTo(ZP[P.box.z].x, ZP[P.box.z].z), at: ZP[P.box.z] }; if (track) return { why: `找${LOSTN[track.p.w]}：按「嗅嗅」看方向，走過去`, label: '嗅嗅', f: sniff, c: track.c };
   if (kidOn()) return { why: `${look(KD.p)}的小孩在搗亂，家長不管`, label: '去處理', f: openKid, at: KD.p, c: KD.p }; if (S.vent) return { why: KD && KD.over ? '處理好了' : '下一組要進門了' };
-  const own = c => c.prob && c.prob.found ? 1 : 0, l = custs.filter(hot).sort((a, b) => own(b) - own(a) || a.pat - b.pat), c = l[0]; if (!c) { const z = S.stock.findIndex(n => n < 1); if (z >= 0) return { why: `${ZONES[z][1]}賣完了，去倉庫補貨`, label: '補' + ZONES[z][1], f: () => openZone(z), at: ZP[z] }; return { why: custs.length ? '客人在逛，先等一下' : arr.length ? '等客人上門' : '準備打烊' }; }
-  const n = look(c); if (c.st === 'queue') return { why: `${n}要結帳`, label: '去結帳', f: () => tapCust(c), at: DESK, c }; if (c.prob.t === 'spill' && rolls.length) return { why: `把滾掉的紙膠帶撿回來（剩 ${rolls.length} 卷）`, label: '撿膠帶', f: nextRoll, c };
-  if (c.prob.found) return { why: `把${LOSTN[c.prob.w]}拿去還給${n}`, label: '拿去還', f: () => tapCust(c), at: c, c }; return { why: `${n}${PROB[c.prob.t].n}`, label: c.prob.t === 'out' ? '去補貨' : '去幫忙', f: () => tapCust(c), at: c, c };
+  const own = c => (c.prob && c.prob.found ? 2 : 0) + (by(c) ? 1 : 0), l = custs.filter(hot).sort((a, b) => own(b) - own(a) || a.pat - b.pat), c = l[0]; if (!c) { const nz = P.go ? undefined : zs().find(z => Math.hypot(ZP[z].x - P.x, ZP[z].z - P.z) < 0.6 && S.stock[z] < cap() - 1 && canFill(z) > 0); if (nz !== undefined) return { why: `${ZONES[nz][1]}架上剩 ${S.stock[nz]} ${ZONES[nz][2]}`, label: '補' + ZONES[nz][1], f: () => openZone(nz) }; const z = zs().find(z => S.stock[z] < 1); if (z !== undefined) return { why: `${ZONES[z][1]}賣完了，去倉庫補貨`, label: '補' + ZONES[z][1], f: () => openZone(z), at: ZP[z] }; return { why: custs.length ? '客人在逛，先等一下' : arr.length ? '等客人上門' : '準備打烊' }; }
+  const n = look(c); if (c.st === 'queue') return { why: `${n}要結帳`, label: by(c) ? '結帳' : '去結帳', f: () => tapCust(c), at: DESK, c }; if (c.prob.t === 'spill' && rolls.length) return { why: `把滾掉的紙膠帶撿回來（剩 ${rolls.length} 卷）`, label: '撿膠帶', f: nextRoll, c };
+  if (c.prob.found) return { why: `把${LOSTN[c.prob.w]}拿去還給${n}`, label: '拿去還', f: () => tapCust(c), at: c, c }; return { why: `${n}${PROB[c.prob.t].n}`, label: c.prob.t === 'out' ? '去補貨' : by(c) ? '幫忙' : '去幫忙', f: () => tapCust(c), at: c, c };
 }
 
 /* ---- 幫忙：問題 ---- */
 function openHelp(c) {
   const p = c.prob, n = look(c); if (p.t === 'stamp') return openStamp({ c, k: p.k, title: '示範蓋印章', demo: 1, done: q => { if (q) solved(c, '蓋得真漂亮！他決定買這顆印章'); else { p.miss = 1; c.pat -= c.max * 0.15; toast('歪掉了，再示範一次', 2000); } } });
   let o = [], t = '', h = '', bad = ''; if (p.t === 'find') { h = `${n}找不到`; t = `「我想找${ZONES[p.z][1]}，上面${RID[p.k]}。」`; o = KINDS.map((_, k) => ({ z: p.z, k, ok: k === p.k })); bad = '不是這個圖案，再看一次他說的'; }
-  if (p.t === 'gift') { h = `幫${n}挑禮物`; t = `「要送朋友的。他${USE[p.z]}，${PET[p.k]}。」`; const z2 = any([0, 1, 2, 3, 4, 5].filter(z => z !== p.z)), k2 = any([0, 1, 2, 3, 4, 5].filter(k => k !== p.k)); o = shuffle([[p.z, p.k, 1], [z2, p.k], [p.z, k2], [z2, k2]].map(([z, k, ok]) => ({ z, k, ok }))); bad = '這個不太適合，再想想他說的話'; }
+  if (p.t === 'gift') { h = `幫${n}挑禮物`; t = `「要送朋友的。他${USE[p.z]}，${PET[p.k]}。」`; const z2 = any(zs().filter(z => z !== p.z)), k2 = any([0, 1, 2, 3, 4, 5].filter(k => k !== p.k)); o = shuffle([[p.z, p.k, 1], [z2, p.k], [p.z, k2], [z2, k2]].map(([z, k, ok]) => ({ z, k, ok }))); bad = '這個不太適合，再想想他說的話'; }
   if (p.t === 'good') { h = `幫${n}挑筆記本`; t = '「我想要一本完全沒有傷痕的。」四本裡只有一本是好的。'; o = shuffle([0, 1, 2, 3].map(f => ({ img: noteArt(p.k, f), ok: !f, f }))); bad = '這本有傷痕，再仔細看看'; }
   ask = { c, o, bad }; S.st = 'ask'; P.go = null; Snd.paper(); $('askh').textContent = h; $('askt').textContent = t; $('askm').textContent = ''; $('askg').className = 'grid n' + o.length; $('askg').innerHTML = o.map((q, i) => `<button data-i="${i}"><img src="${q.img || icons[q.z + '-' + q.k]}" alt=""><span>${q.img ? '第 ' + (i + 1) + ' 本' : p.t === 'gift' ? name(q) : KINDS[q.k][1]}</span></button>`).join(''); ui('ask'); $('askg').firstChild.focus({ preventScroll: true });
 }
@@ -121,7 +132,7 @@ function openPay(c) {
   c.st = 'pay'; S.st = 'pay'; P.go = null; const total = c.cart.reduce((s, i) => s + PRICE[i.z], 0); payG.clear(); setHand(c.a, null); const n = c.cart.length, gap = Math.min(0.15, 0.42 / Math.max(1, n - 1));
   pay = { c, total, got: 0, stage: 'scan', t: 0, miss: 0, given: 0, items: c.cart.map((it, i) => { const o = makeItem(it.z, it.k); o.position.set(4.53 + (i - (n - 1) / 2) * gap, 0.842, 5.56 + (i % 2) * 0.03); o.scale.setScalar(0.92); payG.add(o); const el = document.createElement('button'); el.className = 'dot big'; el.setAttribute('aria-label', '刷' + name(it)); el.onclick = () => scan(i); $('bubs').appendChild(el); return { it, o, el, y: o.position.y }; }) }; const b = bagModel(); b.position.set(4.83, 0.84, 5.6); payG.add(b); pay.bag = b;
   Snd.paper(); $('payh').textContent = `幫${look(c)}結帳`; $('rec').innerHTML = ''; ui('pay'); payUI(); }
-function scan(i) { if (!pay || pay.stage !== 'scan') return; const q = i === undefined ? pay.items.find(q => !q.done) : pay.items[i]; if (!q || q.done) return; q.done = 1; q.el.remove(); q.fly = 0; q.from = q.o.position.clone(); pay.got += PRICE[q.it.z]; Snd.beep(); $('rec').insertAdjacentHTML('beforeend', `<li><span>${name(q.it)}</span><b>${cash(PRICE[q.it.z])}</b></li>`); if (pay.items.every(q => q.done)) { const T_ = pay.total, r = R2(); pay.stage = 'wait'; if (S.served === 0 && T_ < 100) pay.paid = 100; else if (r < 0.36) pay.how = 'phone'; else pay.paid = r < 0.5 ? T_ : r < 0.82 ? Math.ceil((T_ + 1) / 100) * 100 : T_ < 500 ? 500 : 1000; pay.change = (pay.paid || 0) - T_; after(0.5, () => { payNext(); }); } payUI(); }
+function scan(i) { if (!pay || pay.stage !== 'scan') return; const q = i === undefined ? pay.items.find(q => !q.done) : pay.items[i]; if (!q || q.done) return; q.done = 1; q.el.remove(); q.fly = 0; q.from = q.o.position.clone(); pay.got += PRICE[q.it.z]; Snd.beep(); $('rec').insertAdjacentHTML('beforeend', `<li><span>${name(q.it)}</span><b>${cash(PRICE[q.it.z])}</b></li>`); if (pay.items.every(q => q.done)) { const T_ = pay.total, r = R2(); pay.stage = 'wait'; if (S.served === 0 && T_ < 100) pay.paid = 100; else if (r < 0.36) pay.how = 'phone'; else pay.paid = r < 0.5 ? T_ : r < 0.82 ? Math.ceil((T_ + 1) / 100) * 100 : T_ < 500 ? 500 : Math.ceil((T_ + 1) / 1000) * 1000; pay.change = (pay.paid || 0) - T_; after(0.5, () => { payNext(); }); } payUI(); }
 /* 找錢沒有防呆：多找的自己賠；少找一次客人翻臉，再少找一次就變奧客 */
 function coin(v) { if (!pay || pay.stage !== 'cash' || pay.given > 9000) return; pay.given += v; Snd.tick(v); payUI(); }
 function coinBack() { if (!pay || pay.stage !== 'cash' || pay.given === (pay.gave || 0)) return; pay.given = pay.gave || 0; Snd.back(); payUI(); }
@@ -131,18 +142,18 @@ function handOver() {
 }
 function paid() {
   if (!pay || pay.stage === 'end') return; const { c, total, t, miss, lost } = pay, fast = !miss && t < 7 + pay.items.length * 2.5; pay.stage = 'end'; earn(total); if (pay.lost) { D.loss += Math.min(S.money, pay.lost); S.money = Math.max(0, S.money - pay.lost); hud(); } S.served++; D.served++; rep(c.warn || pay.short ? 0.01 : fast ? 0.07 : 0.04); Snd.drawer(); burst(4.56, 1.0, 5.3, '#ffd36a', 14); let m = pay.lost ? `多找了 ${cash(pay.lost)}，這筆自己賠` : pay.short ? '補齊了，他還是有點不高興' : c.warn ? '他等很久了，口碑只加一點點' : fast ? '又快又準！' : '謝謝光臨！'; if (!c.a.cap) c.a.base = 'smile'; c.a.rage = 0; if (lost) { Snd.sad(); lulu.happy = 0; } if (has('u_gacha')) { earn(30); m += '他還轉了一顆扭蛋 +$30'; } $('paym').textContent = ''; payUI(m);
-  const st = S.served === 2 || (S.served > 2 && R2() < 0.3); after(0.9, () => { if (st) openStamp({ c, k: c.cart[0].k, title: `幫${look(c)}蓋集點卡`, done: q => { if (q === 2) { S.perf++; rep(0.04); } if (!q) { lulu.marks.push([KINDS[c.cart[0].k][0], rr(110, 400), rr(215, 400), rr(-0.6, 0.6)]); lulu.redraw(); Snd.play('whine', 0.5); } bye(c); } }); else bye(c); }); }
+  const st = S.served === 2 || (S.served > 2 && R2() < 0.3), p0 = pay; after(0.9, () => { if (pay !== p0) return; if (st) openStamp({ c, k: c.cart[0].k, title: `幫${look(c)}蓋集點卡`, done: q => { if (q === 2) { S.perf++; rep(0.04); } if (!q) { lulu.marks.push([KINDS[c.cart[0].k][0], rr(110, 400), rr(215, 400), rr(-0.6, 0.6)]); lulu.redraw(); Snd.play('whine', 0.5); } bye(c); } }); else bye(c); }); }
 function bye(c) { pay.items.forEach(q => q.el.remove()); payG.clear(); pay = null; const b = bagModel(); b.scale.setScalar(0.85); b.position.y = -0.1; setHand(c.a, b); if (c.a.cap) { leave(c, 1); c.sp = 3; c.a.base = 'sad'; } else { c.a.happy = 1; c.a.wave = 1.4; leave(c, 1); c.hold = 1.0; } S.st = 'open'; ui('open'); goals(); }
 
 /* ---- 每一步 ---- */
 function simStep(dt) {
   const run = S.st === 'open' ? 1 : MODAL.includes(S.st) ? 0.35 : 0; if (!run) return; const idle = !custs.length && S.st === 'open'; if (!S.vent) S.clock += dt * run * (idle ? 7 : 1); if (pay && pay.stage !== 'end') pay.t += dt;
-  if (arr.length && arr[0].t <= S.clock && custs.filter(c => !c.role).length < (touch ? 4 : 5)) spawn(arr.shift());
+  if (arr.length && arr[0].t <= S.clock && custs.filter(c => !c.role).length < (touch ? 4 : has('u_room') ? 6 : 5)) spawn(arr.shift());
   rudeStep(dt * run); kidStep(dt * run); const loud = noisy();
   for (const c of custs.slice()) { temper(c);
     if (c.st === 'browse') { c.t -= dt; if (c.t <= 0) c.wait ? toQueue(c) : pickup(c); } if (c.st === 'queue') { const f = [0, 1, 2].find(s => s < c.slot && !custs.some(q => q !== c && q.slot === s)); if (f !== undefined) { c.pat = Math.max(c.pat, c.max * 0.4); stand(c, f); } }
     if ((c.st === 'queue' || c.st === 'prob') && !(track && track.c === c && track.near < 1.2)) { const k = c.pat / c.max; c.pat -= dt * run * loud * (c.st === 'queue' && c.slot ? 0.6 : 1) * (P.go && P.go.c === c ? 0.3 : 1) * (S.st !== 'open' && ask && ask.c === c ? 0.6 : 1); if (k > 0.3 && c.pat / c.max <= 0.3 && !c.warn) { c.warn = 1; toast(`${look(c)}等到生氣了，再不理會變奧客`, 2600); Snd.play('huh', 0.5, 0.7); } if (c.pat <= 0 && !(stamp && stamp.c === c)) blowUp(c); } }
-  if (P.box && S.st === 'open' && Math.hypot(P.x - ZP[P.box.z].x, P.z - ZP[P.box.z].z) < 0.3) deliver();
+  if (P.box && S.st === 'open' && Math.hypot(P.x - ZP[P.box.z].x, P.z - ZP[P.box.z].z) < (P.go ? 0.3 : 0.45)) deliver();
   for (const r of rolls.slice()) if (r.t >= 1 && S.st === 'open' && Math.hypot(r.x - P.x, r.z - P.z) < 0.36) pickRoll(r);
   if (track) { track.near = Math.hypot(track.x - P.x, track.z - P.z); track.t += dt; if (track.near < 0.72 && S.st === 'open') foundIt(); } if (S.st === 'open' && !S.vent && !arr.length && !custs.length) { shut += dt; if (shut > 1) endDay(); }
 }

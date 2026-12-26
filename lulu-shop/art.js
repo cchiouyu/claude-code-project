@@ -1,6 +1,6 @@
 /* 手繪圖案：六種圖案 × 六種商品，加上店裡的海報、貼紙、招牌 */
 const KINDS = [['shiba', '柴犬'], ['cat', '貓咪'], ['rabbit', '兔子'], ['flower', '紅花'], ['berry', '草莓'], ['leaf', '龜背芋']];
-const ZONES = [['washi', '紙膠帶', '卷'], ['sticker', '貼紙', '張'], ['stamp', '印章', '個'], ['card', '明信片', '張'], ['note', '筆記本', '本'], ['pen', '原子筆', '支']];
+const ZONES = [['washi', '紙膠帶', '卷'], ['sticker', '貼紙', '張'], ['stamp', '印章', '個'], ['card', '明信片', '張'], ['note', '筆記本', '本'], ['pen', '原子筆', '支'], ['tote', '布包', '個'], ['mug', '馬克杯', '個']];
 const PAL = { shiba: ['#f3c98b', '#d9843b'], cat: ['#cfd8e6', '#5b6f95'], rabbit: ['#f6cdd2', '#d77f8e'], flower: ['#f3e3c2', '#c8382e'], berry: ['#fbe0dc', '#d8434e'], leaf: ['#d5e2c4', '#4b7a4a'] };
 const F1 = 'Iansui,"LXGW WenKai TC","PingFang TC",serif', F2 = 'Huninn,"PingFang TC","Microsoft JhengHei",sans-serif';
 const el = (g, x, y, a, b = a, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); }, pth = (g, d) => new Path2D(d);
