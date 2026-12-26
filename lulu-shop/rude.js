@@ -4,7 +4,7 @@
    膠帶隨時能丟：砸奧客 3 下就跑（殺價的 2 下）；砸到好客人，口碑會掉。 */
 const RUDE = { mess: { b: '亂丟東西', n: '在亂丟架上的東西', t: 21 }, cut: { b: '插隊', n: '在插隊', t: 24 }, rage: { b: '大吵大鬧', n: '等太久，氣到大吵大鬧', t: 17 } };
 let tapes = [];
-const rudes = () => custs.filter(c => c.st === 'rude'), noisy = () => custs.some(c => c.st === 'rude') ? 1.7 : 1;
+const rudes = () => custs.filter(c => c.st === 'rude'), noisy = () => custs.some(c => c.st === 'rude') ? 1.7 : kidOn() ? 1.3 : 1;
 const calmDown = a => { if (a.cap) { a.hd.remove(a.cap); a.cap = null; } a.rage = a.panic = a.hit = a.madT = 0; a.base = 'smile'; };
 
 /* ---- 今天有哪些奧客 ---- */
@@ -21,10 +21,10 @@ function temper(c) {
 }
 /* 這位客人手上的事全部收掉 */
 function ditch(c) { const p = c.prob; if (p && p.t === 'spill' && p.on) { rolls.forEach(dropRoll); rolls = []; } if (track && track.c === c) endTrack(); if (p && p.found) setHand(lulu, null); if (ask && ask.c === c) closeAsk(); if (P.go && P.go.c === c) P.go = null; c.prob = null; }
-function blowUp(c) { ditch(c); D.left++; rep(-0.2); Snd.play('huh', 0.9, 0.6); startRude(c, 'rage'); }
+function blowUp(c, why) { ditch(c); D.left++; rep(-0.2); Snd.play('huh', 0.9, 0.6); startRude(c, 'rage', why); }
 
 /* ---- 奧客 ---- */
-function startRude(c, k) { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}等太久，變成奧客了！快按「丟膠帶」` : `奧客來了！${look(c)}${RUDE[k].n}。快按「丟膠帶」`, 4200); }
+function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！快按「丟膠帶」` : `奧客來了！${look(c)}${RUDE[k].n}。快按「丟膠帶」`, 4200); }
 function cutIn(c) {
   let s = [0, 1, 2].find(s => !custs.some(q => q !== c && q.slot === s && (q.st === 'pay' || q.st === 'rude' || (stamp && stamp.c === q)))); if (s === undefined) return startRude(c, 'cut');
   for (const q of custs) if (q !== c && q.slot >= s) { if (q.slot === 2) { q.slot = -1; q.st = 'browse'; q.t = 1.5; q.wait = 1; q.list = []; } else stand(q, q.slot + 1); }
@@ -37,24 +37,25 @@ function rudeStep(dt) {
     if (c.rt > RUDE[c.rk].t) { const n = c.drop.length; rep(-0.15); toast(`${look(c)}鬧夠才走，口碑掉了` + (n ? `，還弄壞 ${n} 件東西` : ''), 3400); clearDrop(c); Snd.sad(); leave(c, 0); c.a.base = 'smile'; }
   }
 }
-function knock(c) { const z = c.list[0]; if (z === undefined || S.stock[z] < 1) return; let x, w; for (let i = 0; i < 60; i++) { x = c.x + rr2(-1.1, 1.1); w = c.z + rr2(-1.1, 1.1); if (free(x, w) && Math.hypot(x - c.x, w - c.z) > 0.45) break; } S.stock[z]--; chipsN(); const g = new T.Group(), m = makeItem(z, R2() * 6 | 0); m.position.y = -0.04; g.add(m); g.scale.setScalar(1.15); scene.add(g); c.drop.push({ g, x, z: w, x0: c.x, z0: c.z, t: 0, r: rr2(-3, 3), flat: z !== 0 && z !== 2 }); Snd.paper(); Snd.knock(); c.a.thr = 0.34; }
+function knock(c) { const z = c.list[0]; if (z === undefined || S.stock[z] < 1) return; let x, w; for (let i = 0; i < 60; i++) { x = c.x + rr2(-1.1, 1.1); w = c.z + rr2(-1.1, 1.1); if (free(x, w) && Math.hypot(x - c.x, w - c.z) > 0.45) break; } S.stock[z]--; chipsN(); const kd = R2() * 6 | 0, g = new T.Group(), m = makeItem(z, kd); m.position.y = -0.04; g.add(m); g.scale.setScalar(1.15); scene.add(g); c.drop.push({ g, s: z, k: kd, x, z: w, x0: c.x, z0: c.z, t: 0, r: rr2(-3, 3), flat: z !== 0 && z !== 2 }); Snd.paper(); Snd.knock(); c.a.thr = 0.34; }
 const rr2 = (a, b) => a + R2() * (b - a);
 function clearDrop(c) { (c.drop || []).forEach(d => scene.remove(d.g)); c.drop = []; }
 function beaten(c) {
   const n = look(c), k = c.rk, d = c.drop.length, z = c.list[0]; S.tape = (S.tape || 0) + 1; D.tape++; rep(0.07); Snd.flee(); lulu.happy = 1.2; capOn(c.a); ditch(c); clearDrop(c); leave(c, 0); c.sp = 3.3; c.a.panic = 1; c.a.base = 'sad'; if (d) { S.stock[z] = Math.min(cap(), S.stock[z] + d); chipsN(); backIn(z); }
-  custs.forEach(q => { if (q === c || q.out || q.st === 'rude') return; q.a.happy = 0.9; q.pat = Math.min(q.max, q.pat + q.max * 0.25); }); after(0.25, () => Snd.cheer());
+  custs.forEach(q => { if (q === c || q.out || q.role || q.st === 'rude') return; q.a.happy = 0.9; q.pat = Math.min(q.max, q.pat + q.max * 0.25); }); after(0.25, () => Snd.cheer());
   toast(`${n}跑了！` + (d ? `亂丟的 ${d} 件都放回架上，` : '') + '其他客人拍手叫好', 3200);
 }
 /* 膠帶卡在頭上跑出去 */
 function capOn(a) { if (a.cap) a.hd.remove(a.cap); const m = makeItem(0, R2() * 6 | 0), r = a.kind === 'rabbit'; m.scale.setScalar(r ? 1.15 : 1.7); m.position.set(r ? 0.066 : 0.02, r ? 1.05 : 0.985, r ? 0 : 0.02); m.rotation.set(0.12, 0, r ? -0.1 : -0.2); a.hd.add(m); a.cap = m; }
 
 /* ---- 丟膠帶 ---- */
-const mark = c => c && custs.includes(c) && !c.out && c.z > -0.4;
+const mark = c => c && custs.includes(c) && !c.out && c.z > -0.4 && c.role !== 'kid' && c.st !== 'show';
 function tapeBtn() {
-  if (S.st === 'pay') return pay && throwAt(pay.c); if (S.st !== 'open') return; if (S.aim) { S.aim = 0; Snd.back(); return; } const near = (a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z), r = rudes().sort(near)[0]; if (r) return throwAt(r);
+  if (S.st === 'pay') return pay && throwAt(pay.c); closeKid(); if (S.st !== 'open') return; if (S.aim) { S.aim = 0; Snd.back(); return; } const near = (a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z), r = rudes().sort(near)[0]; if (r) return throwAt(r); if (kidOn()) return throwAt(KD.p); if (S.vent) return toast('下一組馬上來，先瞄準門口', 1500);
   if (!custs.some(mark)) { lulu.tiltT = 0.8; Snd.play('huh', 0.6); return toast('店裡沒有客人可以砸', 1600); } S.aim = 1; S.aimT = 7; Snd.pop(); toast('沒有奧客。硬要砸就點一位客人，口碑會掉', 4200);
 }
 function throwAt(c) {
+  if (c && c.role === 'kid') { c = KD.p; toast('小孩不懂事，帳要找家長算', 2200); } if (c && c.role && !kidOn()) return;
   if (!mark(c) || S.t < (S.thrT || 0) || (pay && ['end', 'wait'].includes(pay.stage))) return; S.thrT = S.t + 0.27; S.aim = 0; const g = new T.Group(), m = makeItem(0, R2() * 6 | 0), py = S.st === 'pay', d = Math.hypot(c.x - P.x, c.z - P.z); m.position.y = -0.0425; g.add(m); g.scale.setScalar(py ? 1.05 : 1.7); scene.add(g);
   const s = Math.sin(CAM.yaw), o = Math.cos(CAM.yaw), a = py ? [4.86, 1.08, 6.05] : CAM.fp ? [P.x - s * 0.4 - o * 0.2, 1.12, P.z + o * 0.4 - s * 0.2] : [P.x, 1.0, P.z]; tapes.push({ g, c, a, t: 0, d: py ? 0.24 : clamp(0.24 + d * 0.06, 0.28, 0.56), h: py ? 0.07 : 0.22 + d * 0.09, air: 1, life: py ? 1.6 : 2.4 });
   lulu.thr = 0.34; lulu.madT = 0.9; if (!P.go) P.face = Math.atan2(c.x - P.x, c.z - P.z); Snd.whoosh();
@@ -66,14 +67,14 @@ function tapeStep(dt) {
   for (const c of custs) for (const d of c.drop || []) if (d.t < 1) { d.t = Math.min(1, d.t + dt * 1.7); const k = d.t; d.g.position.set(lerp(d.x0, d.x, k), 0.05 + Math.sin(k * Math.PI) * 0.7 + (1 - k) * 0.6, lerp(d.z0, d.z, k)); d.g.rotation.set(d.flat ? -HP * k : 0, d.r * k, k < 1 ? k * 5 : 0); }
 }
 function bonk(c, p) {
-  c.a.hit = 0.45; Snd.bonk(); burst(p.x, p.y, p.z, '#ffd36a', 14); pow(p); if (!custs.includes(c) || c.out) return;
+  c.a.hit = 0.45; Snd.bonk(); burst(p.x, p.y, p.z, '#ffd36a', 14); pow(p); if (!custs.includes(c) || c.out) return; if (c.role) return bonkPa(c);
   if (c.st === 'rude') { if (--c.hp <= 0) beaten(c); else Snd.play('huh', 0.7, 1.35); } else if (pay && pay.c === c && pay.stage === 'haggle') { Snd.play('huh', 0.8, 1.4); if (--pay.hp <= 0) scared(); else payMsg('「你、你幹嘛！」再砸一下他就乖了'); } else hurt(c);
 }
 function hurt(c) {
   const n = look(c); lulu.happy = 0.5; D.oops++; rep(-0.2); if (!c.hurt) { c.hurt = 1; c.a.happy = 0; c.a.sadT = 2; if (c.max > 1) c.pat = Math.max(c.max * 0.12, c.pat - c.max * 0.25); Snd.play('whine', 0.5, 1.2); return toast(c.a.rage ? `${n}只是等太久，還不是奧客。口碑掉了` : `${n}不是奧客，被砸得好委屈。口碑掉了`, 3000); }
   D.left++; if (pay && pay.c === c) dropPay(); ditch(c); clearDrop(c); Snd.sad(); Snd.play('whine', 0.7); leave(c, 0); c.sp = 2.4; toast(`${n}哭著跑掉了。好客人被砸兩下就會走`, 3200);
 }
-function pow(p) { const [x, y, b] = scr(p.x, p.y + 0.12, p.z); if (b) return; const e = document.createElement('b'); e.className = 'pow'; e.textContent = '啪！'; e.style.left = clamp(x, 40, innerWidth - 40) + 'px'; e.style.top = clamp(y, 90, innerHeight - 60) + 'px'; $('bubs').appendChild(e); setTimeout(() => e.remove(), 520); }
+function pow(p, s = '啪！', big) { const [x, y, b] = scr(p.x, p.y + 0.12, p.z); if (b) return; const e = document.createElement('b'); e.className = big ? 'pow big' : 'pow'; e.textContent = s; e.style.left = clamp(x, 40, innerWidth - 40) + 'px'; e.style.top = clamp(y, 90, innerHeight - 60) + 'px'; $('bubs').appendChild(e); setTimeout(() => e.remove(), big ? 1100 : 520); }
 function dropPay() { pay.items.forEach(q => q.el.remove()); payG.clear(); pay = null; S.st = 'open'; ui('open'); }
 
 /* ---- 結帳時殺價 ---- */
