@@ -34,8 +34,8 @@ const LUCK = [
   { id: 'smile', n: '笑一個', ic: 'lulu', k: '口碑', h: '口碑漲得快一倍', g: () => '口碑越高，每天客人越多', b: e => `每樣少賣 $10，大約少賺 ${e}`, no: () => S.rep > 4.7, s: '口碑漲兩倍', rep: 2, price: -10 }];
 /* 照平常的樣子過一天，扣掉進貨大約賺多少 */
 function dayEst(l) {
-  const A_ = zs(), up = albUp(), hz = (EV().z || []).concat(l.z || []), w = z => wantOf(z) * (hz.includes(z) || (z > 7 && (EV().g || []).includes(S.sh[z - 8].t)) ? 2.4 : 1), sum = A_.reduce((a, z) => a + w(z), 0), n = crowd(l.add || 0), k = 1.84 + (has('u_maneki') ? 0.55 : 0) + (has('u_room') ? 0.4 : 0) + hard().b + (shelfN() > 3 ? 0.4 : 0) + (shelfN() > 9 ? 0.4 : 0);
-  const q = A_.map(z => 1 - (1 - w(z) / sum) ** k), t = 0.95 * k / q.reduce((a, v) => a + v, 0), per = A_.reduce((a, z, i) => a + Math.min(1, q[i] * t) * (Math.max(10, BASE.p[z] + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)) - BASE.c[z]), 0); // 同一種一個人只買一樣，進貨的錢先扣掉
+  const A_ = zs(), up = albUp(), hz = (EV().z || []).concat(l.z || []), w = z => wantOf(z) * (hz.includes(z) || (z > 7 && (EV().g || []).includes(S.sh[z - 8].t)) ? 2.4 : 1) * pzW(z), sum = A_.reduce((a, z) => a + w(z), 0), n = crowd(l.add || 0), k = 1.84 + (has('u_maneki') ? 0.55 : 0) + (has('u_room') ? 0.4 : 0) + hard().b + (shelfN() > 3 ? 0.4 : 0) + (shelfN() > 9 ? 0.4 : 0);
+  const q = A_.map(z => 1 - (1 - w(z) / sum) ** k), t = 0.95 * k / q.reduce((a, v) => a + v, 0), per = A_.reduce((a, z, i) => a + Math.min(1, q[i] * t) * pzKeep(z) * (Math.max(10, BASE.p[z] + pzAdd(z) + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)) - BASE.c[z]), 0); // 同一種一個人只買一樣，進貨的錢先扣掉
   return n * per + n * 0.7 * (l.tip || 0) + (clamp(Math.round(n * 0.24), 2, 5) + (l.dirt || 0)) * (l.mop || 0) + ((lv() ? hard().r : 2) + (l.rude || 0)) * (l.hunt || 0);
 }
 function luckEst(l) { const v = l.cost ? zs().reduce((a, z) => a + (cap() - S.stock[z]) * BASE.c[z], 0) * (1 - l.cost) : Math.abs(dayEst(l) - dayEst({})), q = v < 300 ? 10 : 50; return cash(Math.max(q, Math.round(v / q) * q)); }
@@ -47,7 +47,7 @@ for (const k in EVS) { const { w = 1, z = [] } = EVS[k]; Object.defineProperties
 /* 售價和進價：原價加上今天的主意和收集冊的好處。永遠是 10 的倍數，才好找錢 */
 const BASE = { p: PRICE.slice(), c: COST.slice() };
 const albUp = () => ({ 0: boon('washi'), 1: boon('sticker'), 2: boon('stamp'), 3: boon('card'), 4: boon('note'), 6: boon('out'), 7: boon('out') }); // 收集冊讓每一種多賣多少
-function reprice() { const l = luckOf(), up = albUp(); BASE.p.forEach((p, z) => { PRICE[z] = Math.max(10, p + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)); COST[z] = Math.round(BASE.c[z] * (l.cost || 1)); }); }
+function reprice() { const l = luckOf(), up = albUp(); BASE.p.forEach((p, z) => { PRICE[z] = Math.max(10, p + pzAdd(z) + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)); COST[z] = Math.round(BASE.c[z] * (l.cost || 1)); }); pzShow(); }
 /* 開店前：先選今天的主意，選好才進貨。go：接著要做的事 */
 let luckGo = null;
 function morning(go) {

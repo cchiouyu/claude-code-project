@@ -10,6 +10,8 @@ const rv0 = (served = 0) => { const g = Math.round(served * 0.26), a = Math.roun
 const RVT = {
   rage: ['等到天黑都沒有人理我。店長很可愛，可是店長沒有理我。', '站到腳麻。文具很好，我的腳不好。', '排了很久，氣到直接走掉。回家才想起來，我本來要買什麼也忘了。', '我舉手舉了五分鐘，還以為自己在上課。', '等待的時間，夠我把架上的東西全部取一遍名字。', '店長一直在忙，從我面前跑過去七次。', '我只是有一個小問題，等到變成大問題。', '生氣了，走到巷口又有點想回去。'],
   gone: ['想買的剛好賣完了。我摸摸空空的架子就回家了。', '白跑一趟。架子很乾淨，因為上面沒有東西。', '排隊的人太多，我又走出來了。', '只差一點點就買到了。那一點點叫作有貨。', '什麼都沒買到，倒是跟店長對看了很久。'],
+  dear: ['東西很好，價錢也很好…好高。我先回家存錢。', '拿起來，看了標價，又輕輕放回去。', '比想像中貴了一點。下次特價請叫我。', '我的零用錢說不行。'],
+  cheap: ['遇到特價，本來買一個，最後買三個。', '這個價錢，店長是不是算錯了？我趕快結帳。', '特價的牌子好大一個，我就走進來了。'],
   hurt: ['我什麼都沒做，就被店長誤會了。耳朵到現在還是垂的。', '店長好像把我認成別人。我平常很乖的。', '莫名其妙挨了一下。我只是在挑東西。', '我長得很像壞人嗎？回家照了好久的鏡子。', '本來想跟店長說哈囉，結果我先嚇一跳。'],
   short: ['少找我錢，後來有補給我。店長的手是肉球，我可以理解。', '找錢找錯了。文具一百分，數學再加油。', '拿到零錢的時候，我數了三次。'],
   slip: ['地上有奶茶，我滑了一跤，屁股印還留在那邊。', '地板太滑，我是坐著滑到收銀台的。', '滑倒了。大家都在問我痛不痛，只有我在找我的面子。', '建議門口寫「小心奶茶」。', '我摔倒的姿勢很好看，可惜沒有人給分數。'],
@@ -42,12 +44,12 @@ function noteRv(c, ok) {
   if (S.vent || c.role || c.out || !S.rv) return; const L = D.rv = D.rv || [], it = c.cart[0], o = { i: c.ci, s: 5 };
   if (!c.fan || (c.hag && ok)) { const k = c.fan ? 'hag' : c.rk; if (RVT['x' + k]) L.push({ i: { mess: 5, cut: 4, hag: 3, read: 2, pen: 7 }[k], s: 1, x: 1, k: 'x' + k }); return; }
   const zk = z => z > 7 ? 'g' + S.sh[z - 8].t : 'z' + z; if (it) o.z = (it.z > 7 ? zk(it.z) : it.z) + '-' + it.k; const help = c.did && RVT[c.did] ? c.did : '';
-  if (!ok) Object.assign(o, c.hurt ? { s: 1, k: 'hurt' } : c.rk === 'rage' ? { s: 1, k: c.warn ? 'rage' : 'short' } : { s: 2, k: c.slip ? 'slip' : 'gone' });
+  if (!ok) Object.assign(o, c.hurt ? { s: 1, k: 'hurt' } : c.rk === 'rage' ? { s: 1, k: c.warn ? 'rage' : 'short' } : c.dear && !c.slip ? { s: 3, k: 'dear' } : { s: 2, k: c.slip ? 'slip' : 'gone' });
   else {
     const B = [c.hurt && ['hurt', 3], c.slip && ['slip', 2], c.sh && ['short', 2], c.warn && ['warn', 1], c.yuck && ['yuck', 1]].filter(Boolean);
     const lose = B.reduce((a, b) => a + b[1], 0), nice = help ? 'help' : c.jig ? 'dance' : ''; // 小毛病遇到幫忙或跳舞，就不扣了
     if (lose > (nice ? 1 : 0)) { o.k = B[0][0]; if (nice) o.o = nice; o.s = clamp(5 - lose + (nice ? 1 : 0), 1, 4); }
-    else o.k = any([help, help, c.jig && 'dance', c.lostm && 'rich', c.fast && R2() < 0.4 && 'fast', c.cart.length > 2 && 'many', flv(c.ci) && c.cart.some(i => i.z === FANS[c.ci]?.z) && 'fan', it && zk(it.z)].filter(Boolean)) || 'fast';
+    else o.k = any([help, help, c.jig && 'dance', c.lostm && 'rich', c.fast && R2() < 0.4 && 'fast', c.sale && 'cheap', c.cart.length > 2 && 'many', flv(c.ci) && c.cart.some(i => i.z === FANS[c.ci]?.z) && 'fan', it && zk(it.z)].filter(Boolean)) || 'fast';
   }
   L.push(o);
 }

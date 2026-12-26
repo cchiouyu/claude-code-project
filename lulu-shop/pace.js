@@ -3,7 +3,7 @@
 const FF = 3; let ffOn = 0, ffRun = 0, ffIdle = 0;
 /* 現在有事要玩家做，或玩家正在動手 */
 const needMe = () => !!(P.go || P.box || track || rolls.length || S.aim || S.dance || S.sx || S.sy || keys.w || keys.a || keys.s || keys.d || kidOn() || eyeing() || CAM.fp || (lulu.mop || 0) > 0
-  || custs.some(c => c.role || c.st === 'rude' || hot(c)) || (!arr.length && !custs.length && dirt.length && !S.staff.clean) || (!S.staff.stock && !has('u_helper') && zs().some(z => S.stock[z] < 1 && canFill(z) > 0)));
+  || custs.some(c => c.role || c.st === 'rude' || hot(c)) || (!arr.length && !custs.length && dirt.length && !S.staff.clean) || (webLeft() && (!S.staff.pack || S.t < (S.pkT || 0) + 1)) || (!S.staff.stock && !has('u_helper') && zs().some(z => S.stock[z] < 1 && canFill(z) > 0)));
 function pace(dt) {
   const calm_ = S.st === 'open' && !S.vent && !needMe(), run = ffOn && calm_ ? 1 : 0, b = $('ff'); if (b.hidden !== !!S.vent) b.hidden = !!S.vent; if (run !== ffRun) { ffRun = run; b.classList.toggle('run', !!run); }
   /* 第一次閒下來的時候說一聲 */

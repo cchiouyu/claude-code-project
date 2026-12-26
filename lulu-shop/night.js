@@ -3,7 +3,7 @@
    S.ngt = 1：這一晚還沒睡（存檔裡也有，關掉再開會回到晚上）。S.day 這時候已經是明天的天數。 */
 const NTAB = { wear: 5, deco: 4, buy: 1, grow: 3 }, NTT = { 5: '衣櫃', 4: '佈置', 1: '添購', 3: '擴店' };
 /* 大家圍著坐下來。who：衣櫃裡正在換衣服的，站到最前面 */
-const SEAT = { lulu: [3.2, 1.62], help: [2.36, 1.34], cash: [4.06, 1.34], clean: [2.0, 0.78], stock: [4.42, 0.8] };
+const SEAT = { lulu: [3.2, 1.62], help: [2.36, 1.34], cash: [4.06, 1.34], clean: [2.0, 0.78], stock: [4.42, 0.8], pack: [4.86, 1.5] };
 function seats(who) {
   for (const k in SEAT) {
     const l = k === 'lulu', h = l ? null : crewOf(k), a = l ? lulu : h && h.a; if (!a) continue; const f = k === who, [x, z] = f ? [3.2, 1.3] : who && l ? SEAT[who] : SEAT[k], ry = f ? Math.PI : Math.atan2(3.2 - x, -0.9 - z); a.sit = f ? 0 : 1; a.base = 'smile';
@@ -25,7 +25,7 @@ function nightGo(k) { if (S.st !== 'night') return; if (k === 'album' || k === '
 function nightBack() { if (WD.t) { WD.t = null; wearShow(); } Snd.back(); save(); hub(); }
 /* 沒有面板，好好看看店裡。點誰，誰就回你一句 */
 function nightLook(on) { $('night').classList.toggle('look', on); on ? Snd.pop() : Snd.back(); off2(); }
-const NSAY = { lulu: ['汪～', '（今天好充實）', '（肚子餓了）', '（尾巴停不下來）'], help: ['今天站好久喔～', '竹子時間！', '明天也要加油', '收集冊借我看'], cash: ['今天沒有算錯錢！', '數錢數到手軟～', '下班最開心了'], clean: ['地板亮亮的，舒服', '拖把也要休息', '誰又踩腳印…'], stock: ['箱子好重喔', '倉庫我最熟', '明天多進一點貨吧'] };
+const NSAY = { pack: ['今天寄了好多箱', '膠帶黏到耳朵了', '有人從很遠的地方訂耶'], lulu: ['汪～', '（今天好充實）', '（肚子餓了）', '（尾巴停不下來）'], help: ['今天站好久喔～', '竹子時間！', '明天也要加油', '收集冊借我看'], cash: ['今天沒有算錯錢！', '數錢數到手軟～', '下班最開心了'], clean: ['地板亮亮的，舒服', '拖把也要休息', '誰又踩腳印…'], stock: ['箱子好重喔', '倉庫我最熟', '明天多進一點貨吧'] };
 function nightTap(x, y) {
   let b = null, n = 74; for (const k in SEAT) { const l = k === 'lulu', h = l ? null : crewOf(k); if (!l && (!h || !h.a.root.visible)) continue; const o = l ? P : h, [u, v] = scr(o.x, 0.45, o.z), d = Math.hypot(u - x, v - y); if (d < n) { n = d; b = [k, l ? lulu : h.a, l ? LU : h]; } }
   if (!b) return; b[1].happy = 1.2; b[1].wave = 1; if (b[0] === 'lulu') Snd.play('bark', 0.6, 1.05); else Snd.pop(); say(b[2], any(NSAY[b[0]]), 2.2);

@@ -56,7 +56,7 @@ function swipe(d) {
 function holdMop(br) { const o = lulu.hand.children[0]; S.mopOff = S.t + 1; if (mopG && o === mopG && mopG.br === br) return; if (o !== mopG || !mopG) mopB = o || null; mopG = br ? broomModel() : mopModel(); mopG.br = br; setHand(lulu, mopG); }
 function dropMop() { if (!mopG) return; if (lulu.hand.children[0] === mopG) setHand(lulu, mopB); mopG = mopB = null; lulu.hand.rotation.set(0, 0, 0); }
 /* 打烊前等你掃地。站著不動 15 秒就直接關門 */
-function closing(dt) { if (!dirt.length) return true; if (!P.go && lulu.amp < 0.2 && S.t > (S.mopT || 0) + 0.8) S.shutW += dt; return S.shutW > 15; }
+function closing(dt) { if (!dirt.length && !webLeft()) return true; if (!P.go && lulu.amp < 0.2 && S.t > Math.max(S.mopT || 0, S.pkT || 0) + 0.8) S.shutW += dt; return S.shutW > 15; }
 function dropDirt(d) { scene.remove(d.g); d.el.remove(); if (d.m) { d.m.geometry.dispose(); d.m.material.dispose(); } if (d.bits) d.bits.children.forEach(m => m.geometry.dispose()); }
 function clearDirt() { dirt.concat(wiped).forEach(dropDirt); dirt = []; wiped = []; if (lulu) { dropMop(); danceOff(); } }
 function chorePost(dt) {

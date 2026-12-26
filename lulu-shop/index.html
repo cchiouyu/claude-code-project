@@ -119,6 +119,8 @@ body:not(.touch) #stick{display:none}#stick{position:absolute;left:0;bottom:0;wi
 .stp{display:flex;align-items:center}.stp button{width:44px;font-size:24px;border-radius:7px;background:var(--paper2)}.stp button:hover{background:#e9d8b2}.stp button[disabled]{opacity:.35;cursor:default}.stp b{width:56px;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}.stp i{font-style:normal;font-size:14px;color:var(--soft)}.stp .low{color:var(--red)}.fo>i,.fg>i{--h:44px;position:relative;display:block;width:42px;height:var(--h);margin:4px auto 10px;border-radius:46%;background:repeating-linear-gradient(#0000 0 5px,#0000001f 5px 6px),radial-gradient(at 50% 45%,#ffffff8c,#fff0 62%),var(--c);filter:saturate(.45) brightness(.92);opacity:.75}.fo>i::before,.fo>i::after,.fg>i::before,.fg>i::after{content:"";position:absolute;left:50%;transform:translateX(-50%);background:#4a382b}.fo>i::before,.fg>i::before{top:-3px;width:18px;height:5px;border-radius:2px}.fo>i::after,.fg>i::after{bottom:-10px;width:4px;height:10px;background:#a8281e;border-radius:0 0 3px 3px}.fo.lit>i{filter:none;opacity:1;box-shadow:0 0 16px 4px var(--c)}#plist .fh{display:block;border:0;padding:8px 0 4px}.fh p{font-size:15.5px;line-height:1.45;color:var(--soft)}#plist .fo{grid-template-columns:44px minmax(0,1fr) auto}#plist .fh .fb{margin-top:4px;color:#3d7f45}#plist .fo.lock>i{opacity:.35}#plist .fo small.ok{color:#3d7f45}#plist .fo .btn{line-height:1.3;min-width:86px}#glist .fg i{--h:36px;width:34px;border:0;border-radius:46%;color:#0000}
 .btn.sm{min-height:44px;padding:6px 12px;font-size:15px}.btn.sm[disabled]{background:var(--paper2);color:var(--soft);box-shadow:none;opacity:1}
 #prep .row{margin-top:12px;flex-wrap:nowrap}#prep .row .btn{padding:10px 12px}#open{flex:1.5 1 0!important}#fill{flex:1 1 0!important}
+/* 訂價 */
+#plist li.pz{grid-template-columns:44px minmax(0,1fr) auto}#plist .pz img{width:44px;height:44px}.seg{display:flex;gap:3px}.seg button{width:58px;min-height:46px;padding:3px 0;border-radius:7px;background:var(--paper2);color:var(--soft);font-size:13.5px;line-height:1.25}#plist .seg b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}.seg [aria-pressed=true]{background:var(--ink);color:#f3dfb4}#plist .seg [aria-pressed=true] b{color:#fff6e2}.seg [data-k="-1"][aria-pressed=true]{background:#c8302a}.seg [data-k="1"][aria-pressed=true]{background:#2f6f62}.pz .up{font-style:normal;color:var(--red2)}#prepn .pzv{font-weight:400;color:var(--red2);font-size:19px}
 /* 擴店 */
 #title nav .btn{white-space:nowrap;padding-inline:10px}#plist.grow li.wide{display:block;border:0;padding:6px 0 2px}#plist .hd{display:block;border:0;padding:10px 0 2px;font-size:15px;color:var(--red2)}.rk{display:flex;align-items:center;gap:12px;width:100%;padding:7px 12px 7px 8px;border-radius:7px;background:var(--green);color:#fff6e2;text-align:left}.rk i{font:400 24px/44px var(--t);min-width:44px;height:44px;border-radius:50%;text-align:center;background:#f3c25e;color:#4a2408}.rk span{flex:1}#plist .rk b{font-size:17px}#plist .rk small{color:#e4efe4}.rk u{text-decoration:none;font-size:14px;white-space:nowrap}.rk:hover{background:#27594f}
 .subs{display:flex;gap:6px}.subs button{flex:1;font-size:16px;border-radius:7px;background:var(--paper2);color:var(--soft)}.subs [aria-selected=true]{background:var(--ink);color:#fff6e2}#plist .up b i.n{background:var(--green)}#plist .btn.pl.sm{background:var(--paper2);box-shadow:none}
@@ -193,7 +195,7 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
 @media (max-height:480px){#bille{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}#bille li{font-size:14px;white-space:nowrap}}
 /* 找東西時，訊息不要蓋住「味道」那條；窄手機的進貨清單不折行 */
 @media (min-height:481px){body[data-st=open]:has(#sniff.on) #toast{bottom:calc(152px + var(--sb))}.touch[data-st=open]:has(#sniff.on) #toast{bottom:calc(306px + var(--sb))}}
-@media (max-width:379px){#plist li{grid-template-columns:42px minmax(0,1fr) auto;gap:7px}#plist img{width:42px;height:42px}.stp button{width:38px}.stp b{width:48px;font-size:17px}#plist li:not(.up,.fo) small{font-size:12.5px;line-height:1.3}#plist li:not(.up,.fo) small span{white-space:nowrap}#plist .fo .btn{min-width:76px;padding:6px 8px}}
+@media (max-width:379px){#plist li.pz{grid-template-columns:36px minmax(0,1fr) auto}#plist .pz img{width:36px;height:36px}.seg button{width:50px}#plist li{grid-template-columns:42px minmax(0,1fr) auto;gap:7px}#plist img{width:42px;height:42px}.stp button{width:38px}.stp b{width:48px;font-size:17px}#plist li:not(.up,.fo) small{font-size:12.5px;line-height:1.3}#plist li:not(.up,.fo) small span{white-space:nowrap}#plist .fo .btn{min-width:76px;padding:6px 8px}}
 @media (max-height:600px){#plist .fh p:not(.fb){display:none}#plist .fh .fb{margin:0}#plist .fh{padding:4px 0 0}}
 @media (max-width:340px){#plist small span{white-space:normal}#albk:not([hidden])+#albn{display:none}.stp button{width:33px}.stp b{width:42px}#words{gap:3px;padding:0 6px}#words i{width:22px;font-size:15px}.tag{padding:0 8px}}
 </style>
@@ -229,7 +231,7 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
 </section>
 
 <section class="pan sheet" id="prep" role="dialog" aria-labelledby="preph" hidden><div class="card"><header><h2 id="preph"></h2><button class="bkb" id="albb">收集冊<b id="albbn"></b></button><button class="bkb" id="fanb">熟客<b>看信</b></button></header><p id="prepn"></p>
-  <div class="tabs" role="tablist"><button role="tab" id="tab0" aria-controls="plist">進貨</button><button role="tab" id="tab2" aria-controls="plist" hidden>點燈節</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tab0" aria-controls="plist">進貨</button><button role="tab" id="tab6" aria-controls="plist" hidden>訂價</button><button role="tab" id="tab2" aria-controls="plist" hidden>點燈節</button></div>
   <ul id="plist"></ul><div class="row"><button class="btn pl" id="fill">幫我補滿</button><button class="btn" id="open">開門營業</button></div></div></section>
 
 <section class="pan sheet" id="night" role="dialog" aria-labelledby="nighth" hidden><div class="card"><header><h2 id="nighth"></h2><button class="bkb" id="nlook">看看店裡</button></header><p id="nightt"></p><div id="nightg"></div><p id="nightm"></p><button class="btn" id="sleep"></button></div><button class="btn" id="nback">回來休息</button></section>
@@ -264,6 +266,8 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
     <li><img data-ic="u_gacha" alt=""><div><b>把店變好</b><p>晚上可以添購東西，過幾天會有新的，隔壁房間也能打通。達成六個目標，招牌就會全亮，接著還有更難的第二輪。</p></div></li>
     <li><img data-ic="u_lights" alt=""><div><b>一起辦點燈節</b><p>第 8 天開始，每七天辦一次。前四天早上會有熟客來拜託你，東西裝箱、事情做到，就亮一盞燈籠。燈籠越多，那天的好處越多。</p></div></li>
     <li><img data-ic="grow" alt=""><div><b>把店越開越大</b><p>晚上按「擴店」買下旁邊的空地，自己擺新貨架。每多一座貨架，每天就多一位客人。忙不過來可以請員工，還能打廣告。賺到城裡第一名，就能去別的縣市開分店。</p></div></li>
+    <li><img data-ic="tag" alt=""><div><b>自己訂價錢</b><p>第 3 天起，進貨時按「訂價」。特價便宜兩成，買的人會變多，也會多一位客人。貴一點多賺兩成，但有些客人嫌貴就不買；評價越高，嫌貴的人越少。上面會寫今天大約賺多少。</p></div></li>
+    <li><img data-ic="web" alt=""><div><b>開網路商店</b><p>有新賣場以後，晚上按「擴店」買包貨桌，選三樣東西上架。每天會有訂單，走到桌子旁邊按三下就包好一箱。請白兔包貨員，他會自己包。</p></div></li>
   </ol>
   <p class="ctl kb">E 或空白鍵：去做最急的事。F 拿膠帶、R 罵人、G 蓋印章、H 貼貼紙，再點人或按他身上的數字。T 跳舞。C 看客人。X 快轉。WASD 或方向鍵走路，拖曳畫面轉方向，滾輪拉近拉遠。</p><p class="ctl tc">下面的大按鈕會帶你去做最急的事。左下角的搖桿用來走路，拖曳畫面轉方向，兩指拉近拉遠。</p></div>
   <div class="row"><button class="btn" id="howgo">知道了</button></div></div></section>
@@ -305,7 +309,7 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
 var NOJS;
 function noBoot() { NOJS = 1; if (window.game || WEB || document.getElementById('retry')) return; document.getElementById('loadt').innerHTML = '遊戲沒有載完。<br><button class="btn" id="retry" style="margin-top:12px" onclick="location.reload()">再試一次</button>'; }
 addEventListener('error', function (e) { if (e.error) noBoot(); });
-(WEB ? ['install'] : ['net', 'three.min', 'kit', 'art', 'shop', 'face', 'models', 'audio', 'music', 'sounds', 'game', 'room', 'hall', 'sim', 'rude', 'kid', 'yell', 'mark', 'watch', 'round2', 'chore', 'act', 'luck', 'fans', 'album', 'review', 'lantern', 'quiz', 'helper', 'grow', 'wear', 'decor', 'poke', 'night', 'pace', 'safe', 'play']).forEach(function (n) { var e = document.createElement('script'); e.src = n + '.js' + V; e.async = false; e.onerror = noBoot; document.body.appendChild(e); });
+(WEB ? ['install'] : ['net', 'three.min', 'kit', 'art', 'shop', 'face', 'models', 'audio', 'music', 'sounds', 'game', 'room', 'hall', 'sim', 'rude', 'kid', 'yell', 'mark', 'watch', 'round2', 'chore', 'act', 'luck', 'price', 'fans', 'album', 'review', 'lantern', 'quiz', 'helper', 'grow', 'online', 'wear', 'decor', 'poke', 'night', 'pace', 'safe', 'play']).forEach(function (n) { var e = document.createElement('script'); e.src = n + '.js' + V; e.async = false; e.onerror = noBoot; document.body.appendChild(e); });
 </script>
 </body>
 </html>

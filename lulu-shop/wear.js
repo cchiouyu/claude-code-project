@@ -75,7 +75,7 @@ function dress(k, only) {
   if (a.shiny) bareHead(a, { grey: f.face, white: f.hat }[MOD[a.id].kin || a.id]);
   if (a.collar) a.collar.visible = !(a.wear.neck && a.wear.neck.id); // 戴了別的，原本的項圈先收起來
 }
-const dressAll = () => { S.wr = S.wr || []; S.fit = S.fit || {}; dress('lulu'); crew.forEach(h => dress(h.k)); };
+const dressAll = () => { S.wr = S.wr || []; S.fit = S.fit || {}; webTidy(); dress('lulu'); crew.forEach(h => dress(h.k)); };
 const wearC = () => (S.wr || []).reduce((s, i) => s + (wearOf(i) || { c: 0 }).c, 0);
 /* 圖示：單獨拍一張 */
 function wearIcon(w) {
@@ -99,7 +99,7 @@ function wearPut(id) { const f = S.fit[WD.k] = S.fit[WD.k] || {}; if (id === und
 function wearClick(b) {
   const d = b.dataset, top = $('plist').scrollTop; if (d.wk || d.ws) { WD.t = null; wearShow(); if (d.wk) { WD.k = d.wk; seats(WD.k); } else WD.s = d.ws; Snd.pop(); drawPrep(); return; } const i = d.w;
   if (i === '_own') { Snd.back(); return wearPut(undefined); }
-  if (i === '_all') { const v = WD.t ? undefined : wearNow(); if (WD.t) return toast('先買下來，才能讓大家穿', 2000); for (const [k] of wearWho()) { const f = S.fit[k] = S.fit[k] || {}; if (v === undefined) delete f.apron; else f.apron = v; dress(k); bodyOf(k).happy = 1.4; } Snd.find(); toast(v ? `全店都換上${wearOf(v).n}了` : '大家都換回原本的圍裙了', 2400); save(); return; }
+  if (i === '_all') { const v = WD.t ? undefined : wearNow(); if (WD.t) return toast('先買下來，才能讓大家穿', 2000); for (const [k] of wearWho()) { const f = S.fit[k] = S.fit[k] || {}; if (v === undefined) delete f.apron; else f.apron = v; dress(k); bodyOf(k).happy = 1.4; } snd('wear', () => Snd.find()); toast(v ? `全店都換上${wearOf(v).n}了` : '大家都換回原本的圍裙了', 2400); save(); return; }
   if (S.wr.includes(i)) { Snd.paper(); wearPut(wearNow() === i ? undefined : i); } else { WD.t = WD.t === i ? null : i; Snd.pop(); wearShow(); if (WD.t) bodyOf(WD.k).nodT = 0.4; drawPrep(); } $('plist').scrollTop = top;
 }
-function wearBuy() { const w = wearOf(WD.t); if (!w || S.money < w.p || S.wr.includes(w.id)) return; const n = charmN(); S.money -= w.p; S.b0 += w.p; S.wr.push(w.id); Snd.find(); wearPut(w.id); const h = bodyOf(WD.k).root.position; burst(h.x, 1.2, h.z, '#ffd36a', 22); charmUp(w.n, w.c, n); save(); }
+function wearBuy() { const w = wearOf(WD.t); if (!w || S.money < w.p || S.wr.includes(w.id)) return; const n = charmN(); S.money -= w.p; S.b0 += w.p; S.wr.push(w.id); snd('wear', () => Snd.find()); wearPut(w.id); const h = bodyOf(WD.k).root.position; burst(h.x, 1.2, h.z, '#ffd36a', 22); charmUp(w.n, w.c, n); save(); }
