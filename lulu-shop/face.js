@@ -38,7 +38,7 @@ function mouthArt(id, mood) {
     else if (mood === 'sad') line(w * 1.2, () => { g.moveTo(-0.36, -0.26); g.quadraticCurveTo(0, 0.12, 0.36, -0.26); });
     else if (mood === 'angry' || (id === 'tora' && mood === 'smile')) line(w * 1.25, () => { const k = mood === 'angry' ? 1 : 0.6; g.moveTo(-0.62, -0.1 - 0.24 * k); g.quadraticCurveTo(-0.3, 0.03, 0, 0.03); g.quadraticCurveTo(0.3, 0.03, 0.62, -0.1 - 0.24 * k); });
     else if (mood === 'open') { mouth(0.56, 0.95); line(w, top); }
-    else if (mood === 'joy' && id === 'grey') line(w, () => top(1.05)); else if (mood === 'joy') { mouth(big ? 0.6 : 0.5, big ? 0.92 : 0.7); line(w, () => top(big ? 1 : 0.8)); }
+    else if (mood === 'joy' && id === 'grey') line(w, () => top(1.05)); else if (mood === 'joy' && id === 'tora') { mouth(0.85, 1.05); line(w * 1.2, () => top(1.25)); } else if (mood === 'joy') { mouth(big ? 0.6 : 0.5, big ? 0.92 : 0.7); line(w, () => top(big ? 1 : 0.8)); }
     else { if (big) mouth(0.52, 0.64); line(w, () => top(big ? 1 : 0.72)); }
   });
 }
