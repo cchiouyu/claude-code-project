@@ -61,6 +61,11 @@
     place() { tone(128, now(), 0.15, 0.5, 'sine', undefined, 58); noise(now(), 0.06, 0.42, 620, 0.9); H('wood', 0.62, 0.01, 0, 1.1); H('mari', 72, 0.13, 0.5, 0.8); H('mari', 79, 0.22, 0.8, 0.85); H('box', 91, 0.24, 1.1, 0.5); },
     /* 店員打起精神 */
     zip() { slide(500, 2600, 0.16, 0.14); run('mari', [72, 76, 79, 84], 0.045, 0.4, 0.9, 0.06); H('clap', 1.1, 0.26, 0, 0.8); H('clap', 1.1, 0.4, 0, 0.9); H('box', 96, 0.26, 0.9, 0.6); },
+    /* ---- 訂價（price.js）：標價機喀嚓一下 ---- */
+    price() { noise(now(), 0.025, 0.5, 2600, 1.4); H('wood', 1.5, 0, 0, 0.7); noise(now() + 0.075, 0.04, 0.42, 1500, 1.1); H('wood', 1.05, 0.075, 0, 0.9); H('mari', 84, 0.11, 0.35, 0.75); },
+    /* ---- 網路商店（online.js）。order：手機震兩下再叮咚；wrap(n)：包第 n 下，第 3 下拉膠帶封箱（撕貼紙包是 pack，不要用錯） ---- */
+    order() { for (const t of [0, 0.13]) { tone(158, now() + t, 0.085, 0.12, 'square'); noise(now() + t, 0.08, 0.1, 420, 1); } H('box', 88, 0.27, 0.7, 1); H('mari', 88, 0.27, 0.5, 0.6); H('box', 95, 0.4, 1.2, 0.95); H('mari', 95, 0.4, 0.6, 0.5); },
+    wrap(n = 1) { if (n > 2) { slide(1500, 3800, 0.22, 0.2); noise(now() + 0.03, 0.17, 0.32, 3200, 1.6); tone(140, now() + 0.23, 0.12, 0.5, 'sine', undefined, 62); noise(now() + 0.23, 0.06, 0.4, 700, 0.9); return H('wood', 0.7, 0.23, 0, 1); } noise(now(), 0.11, 0.3, 1900 + n * 500, 0.7); noise(now() + 0.07, 0.07, 0.24, 3600, 1); tone(150 + n * 25, now() + 0.02, 0.08, 0.3, 'sine', undefined, 80); H('mari', n > 1 ? 76 : 72, 0.05, 0.3, 0.6); },
     /* ---- 擴店、請人、排行榜 ---- */
     build() { [0, 0.2, 0.4].forEach((t, i) => { H('wood', 0.55 + i * 0.05, t, 0, 1.6); noise(now() + t, 0.06, 0.6, 1200, 0.9); tone(140, now() + t, 0.09, 0.4, 'sine', undefined, 70); }); strum([60, 64, 67, 72, 76], 0.68); run('box', [84, 88, 91, 96], 0.07, 1.4, 1, 0.72); },
     hire() { Snd.bell(); strum(F, 0.32); strum(C, 0.55, 1.2); },
@@ -100,6 +105,6 @@
   };
 
   /* ---- 快轉（pace.js）：店裡走 3 倍快，一樣的聲音會擠在一起。太密的跳過，其他照常；平常不受影響。數字是最少隔幾秒 ---- */
-  const GAP = { step: 0.22, bell: 1.1, slide: 1.1, pop: 0.3, paper: 0.45, beep: 0.22, drawer: 0.9, give: 0.9, shine: 0.7, mop: 0.35, sweep: 0.35, light: 1, heart: 1.2, combo: 0.6, talk: 1.1 }, last = {}, fast = () => typeof ffRun !== 'undefined' && ffRun;
+  const GAP = { order: 1.2, step: 0.22, bell: 1.1, slide: 1.1, pop: 0.3, paper: 0.45, beep: 0.22, drawer: 0.9, give: 0.9, shine: 0.7, mop: 0.35, sweep: 0.35, light: 1, heart: 1.2, combo: 0.6, talk: 1.1 }, last = {}, fast = () => typeof ffRun !== 'undefined' && ffRun;
   for (const k in GAP) { const f = Snd[k]; if (f) Snd[k] = (...a) => { const x = Snd.kit.ctx; if (x) { if (fast() && x.currentTime - (last[k] ?? -9) < GAP[k]) return; last[k] = x.currentTime; } return f(...a); }; }
 })();

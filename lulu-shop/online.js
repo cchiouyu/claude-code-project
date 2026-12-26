@@ -33,7 +33,7 @@ function webGo() { if (S.st !== 'open' || S.aim) return; if (atWeb() && !P.go) r
 function webTap() {
   if (S.st !== 'open' || S.t < (S.pkT || 0)) return; if (P.box) return toast('先把手上這箱放好', 1500); const o = webMine().sort((a, b) => (b.p || 0) - (a.p || 0) || (webZ(b.k, b.n) !== undefined) - (webZ(a.k, a.n) !== undefined))[0]; if (!o) return; S.pkT = S.t + 0.26; danceOff(); P.face = webFace();
   if (!o.s) { const z = webZ(o.k, o.n); if (z === undefined) return toast(`${goodName(o.k)}不夠了，先補貨才能寄`, 2200); S.stock[z] -= o.n; o.s = 1; o.z = z; chipsN(); }
-  o.p = (o.p || 0) + 1; lulu.nodT = 0.3; snd('pack', () => Snd.paper()); const t = webAt(); burst(t.x + Math.sin(webFace()) * 0.45, 0.95, t.z + Math.cos(webFace()) * 0.45, '#e8c48a', 6); if (o.p > 2) webShip(o, lulu);
+  o.p = (o.p || 0) + 1; lulu.nodT = 0.3; snd('wrap', () => Snd.paper(), o.p); const t = webAt(); burst(t.x + Math.sin(webFace()) * 0.45, 0.95, t.z + Math.cos(webFace()) * 0.45, '#e8c48a', 6); if (o.p > 2) webShip(o, lulu);
 }
 function webShip(o, a) {
   D.oq = D.oq.filter(q => q !== o); const z = zs().find(z => pzKey(z) === o.k), v = z === undefined ? 0 : PRICE[z] * o.n, t = webAt(), f = webFace(); earn(v); D.ow = (D.ow || 0) + 1; D.oi = (D.oi || 0) + v; S.web.n = (S.web.n || 0) + 1; a.happy = 0.7; Snd.drawer(); pow({ x: t.x + Math.sin(f) * 0.4, y: 1.25, z: t.z + Math.cos(f) * 0.4 }, '寄出 +' + cash(v)); WB.n = WB.n % 8 + 1; webPile(); goals();
