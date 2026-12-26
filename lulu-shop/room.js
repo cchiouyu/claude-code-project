@@ -90,7 +90,7 @@ function cullRoom(q, out, mode) {
 /* ================= 工讀生 ================= */
 const AIDE = { x: 2.1, z: 6.5, ci: 1 }, hired = ci => ci === AIDE.ci && has('u_helper'); // 貓熊來上班，就不會再當客人
 let aide = null; // box = 牠手上那箱 {z, n}，錢已經付了
-function makeAide() { const a = dressLulu(makeAnimal(LOOKS[AIDE.ci].id, { layers: touch ? 5 : 7, hat: '#c9574a' }), '#6f9080', '#5f7f70'); a.sh = blob(0.52, 0.52, 0.45); scene.add(a.sh); scene.add(a.root); a.root.scale.setScalar(0.84); a.hold = a.holdT = 0; a.root.visible = a.sh.visible = false; aide = { a, ci: AIDE.ci, aid: 1 }; aideHome(); }
+function makeAide() { const a = dressLulu(makeAnimal(LOOKS[AIDE.ci].id, { layers: touch ? 4 : 7, bare: 1 }), '#6f9080', '#5f7f70'); a.sh = blob(0.52, 0.52, 0.45); scene.add(a.sh); scene.add(a.root); a.root.scale.setScalar(0.84); a.hold = a.holdT = 0; a.root.visible = a.sh.visible = false; aide = { a, ci: AIDE.ci, aid: 1 }; aideHome(); }
 function aideHome() { if (!aide) return; Object.assign(aide, { x: AIDE.x, z: AIDE.z,  ry: Math.PI, face: Math.PI, path: null, work: null, box: null, t: 1 }); setHand(aide.a, null); aide.a.happy = 0; }
 const lowZ = (top, min = 1) => zs().filter(z => S.stock[z] <= top && canFill(z) >= min && !(P.box && P.box.z === z)).sort((a, b) => S.stock[a] - S.stock[b])[0];
 function aideStep(dt) {

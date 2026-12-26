@@ -62,7 +62,7 @@
   });
 
   /* ---- 客人說話：不是真的字，是照動物大小發出來的小小聲「嘰哩咕嚕」 ---- */
-  const VOICE = { calico: [1, 1.12], grey: [1, 0.92], fox: [1, 0.8], white: [2, 1.1], brown: [2, 0.96], panda: [0, 1.25], bear: [0, 1.02], polar: [0, 0.9] }, BASE = [[128, 0.86], [330, 1.12], [500, 1.36]], AIUEO = [[800, 1250, 2700], [320, 2300, 3000], [350, 1200, 2400], [500, 1900, 2600], [500, 900, 2500]], R = 32000, syl = {};
+  const VOICE = { sheep: [1, 1.12], grey: [1, 0.92], fox: [1, 0.8], white: [2, 1.1], mouse: [2, 1.22], panda: [0, 1.25], bear: [0, 1.02], tora: [0, 0.78] }, BASE = [[128, 0.86], [330, 1.12], [500, 1.36]], AIUEO = [[800, 1250, 2700], [320, 2300, 3000], [350, 1200, 2400], [500, 1900, 2600], [500, 900, 2500]], R = 32000, syl = {};
   function voice(z, a) {
     const id = z + '-' + a; if (syl[id]) return syl[id]; const [f0, k] = BASE[z], n = R * 0.15 | 0, o = new Float32Array(n), F = AIUEO[a], y = [[0, 0], [0, 0], [0, 0]]; let p = 0, lp = 0, pk = 0;
     for (let i = 0; i < n; i++) { const t = i / R; p = (p + f0 * (1.05 - 0.55 * t + 0.03 * Math.sin(t * 90)) / R) % 1; lp += 0.35 * ((p < 0.45 ? Math.sin(p / 0.45 * Math.PI) : 0) - 0.28 + (Math.random() - 0.5) * 0.05 - lp); let s = 0; const op = Math.min(1, 0.45 + t / 0.035 * 0.55); for (let j = 0; j < 3; j++) { const f = Math.min(9000, F[j] * k * (j < 2 ? op : 1)), w = 2 * Math.PI * f / R, r = Math.exp(-Math.PI * [110, 160, 240][j] / R), q = y[j], v = lp * (1 - r) * [6, 4, 2.2][j] + 2 * r * Math.cos(w) * q[0] - r * r * q[1]; q[1] = q[0]; q[0] = v; s += v; } o[i] = s * Math.min(1, t / 0.008) * Math.pow(Math.max(0, 1 - i / n), 0.7); }
