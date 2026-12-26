@@ -1,0 +1,9 @@
+// 外觀、晚上、擺放：node x4.js d|p|l lots
+const {run}=require('./g');const [,,v='d',n='1']=process.argv;const vp={d:{width:1280,height:720},p:{width:390,height:844},l:{width:844,height:390}}[v];
+run({viewport:vp,hasTouch:v!=='d',isMobile:v!=='d',deviceScaleFactor:1},async(p,shot)=>{
+ await p.evaluate(({n})=>{localStorage.setItem('lulu-how5','1');const T=[0,1,2,3,4,5,6,7,8,9],s={day:12,money:60000,rep:3.5,stock:[8,8,8,8,8,8,8,8],ups:['u_board','u_room','u_tote','u_mug','u_helper'],served:50,solved:20,best:4000,signs:[0,1,2],perf:0,over:0,ev:'no',fund:0,tape:0,yell:0,gold:[],over2:0,streak:0,r2seen:1,dseen:1,xseen:1,lots:n,sh:[],staff:{},ads:{},br:[],top:0,all:0};localStorage.setItem('lulu-shop',JSON.stringify(s))},{n:+n});
+ await p.reload();await p.waitForFunction(()=>window.game);await p.evaluate(()=>{window.ff=(s)=>{for(let i=0;i<s*30;i++)game.step(1/30)}});await p.waitForTimeout(400);await p.evaluate(()=>ff(1));await shot('y'+v+n+'0');await p.click('#go');await p.waitForTimeout(900);
+ await p.evaluate(()=>{const g=game;for(let t=0;t<Math.min(8,3*g.S.lots);t++){const f=g.findSpot(t);if(!f)continue;g.S.sh.push({t,...f});g.S.stock.push(8);g.S.pb.push(0);g.applyUps()}ff(1)});
+ await p.evaluate(()=>{document.getElementById('tab2').click();game.setSub('shelf');document.getElementById('tab2').click();ff(.5)});await shot('y'+v+n+'1');
+ await p.evaluate(()=>{game.openPlace(8);ff(1.5)});await shot('y'+v+n+'2');await p.evaluate(()=>{const g=game.ghost();game.moveGhost(game.S.sh[0].x,game.S.sh[0].z-.4);ff(1)});await shot('y'+v+n+'3');
+ await p.evaluate(()=>{game.closePlace();document.getElementById('prep').hidden=true;const g=game;g.S.st='open';document.body.dataset.st='open';g.arr().length=0;g.arr().push({t:1e9});g.S.len=100;g.S.clock=88;Object.assign(g.P,{x:9,z:3.4});ff(.5)});await shot('y'+v+n+'4')});
