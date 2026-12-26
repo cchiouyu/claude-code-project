@@ -98,9 +98,9 @@ function doBill() {
 }
 function billPay() { if (S.st !== 'bill' || !KD || !KD.ready) return; KD.ready = 0; const p = KD.p, v = KD.tot; Snd.drawer(); burst(P.x, 1.1, P.z, '#ffd36a', 20); says.forEach(q => q.t = 0); if (S.vent) { S.money += v; } else earn(v); kidDone(`${look(p)}乖乖賠了 ${cash(v)}`, 0.05, 28, 1); if (!S.vent) goals(); kidLeave(2.2, 2.4); p.a.panic = 0; }
 /* 3 膠帶砸家長（bonk 會叫到這裡） */
-function bonkPa(p) {
-  if (!KD || KD.over || KD.busy) return; const f = !KD.hits, cn = KD.caps = (KD.caps || 0) + 1, n = KD.hits = Math.min(hitN(), KD.hits + hitP()), m = hitN(), last = n >= m; if (last && !S.vent && !rudes().length) S.aim = 0; if (f) dropPhone(); p.face = aim2(p, P); p.a.base = f ? 'angry' : 'sad'; if (S.vent) { S.vtape++; ease(4); } if (p.a.cap) { const o = makeItem(0, R2() * 6 | 0); o.position.set(rr2(-0.012, 0.012), (cn - 1) * 0.085, rr2(-0.012, 0.012)); p.a.cap.add(o); } else capOn(p.a);
-  Snd.play('huh', 0.7, 1.2 + n * 0.05); say(p, last ? HITS[7] : HITS[n - 1], 1.7); p.tag = last ? '' : `再 ${Math.ceil((m - n) / hitP())} 下就跑`; if (!last) return; if (!S.vent) { S.tape = (S.tape || 0) + 1; D.tape++; } Snd.flee(); kidDone(`${look(p)}頂著 ${cn} 卷膠帶跑了，小孩覺得很好玩`, 0.07, 8); kidLeave(3.0, 3.1); p.a.panic = 1; KD.k.a.base = 'joy';
+function bonkPa(p, w = 1) {
+  if (!KD || KD.over || KD.busy) return; const f = !KD.hits, cn = KD.caps = (KD.caps || 0) + (w < 2), pw = powOf(w), n = KD.hits = Math.min(hitN(), KD.hits + pw), m = hitN(), last = n >= m; if (last && !S.vent && !rudes().length) S.aim = 0; if (f) dropPhone(); p.face = aim2(p, P); p.a.base = f ? 'angry' : 'sad'; if (S.vent) { S.vtape++; ease(4); } if (w > 1) { if (last) { coverAll(p.a, w); if (S.st === 'open') showOff(p); } } else if (p.a.cap) { const o = makeItem(0, R2() * 6 | 0); o.position.set(rr2(-0.012, 0.012), (cn - 1) * 0.085, rr2(-0.012, 0.012)); p.a.cap.add(o); } else capOn(p.a);
+  Snd.play('huh', 0.7, 1.2 + n * 0.05); say(p, last ? HITS[7] : HITS[n - 1], 1.7); p.tag = last ? '' : `再 ${Math.ceil((m - n) / pw)} 下就跑`; if (!last) return; if (!S.vent) { S.tape = (S.tape || 0) + 1; D.tape++; } Snd.flee(); kidDone(`${look(p)}${w > 1 ? w > 3 ? '全身貼滿貼紙' : '全身蓋滿印章' : `頂著 ${cn} 卷膠帶`}跑了，小孩覺得很好玩`, 0.07, 8); kidLeave(3.0, 3.1); p.a.panic = 1; KD.k.a.base = 'joy';
 }
 /* 4 用膠帶把家長和小孩黏在一起 */
 function doGlue() {

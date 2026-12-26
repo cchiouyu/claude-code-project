@@ -22,7 +22,7 @@ function scold(c) {
 /* 旁邊的客人嚇一跳，少一點耐心 */
 function jolt(c) { custs.forEach(q => { if (q === c || q.out || q.role || !['queue', 'prob'].includes(q.st) || Math.hypot(q.x - c.x, q.z - c.z) > 1.7) return; q.a.hit = 0.3; q.pat = Math.max(q.max * 0.05, q.pat - q.max * 0.06); }); }
 function scoldBad(c) {
-  if (c.ear) { say(c, any(['～♪', '嗯？', '（翻頁）']), 1.7); return toast(`${look(c)}戴著耳機，聽不到。先用膠帶丟他`, 2600); } if (sass(c)) { say(c, any(BACK), 1.9); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 10); return; } Snd.play('huh', 0.7, 1.35); if (--c.hp <= 0) return beaten(c, 1); say(c, any(MEEK), 1.6);
+  if (c.ear) { say(c, any(['～♪', '嗯？', '（翻頁）']), 1.7); return toast(`${look(c)}戴著耳機，聽不到。先用別的辦法`, 2600); } if (sass(c)) { say(c, any(BACK), 1.9); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 10); return; } Snd.play('huh', 0.7, 1.35); if (--c.hp <= 0) return beaten(c, 2); say(c, any(MEEK), 1.6);
 }
 function scoldHag(c) {
   const a = c.a; if (sass(c)) { Snd.rude(); return payMsg(`「${any(BACK)}」他在頂嘴，再罵`); } Snd.play('huh', 0.8, 1.4); if (--pay.hp > 0) return payMsg('「兇、兇什麼…」再罵一下他就乖了'); S.aim = 0; S.yell = (S.yell || 0) + 1; D.yell++; caught('hag'); rep(0.03); a.rage = 0; a.base = 'sad'; lulu.happy = 1; after(0.2, () => Snd.cheer()); payNext(); toast('「好啦，原價就原價…」他乖乖付錢了', 2400);
