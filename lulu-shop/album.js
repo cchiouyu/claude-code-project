@@ -75,8 +75,8 @@ const packArt = (() => { const c = []; return n => c[n] || (c[n] = cv(300, 400, 
 /* ---- 收集冊 ---- */
 let bookP = -1, bookS = -1, bookB = 'prep'; // bookP：-1 是總表，0 以上是哪一頁
 /* 收集冊和熟客名單可以從開店前或選單打開，關掉要回到原本的地方 */
-function bookFrom() { if (S.st === 'prep' || S.st === 'menu') bookB = S.st; }
-function bookBack() { Snd.back(); if (S.st === 'fans' && fanSel >= 0) { fanSel = -1; return drawFans(); } if (S.st === 'album' && bookP >= 0) { bookP = bookS = -1; return drawAlbum(); } S.st = bookB; ui(S.st); if (S.st === 'prep') drawPrep(); joyBtns(); }
+function bookFrom() { if (['prep', 'menu', 'night'].includes(S.st)) bookB = S.st; }
+function bookBack() { Snd.back(); if (S.st === 'fans' && fanSel >= 0) { fanSel = -1; return drawFans(); } if (S.st === 'album' && bookP >= 0) { bookP = bookS = -1; return drawAlbum(); } if (bookB === 'night') { joyBtns(); return hub(); } S.st = bookB; ui(S.st); if (S.st === 'prep') drawPrep(); joyBtns(); }
 const PRICE_ = [15, 40, 100];
 function openAlbum() { bookFrom(); faces(); S.st = 'album'; bookP = bookS = -1; drawAlbum(); ui('album'); Snd.paper(); $('albx').focus({ preventScroll: true }); }
 /* 總表：每一頁現在有什麼好處，再幾張有下一個 */
@@ -93,7 +93,7 @@ function drawAlbum() {
   let t = '點一張貼紙看看', b = ''; if (s) { const o = owns(s), c = PRICE_[s.r]; if (s.k) t = o ? s.q : `趕走 ${s.c} 次就會有，現在 ${badN(s.k)} 次。` + (['read', 'pen'].includes(s.k) ? '第二輪才會來。' : ''); else if (s.r === undefined) t = o ? '一輩子的熟客' : '五顆心都滿了就會有'; else if (o) t = ['普通', '閃卡', '隱藏版'][s.r] + '，已經收進來了'; else { t = `${['普通', '閃卡', '隱藏版'][s.r]}。拆貼紙包會拿到，也可以用貼紙點換。`; b = `<button class="btn sm" id="albswap"${S.dust >= c ? '' : ' disabled'}>${S.dust >= c ? `用 ${c} 點換` : `還差 ${c - S.dust} 點`}</button>`; } }
   $('albd').innerHTML = `<p>${t}</p>${b}`; $('albm').textContent = `貼紙點 ${S.dust}。拆到重複的貼紙會變成點數`;
 }
-function swap() { const s = PAGES[bookP].s[bookS]; if (!s || s.r === undefined || owns(s) || S.dust < PRICE_[s.r]) return; S.dust -= PRICE_[s.r]; S.alb[s.id] = 1; const f = pageDone(s.p); if (bookB === 'prep') save(); /* 開店開到一半不要存 */ snd('sticker', () => Snd.find(), s.r); drawAlbum(); if (f) { snd('page', () => Snd.cheer()); toast(upText(PAGES[s.p]), 3600); } }
+function swap() { const s = PAGES[bookP].s[bookS]; if (!s || s.r === undefined || owns(s) || S.dust < PRICE_[s.r]) return; S.dust -= PRICE_[s.r]; S.alb[s.id] = 1; const f = pageDone(s.p); if (bookB !== 'menu') save(); /* 開店開到一半不要存 */ snd('sticker', () => Snd.find(), s.r); drawAlbum(); if (f) { snd('page', () => Snd.cheer()); toast(upText(PAGES[s.p]), 3600); } }
 /* 開店前的兩個小按鈕 */
 function joyBtns() { $('albbn').textContent = `${albGot()}／${ALL}`; $('albb').classList.toggle('new', S.packs > 0); }
 
@@ -102,6 +102,6 @@ function joyBtns() { $('albbn').textContent = `${albGot()}／${ALL}`; $('albb').
   const on = (i, f) => $(i).addEventListener('click', f), pick = (i, a, f) => $(i).addEventListener('click', e => { const b = e.target.closest(`[data-${a}]`); if (b) f(b.dataset[a]); });
   pick('luckg', 'l', pickLuck); on('mailgo', () => { Snd.pop(); closeMail(); }); on('packgo', packGo); on('packno', packNo); $('packw').addEventListener('click', e => { if (e.target.closest('#packb')) return tear(); const b = e.target.closest('[data-c]'); if (b) flip(+b.dataset.c); });
   for (const i of ['albb', 'albm2']) on(i, () => { Snd.pop(); openAlbum(); }); for (const i of ['fanb', 'fanm2']) on(i, () => { Snd.pop(); openFans(); }); on('albx', bookBack); on('fanx', () => { fanSel = -1; bookBack(); }); on('fanback', bookBack);
-  pick('albt', 'p', i => { bookP = +i; bookS = -1; Snd.paper(); drawAlbum(); }); on('albk', bookBack); pick('albg', 'go', i => { bookP = +i; bookS = -1; Snd.paper(); drawAlbum(); $('albg').scrollTop = 0; }); pick('albg', 's', i => { bookS = +i; Snd.pop(); drawAlbum(); }); $('albd').addEventListener('click', e => { if (e.target.closest('#albswap')) swap(); }); on('albp', () => { Snd.pop(); openPack(() => { S.keep = 0; S.st = bookB = 'prep'; ui('prep'); drawPrep(); openAlbum(); }); }); pick('fanl', 'f', i => { fanSel = +i; Snd.paper(); drawFans(); });
+  pick('albt', 'p', i => { bookP = +i; bookS = -1; Snd.paper(); drawAlbum(); }); on('albk', bookBack); pick('albg', 'go', i => { bookP = +i; bookS = -1; Snd.paper(); drawAlbum(); $('albg').scrollTop = 0; }); pick('albg', 's', i => { bookS = +i; Snd.pop(); drawAlbum(); }); $('albd').addEventListener('click', e => { if (e.target.closest('#albswap')) swap(); }); on('albp', () => { Snd.pop(); openPack(() => { S.keep = 0; S.st = bookB = S.ngt ? 'night' : 'prep'; if (!S.ngt) { ui('prep'); drawPrep(); } openAlbum(); }); }); pick('fanl', 'f', i => { fanSel = +i; Snd.paper(); drawFans(); });
   addEventListener('keydown', e => { if (e.code === 'Escape' && ['album', 'fans'].includes(S.st)) { e.stopImmediatePropagation(); bookBack(); } }, true);
 }
