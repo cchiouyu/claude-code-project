@@ -28,7 +28,7 @@ function onSale(c, z) { if (pzOf(z) > -1 || c.sale || c.rk) return; c.sale = 1; 
 const pzTag = once(() => tx(cv(160, 160, g => { g.translate(80, 80); for (const [c, r] of [['#fff6e2', 76], ['#c8302a', 67]]) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, q = i % 2 ? r * 0.81 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.fill(); } g.rotate(-0.14); txt(g, '特價', 0, 4, 48, '#fff6e2'); })));
 let pzTags = [];
 function pzShow() {
-  pzTags.forEach(s => s.visible = false); if (!pzOn()) return; zs().filter(z => ZP[z] && pzOf(z) < 0).forEach((z, i) => { let s = pzTags[i]; if (!s) { s = pzTags[i] = new T.Sprite(new T.SpriteMaterial({ map: pzTag(), transparent: true, depthWrite: false })); s.scale.setScalar(0.4); scene.add(s); } const p = ZP[z], f = FACE[z]; s.position.set(p.x + Math.sin(f) * 0.42, 1.5, p.z + Math.cos(f) * 0.42); s.visible = true; });
+  pzTags.forEach(s => s.visible = false); if (!pzOn() || S.ngt) return; zs().filter(z => ZP[z] && pzOf(z) < 0).forEach((z, i) => { let s = pzTags[i]; if (!s) { s = pzTags[i] = new T.Sprite(new T.SpriteMaterial({ map: pzTag(), transparent: true, depthWrite: false })); s.scale.setScalar(0.4); scene.add(s); } const p = ZP[z], f = FACE[z]; s.position.set(p.x + Math.sin(f) * 0.42, 1.5, p.z + Math.cos(f) * 0.42); s.visible = true; });
 }
 
 /* ---- 開店前的「訂價」 ---- */
