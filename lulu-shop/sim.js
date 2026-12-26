@@ -158,5 +158,5 @@ function simStep(dt) {
     if ((c.st === 'queue' || c.st === 'prob') && !(track && track.c === c && track.near < 1.2)) { const k = c.pat / c.max; c.pat -= dt * run * loud * (c.st === 'queue' && c.slot ? 0.5 : 1) * (P.go && P.go.c === c ? 0.3 : 1) * (S.st !== 'open' && ask && ask.c === c ? 0.6 : 1); if (k > 0.3 && c.pat / c.max <= 0.3 && !c.warn) { c.warn = 1; toast(`${look(c)}等到生氣了，再不理會變奧客`, 2600); Snd.play('huh', 0.5, 0.7); } if (c.pat <= 0 && !(stamp && stamp.c === c)) blowUp(c); } }
   if (P.box && S.st === 'open' && Math.hypot(P.x - ZP[P.box.z].x, P.z - ZP[P.box.z].z) < (P.go ? 0.3 : 0.45)) deliver();
   for (const r of rolls.slice()) if (r.t >= 1 && S.st === 'open' && Math.hypot(r.x - P.x, r.z - P.z) < 0.36) pickRoll(r);
-  if (track) { track.near = Math.hypot(track.x - P.x, track.z - P.z); track.t += dt; if (track.near < 0.72 && S.st === 'open') foundIt(); } if (S.st === 'open' && !S.vent && !arr.length && !custs.length && closing(dt)) { shut += dt; if (shut > 1) endDay(); }
+  if (track) { track.near = Math.hypot(track.x - P.x, track.z - P.z); track.t += dt; if (track.near < 0.9 && S.st === 'open') foundIt(); /* 0.9：牆角那個走到最近也有 0.85 遠 */ } if (S.st === 'open' && !S.vent && !arr.length && !custs.length && closing(dt)) { shut += dt; if (shut > 1) endDay(); }
 }
