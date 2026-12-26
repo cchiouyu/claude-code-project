@@ -32,10 +32,10 @@ const LUCK = [
   { id: 'washi', n: '紙膠帶祭', ic: '0-2', k: '賺錢', h: '紙膠帶每卷多賣 $60', g: e => `很多人來買，大約多賺 ${e}。紙膠帶先補滿`, s: '紙膠帶 +$60', z: [0], zp: { 0: 60 } },
   { id: 'stamps', n: '蓋章活動', ic: '2-0', k: '賺錢', h: '印章每個多賣 $40', g: e => `很多人來買，大約多賺 ${e}。印章先補滿`, s: '印章 +$40', z: [2], zp: { 2: 40 } },
   { id: 'smile', n: '笑一個', ic: 'lulu', k: '口碑', h: '口碑漲得快一倍', g: () => '口碑越高，每天客人越多', b: e => `每樣少賣 $10，大約少賺 ${e}`, no: () => S.rep > 4.7, s: '口碑漲兩倍', rep: 2, price: -10 }];
-/* 照平常的樣子過一天，大約收多少 */
+/* 照平常的樣子過一天，扣掉進貨大約賺多少 */
 function dayEst(l) {
   const A_ = zs(), up = albUp(), hz = (EV().z || []).concat(l.z || []), w = z => WANT[z] * (hz.includes(z) ? 2.4 : 1), sum = A_.reduce((a, z) => a + w(z), 0), n = crowd(l.add || 0), k = 1.84 + (has('u_maneki') ? 0.55 : 0) + (has('u_room') ? 0.4 : 0) + hard().b;
-  const q = A_.map(z => 1 - (1 - w(z) / sum) ** k), t = 0.95 * k / q.reduce((a, v) => a + v, 0), per = A_.reduce((a, z, i) => a + Math.min(1, q[i] * t) * Math.max(10, BASE.p[z] + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)), 0); // 同一種一個人只買一樣
+  const q = A_.map(z => 1 - (1 - w(z) / sum) ** k), t = 0.95 * k / q.reduce((a, v) => a + v, 0), per = A_.reduce((a, z, i) => a + Math.min(1, q[i] * t) * (Math.max(10, BASE.p[z] + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)) - BASE.c[z]), 0); // 同一種一個人只買一樣，進貨的錢先扣掉
   return n * per + n * 0.7 * (l.tip || 0) + (clamp(Math.round(n * 0.24), 2, 5) + (l.dirt || 0)) * (l.mop || 0) + ((lv() ? hard().r : 2) + (l.rude || 0)) * (l.hunt || 0);
 }
 function luckEst(l) { const v = l.cost ? zs().reduce((a, z) => a + (cap() - S.stock[z]) * BASE.c[z], 0) * (1 - l.cost) : Math.abs(dayEst(l) - dayEst({})), q = v < 300 ? 10 : 50; return cash(Math.max(q, Math.round(v / q) * q)); }
@@ -53,7 +53,7 @@ let luckGo = null;
 function morning(go) {
   joyFix(); faces(); joyBtns(); chipsN(); if (rvDawn(() => morning(go)) || fesMorn(() => morning(go))) return; if (S.day < 2 || S.luckDay === S.day) return go(); luckGo = go;
   if (S.lkDay !== S.day) { S.lk3 = shuffle(LUCK.filter(l => !S.lk3.includes(l.id) && !(l.no && l.no()))).slice(0, 3).map(l => l.id); S.lkDay = S.day; save(); }
-  $('luckh').textContent = `第 ${S.day} 天，今天要做什麼？`; $('luckt').textContent = [EVS[S.ev]?.t, '選一個，今天有效。綠色是好處，紅色是代價'].filter(Boolean).join(' ');
+  $('luckh').textContent = `第 ${S.day} 天，今天要做什麼？`; $('luckt').textContent = [EVS[S.ev]?.t, '選一個，今天有效。'].filter(Boolean).join(' ');
   $('luckg').innerHTML = S.lk3.map(i => LUCK.find(l => l.id === i)).map(l => `<button data-l="${l.id}"><img src="${icons[l.ic]}" alt=""><span><i>${l.n}<u>${l.k}</u></i><b>${l.h}</b><em>${l.g(luckEst(l))}</em>${l.b ? `<small>${l.b(luckEst(l))}</small>` : ''}</span></button>`).join('');
   S.st = 'luck'; ui('luck'); snd('deal', () => Snd.paper()); $('luckg').firstChild.focus({ preventScroll: true });
 }
