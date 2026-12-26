@@ -19,7 +19,7 @@ const skipFan = i => chum(i) && LOOKS.some((_, j) => !chum(j) && j !== S.kci && 
 function favor(i, q, rk) { const f = FANS[i], l = flv(i); if (!rk && f && l && !q.list.includes(f.z) && S.stock[f.z] > 0 && q.list.length < 4 && R2() < (l > 3 ? 0.4 : 0.2)) q.list.push(f.z); return q; }
 function likeBy(i, n) { const v = S.fans[i] = (S.fans[i] || 0) + n, l = flv(i); if (l > 4 || v < LVUP[l]) return 0; S.flv[i] = l + 1; S.mail.push(['f', i, l + 1]); return l + 1; }
 function like(c, n) {
-  if (S.vent || !c.fan || !FANS[c.ci]) return; burst(c.x, 1.25, c.z, '#ff8fa0', 6); const was = fanName(c.ci), l = likeBy(c.ci, n * lk('love', 1) * (page('card') ? 1.5 : 1)); if (!l) return;
+  if (S.vent || !c.fan || !FANS[c.ci]) return; burst(c.x, 1.25, c.z, '#ff8fa0', 6); const was = fanName(c.ci), l = likeBy(c.ci, n * lk('love', 1) * fes('love', 1) * (page('card') ? 1.5 : 1)); if (!l) return;
   after(1.7, () => { snd('heart', () => Snd.find()); toast(l < 2 ? `跟${was}變熟了，原來名字叫${FANS[c.ci].n}。晚上會收到信` : `${fanName(c.ci)}的心意滿了一格，晚上會收到信`, 3200); });
 }
 /* 來上班的工讀生沒有機會當客人，每天算一次心意 */
@@ -28,12 +28,13 @@ function fansNight() { LOOKS.forEach((_, i) => { if (FANS[i] && hired(i)) likeBy
 function fanNear() { const l = FANS.map((f, i) => ({ i, d: flv(i) > 4 ? 99 : LVUP[flv(i)] - (S.fans[i] || 0) })).filter(o => o.d < 5 && (S.fans[o.i] || 0) > 0 && !hired(o.i)).sort((a, b) => a.d - b.d)[0]; return l ? `${fanName(l.i)}再來一兩次，就會寫信給你。` : ''; }
 
 /* ---- 信（奧客圖鑑多一張、集滿一頁，也用這張紙） ---- */
-let mailNow = null;
-function openMail(m) {
-  mailNow = m; faces(); const [k, a, b] = m; let h, t, g, im; if (k === 'f') { S.mailN++; h = `${fanName(a)}的信`; t = FANS[a].l[b - 1]; g = `${GIFT[b - 1]}。${b < 5 ? '從現在起：' : '拿到：'}${PERK[b - 1]}`; im = icons['fan-' + a]; if (b === 3) S.packs++; else if (b < 5) S.money += [50, 100, 0, 300][b - 1]; else if (FANS.every((_, i) => flv(i) > 4) && !S.mail.some(m => m[0] === 'f')) { joyCount(); S.mail.push(['p', FANP]); } }
-  if (k === 'b') { const s = PAGES[BAD].s[a]; h = `奧客圖鑑：${s.n}`; t = s.q; g = '收集冊多了一張'; im = icons[s.ic]; } if (k === 'p') { const p = PAGES[a]; h = `「${p.n}」集滿了！`; t = `從現在起，${p.r}。`; g = '收集冊這一頁的好處，會一直有效'; im = icons[p.ic]; } S.st = 'mail'; save(); $('mailh').textContent = h; $('mailt').textContent = t; $('mailg').textContent = g; $('maili').src = im; $('mail').classList.toggle('bad', k === 'b'); ui('mail'); k === 'p' ? snd('page', () => Snd.cheer()) : snd(k === 'b' ? 'sticker' : 'letter', () => { Snd.paper(); Snd.give(); }, 1); if (k === 'f') after(0.5, () => snd('gift')); $('mailgo').focus({ preventScroll: true });
+let mailNow = null, mailThen = null;
+/* then：看完要做的事，沒有的話就接著準備明天 */
+function openMail(m, then) {
+  mailNow = m; mailThen = then || null; faces(); const [k, a, b] = m; let h, t, g, im, go = '收下'; if (k === 'z' || k === 'o') [h, t, g, im, go] = fesMail(m); if (k === 'f') { S.mailN++; h = `${fanName(a)}的信`; t = FANS[a].l[b - 1]; g = `${GIFT[b - 1]}。${b < 5 ? '從現在起：' : '拿到：'}${PERK[b - 1]}`; im = icons['fan-' + a]; if (b === 3) S.packs++; else if (b < 5) S.money += [50, 100, 0, 300][b - 1]; else if (FANS.every((_, i) => flv(i) > 4) && !S.mail.some(m => m[0] === 'f')) { joyCount(); S.mail.push(['p', FANP]); } }
+  if (k === 'b') { const s = PAGES[BAD].s[a]; h = `奧客圖鑑：${s.n}`; t = s.q; g = '收集冊多了一張'; im = icons[s.ic]; } if (k === 'p') { const p = PAGES[a]; h = `「${p.n}」集滿了！`; t = `從現在起，${p.r}。`; g = '收集冊這一頁的好處，會一直有效'; im = icons[p.ic]; } S.st = 'mail'; save(); $('mailh').textContent = h; $('mailt').textContent = t; $('mailg').textContent = g; $('mailgo').textContent = go; $('maili').src = im; $('mail').classList.toggle('bad', k === 'b'); ui('mail'); k === 'p' || (k === 'z' && a) ? snd('page', () => Snd.cheer()) : snd(k === 'b' ? 'sticker' : 'letter', () => { Snd.paper(); Snd.give(); }, 1); if (k === 'f') after(0.5, () => snd('gift')); $('mailgo').focus({ preventScroll: true });
 }
-function closeMail() { if (S.st !== 'mail') return; mailNow = null; S.st = 'day'; nextDay(); }
+function closeMail() { if (S.st !== 'mail') return; mailNow = null; const f = mailThen; mailThen = null; if (f) return f(); S.st = 'day'; nextDay(); }
 
 /* ---- 熟客名單 ---- */
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.4 2.5 12 2.5 8.4 2.5 5.5 4.7 3.5 7.2 3.5c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 2 4.7 4.9 0 3.6-2.5 7-9.5 12.6z"/></svg>';
