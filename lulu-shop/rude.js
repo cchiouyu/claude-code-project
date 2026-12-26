@@ -42,7 +42,7 @@ function knock(c) { const z = c.list[0]; if (z === undefined || S.stock[z] < 1) 
 const rr2 = (a, b) => a + R2() * (b - a);
 function clearDrop(c) { (c.drop || []).forEach(d => scene.remove(d.g)); c.drop = []; clearInk(c); }
 function beaten(c, y) {
-  const n = look(c), k = c.rk, d = c.drop.length, z = c.list[0]; if (y) { S.yell = (S.yell || 0) + 1; D.yell++; } else { S.tape = (S.tape || 0) + 1; D.tape++; capOn(c.a); } rep(0.07); Snd.flee(); lulu.happy = 1.2; ditch(c); clearDrop(c); leave(c, 0); c.sp = 3.3; if (!rudes().length) S.aim = 0; c.a.panic = 1; c.a.base = 'sad'; if (d && k !== 'pen') { S.stock[z] = Math.min(cap(), S.stock[z] + d); chipsN(); backIn(z); }
+  const n = look(c), k = c.rk, d = c.drop.length, z = c.list[0]; if (y) { S.yell = (S.yell || 0) + 1; D.yell++; } else { S.tape = (S.tape || 0) + 1; D.tape++; capOn(c.a); } caught(k); rep(0.07); Snd.flee(); lulu.happy = 1.2; ditch(c); clearDrop(c); leave(c, 0); c.sp = 3.3; if (!rudes().length) S.aim = 0; c.a.panic = 1; c.a.base = 'sad'; if (d && k !== 'pen') { S.stock[z] = Math.min(cap(), S.stock[z] + d); chipsN(); backIn(z); }
   custs.forEach(q => { if (q === c || q.out || q.role || q.st === 'rude') return; q.a.happy = 0.9; q.pat = Math.min(q.max, q.pat + q.max * 0.25); }); after(0.25, () => Snd.cheer());
   toast(`${n}被${y ? '罵' : '砸'}跑了！` + (k === 'pen' ? d ? `寫壞的 ${d} 支筆不能賣了，` : '' : k === 'read' ? '架子空出來了，' : d ? `亂丟的 ${d} 件都放回架上，` : '') + '其他客人拍手叫好', 3200);
 }
@@ -110,4 +110,4 @@ function deal(k) {
   if (!pay || pay.stage !== 'haggle') return; const a = pay.c.a; if (k) { const v = Math.max(10, Math.floor(pay.total / 20) * 10); flat(v, '算他半價', '−' + cash(pay.total - v)); a.rage = 0; a.base = 'smile'; a.happy = 1; Snd.back(); return payNext(); }
   pay.no++; pay.stage = 'wait'; payUI(); Snd.growl(2); payMsg(pay.no < 2 ? '「小氣！別家都有打折！」' : '「哼，原價就原價！」'); after(1.3, () => { if (!pay) return; if (pay.no < 2) { pay.stage = 'haggle'; payUI(); } else { a.rage = 0; a.base = 'sad'; payNext(); } });
 }
-function scared() { S.aim = 0; const a = pay.c.a, v = Math.ceil((pay.total + 1) / 50) * 50; S.tape = (S.tape || 0) + 1; D.tape++; rep(0.05); capOn(a); a.rage = 0; a.base = 'sad'; lulu.happy = 1; Snd.play('whine', 0.6, 1.4); after(0.2, () => Snd.cheer()); flat(v, '他說不用找了', '+' + cash(v - pay.total)); pay.stage = 'exact'; payUI(); payMsg(`「對、對不起！${cash(v)}，不用找了！」`); }
+function scared() { S.aim = 0; const a = pay.c.a, v = Math.ceil((pay.total + 1) / 50) * 50; S.tape = (S.tape || 0) + 1; D.tape++; caught('hag'); rep(0.05); capOn(a); a.rage = 0; a.base = 'sad'; lulu.happy = 1; Snd.play('whine', 0.6, 1.4); after(0.2, () => Snd.cheer()); flat(v, '他說不用找了', '+' + cash(v - pay.total)); pay.stage = 'exact'; payUI(); payMsg(`「對、對不起！${cash(v)}，不用找了！」`); }

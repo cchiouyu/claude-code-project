@@ -79,7 +79,7 @@ function dropPhone() { if (!KD || !KD.ph) return; const { p } = KD, o = KD.ph, x
 function kidLeave(a, b) { const { p, k } = KD; leave(p, 0); p.sp = a; leave(k, 0); k.sp = b; k.a.base = 'smile'; k.a.nod = p.a.nod = 0; p.lx = 0; }
 /* 處理完：東西歸位、塗鴉擦掉、大家拍手 */
 function kidDone(t, r, pts, lost) {
-  const { p, k } = KD, d = k.drop.slice(); KD.over = 1; p.tag = k.tag = ''; if (!lost) d.forEach(q => { S.stock[q.s] = Math.min(cap(), S.stock[q.s] + 1); burst(q.x, 0.15, q.z, '#ffd36a', 5); }); clearDrop(k); KD.art.forEach(a => a.gone = 1); if (S.st !== 'open') { S.st = 'open'; ui('open'); } chipsN(); if (S.vent) ease(pts); else { D.kids++; rep(r); if (!lost) d.forEach(q => backIn(q.s)); }
+  const { p, k } = KD, d = k.drop.slice(); KD.over = 1; p.tag = k.tag = ''; if (!lost) d.forEach(q => { S.stock[q.s] = Math.min(cap(), S.stock[q.s] + 1); burst(q.x, 0.15, q.z, '#ffd36a', 5); }); clearDrop(k); KD.art.forEach(a => a.gone = 1); if (S.st !== 'open') { S.st = 'open'; ui('open'); } chipsN(); if (S.vent) ease(pts); else { D.kids++; caught('kid'); rep(r); if (!lost) d.forEach(q => backIn(q.s)); }
   custs.forEach(q => { if (q.role || q.out || q.st === 'rude') return; q.a.happy = 1.2; q.pat = Math.min(q.max, q.pat + q.max * 0.2); }); lulu.rage = 0; lulu.happy = 1.5; after(0.2, () => Snd.cheer()); toast(t, 3600);
 }
 

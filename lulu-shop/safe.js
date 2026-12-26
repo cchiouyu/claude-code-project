@@ -2,7 +2,7 @@
 
 /* ================= 存檔 ================= */
 /* 讀檔時補齊壞掉或缺少的欄位；主檔讀不到就用前一天的備份（shop-bak） */
-const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0 }, SAVE_ARR = ['ups', 'signs', 'gold'];
+const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0, combo: 0, cbest: 0, packs: 0, dust: 0 }, SAVE_ARR = ['ups', 'signs', 'gold', 'lk3', 'mail'];
 function fixSave(s) {
   if (!s || typeof s !== 'object' || !Array.isArray(s.stock) || !(s.day >= 1)) return null;
   for (const k in SAVE_NUM) if (!Number.isFinite(s[k])) s[k] = SAVE_NUM[k];
@@ -30,6 +30,7 @@ function dropMid() { store.set('mid', null); }
 function readMid(s) { const m = s && store.get('mid', null); return m && m.day === s.day && m.clock > 0 && m.d && fixSave(m.s) ? m : null; }
 const midClock = m => { const t = Math.min(540, m.clock / (m.len || 150) * 540) / 10 | 0; return `${10 + (t / 6 | 0)}:${t % 6}0`; };
 function resumeDay(m) {
+  faces(); // 收集冊的大頭照要在客人進來之前拍好
   Object.assign(S, m.s, { pb: S.stock.map(() => 0), d0: 0, b0: 0, evDay: S.day }); lulu.marks = []; lulu.redraw(); applyUps(); goldUI(); discs.forEach((d, i) => d.on = S.signs.includes(i) ? 1 : 0);
   Object.assign(CAM, { fp: 0, yaw: 0, pitch: cam.aspect < 0.8 ? 1.02 : 0.86, dist: 6.6 }); openShop();
   const now = D; D = { ...now, ...m.d, plan: now.plan, n: now.n }; S.clock = m.clock; arr = Array.from({ length: m.back || 0 }, (_, i) => ({ t: S.clock + 0.6 + i * 2.5, i: 90 + i })).concat(arr.filter(a => a.t > S.clock)).sort((a, b) => a.t - b.t); hud(); toast(`接著剛剛的 ${midClock(m)} 繼續顧店`, 3200);
