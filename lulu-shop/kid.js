@@ -13,8 +13,8 @@ const bandModel = (k, y, rx, rz, z) => { const b = new Batch(); b.lathe(0, y, z,
 const BANDS = [[0.05, 0.27, 0.36, 0.13], [0.15, 0.275, 0.365, 0.13], [0.25, 0.275, 0.36, 0.13], [0.35, 0.26, 0.345, 0.13], [0.5, 0.225, 0.2, 0], [0.6, 0.205, 0.185, 0]], bandAt = i => bandModel((i * 2 + 1) % 6, ...BANDS[i]);
 const artT = (() => { const c = []; return i => c[i] || (c[i] = tx(cv(256, 256, g => { const p = ['#e2402f', '#2f6fb5', '#e58a1f', '#3f8d5a'], a = p[i], b = p[(i + 1) % 4]; motif(g, KINDS[[0, 1, 2, 3][i]][0], 122, 138, 170, a); g.lineCap = 'round'; g.lineWidth = 7; g.strokeStyle = b; g.beginPath(); for (let t = 0; t < 26; t++) { const r = 4 + t * 1.25, x = 206 + Math.cos(t * 0.9) * r, y = 48 + Math.sin(t * 0.9) * r; t ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.beginPath(); for (let t = 0; t <= 16; t++) g.lineTo(18 + t * 14, 236 + (t % 2 ? -13 : 9)); g.stroke(); }))); })();
 
-/* 家長的小孩：同一種動物，小一號、頭大一點 */
-function kidOf(ci) { if (KIDS[ci]) return KIDS[ci]; const l = LOOKS[ci], r = /white|brown/.test(l.id), a = makeAnimal(l.id, { ...(r ? { scarf: '#f0bf2e' } : { hat: '#f0bf2e' }), layers: touch ? 4 : 6 }); a.root.scale.setScalar(0.68); a.bones.head.scale.setScalar(1.2); a.sh = blob(0.42, 0.42, 0.5); a.root.visible = a.sh.visible = false; scene.add(a.root); scene.add(a.sh); a.hold = a.holdT = 0; return KIDS[ci] = a; }
+/* 家長帶來的小孩：設計包裡的小灰鼠，小一號、頭大一點 */
+function kidOf() { if (KIDS.k) return KIDS.k; const a = makeAnimal('mouse', { layers: touch ? 4 : 6 }); a.root.scale.setScalar(0.68); a.bones.head.scale.setScalar(1.15); a.sh = blob(0.42, 0.42, 0.5); a.root.visible = a.sh.visible = false; scene.add(a.root); scene.add(a.sh); a.hold = a.holdT = 0; return KIDS.k = a; }
 function shootKid() {
   const p = cast[3], k = kidOf(3), g = new T.Group(); for (const a of [p, k]) { a.root.visible = true; a.root.position.set(0, 0, 0); a.root.rotation.y = 0; } k.base = 'joy'; animate(k, 0.016, 0, 1); icons.kid = shoot(k.root, 208, 208, 1.5, 0.6, 0.3, 0.05); p.base = 'sad'; animate(p, 0.016, 0, 1); k.root.position.z = 0.27; g.add(p.root, k.root); BANDS.forEach((_, i) => g.add(bandAt(i))); icons.glue = shoot(g, 208, 208, 3.0, 0.56, 0.5, 0.15); for (const a of [p, k]) { a.root.visible = false; a.base = 'smile'; animate(a, 0.016, 0, 1); scene.add(a.root); } k.root.position.z = 0;
   icons.whistle = shoot(whistleModel(), 160, 160, 0.36, 0, 0.9, 0.3, 0, 0.02); icons.mop = shoot(mopModel(), 160, 160, 2.1, 0.02, 0.9, 0.15, 0, 0.05); icons.broom = shoot(broomModel(), 160, 160, 2.1, 0.02, 0.9, 0.15, 0, 0.05); lulu.setMood('angry'); lulu.F.open.visible = true; icons.roar = shoot(lulu.root, 208, 208, 1.95, 0.86, 0.25, 0.05); lulu.F.open.visible = false; lulu.setMood('smile'); scene.add(lulu.root);
@@ -32,18 +32,19 @@ const kidGo = (x, z, what, t) => { const k = KD.k; walk(k, x, z, () => { k.at = 
 function kidNext() {
   if (!KD || KD.busy || KD.over) return; const k = KD.k, z = shuffle([0, 1, 2, 3, 4, 5]).find(z => S.stock[z] > 0), n = KD.n++; k.a.nod = 0;
   if (n % 3 === 2 && KD.art.length < 4) for (let i = 0; i < 80; i++) { const x = rr2(1.1, 4.9), w = rr2(0.85, 1.85); if (free(x, w) && Math.hypot(x - KD.p.x, w - KD.p.z) > 0.6 && KD.art.every(a => Math.hypot(a.x - x, a.z - w) > 0.62)) return kidGo(x, w, 'draw', 1.5); }
-  if (z !== undefined && k.drop.length < 8) { k.list = [z]; return kidGo(ZP[z].x, ZP[z].z, 'drop', 0.75); }
-  const x = rr2(1.2, 4.8), w = rr2(0.9, 1.8); kidGo(x, w, 'jump', 0.8);
+  if (z !== undefined && k.drop.length < 8) { k.list = [z]; return kidGo(ZP[z].x, ZP[z].z, 'drop', 1.05); }
+  const x = rr2(1.2, 4.8), w = rr2(0.9, 1.8); kidGo(x, w, 'jump', 0.5);
 }
-function kidAct() { const k = KD.k; if (k.what === 'draw') { const i = KD.art.length % 4, m = new T.Mesh(new T.PlaneGeometry(0.72, 0.72), new T.MeshBasicMaterial({ map: artT(i), transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.set(-HP, 0, Math.PI + rr2(-0.5, 0.5)); m.position.set(k.x, 0.008, k.z); m.renderOrder = 2; scene.add(m); KD.art.push({ m, x: k.x, z: k.z }); k.a.nod = 0.75; Snd.scribble(); return; } if (k.what === 'drop') knock(k); k.a.happy = 0.8; Snd.giggle(); }
+function kidAct() { const k = KD.k; if (k.what === 'draw') { const i = KD.art.length % 4, m = new T.Mesh(new T.PlaneGeometry(0.72, 0.72), new T.MeshBasicMaterial({ map: artT(i), transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.set(-HP, 0, Math.PI + rr2(-0.5, 0.5)); m.position.set(k.x, 0.008, k.z); m.renderOrder = 2; scene.add(m); KD.art.push({ m, x: k.x, z: k.z }); k.a.nod = 0.75; Snd.scribble(); return; } if (k.what === 'drop') { knock(k); k.a.thr = 0; k.a.tip = 0.95; flingPaper(k.x + Math.sin(k.ry) * 0.25, k.z + Math.cos(k.ry) * 0.25); } else k.a.happy = 0.8; Snd.giggle(); }
 function kidStep(dt) {
-  if (S.vent && !KD && S.st === 'open' && (S.vt -= dt) <= 0) return S.anger > 0 ? kidCome([3, 1, 5, 4, 2, 7][S.vn++ % 6]) : calmDay(); if (!KD) return; const { p, k } = KD;
+  if (S.vent && !KD && S.st === 'open' && (S.vt -= dt) <= 0) return S.anger > 0 ? kidCome([3, 1, 5, 4, 2, 6][S.vn++ % 6]) : calmDay(); if (!KD) return; const { p, k } = KD;
   if (KD.over) { if (!custs.includes(p)) clearKid(); return; } if (KD.busy) return;
   if (k.st === 'kid') { if (!k.t0) { k.t0 = 1; kidAct(); } if ((k.t -= dt) <= 0) kidNext(); }
   if (!S.vent && p.st === 'pa' && S.st === 'open' && (KD.left -= dt) <= 0) { const n = k.drop.length; KD.over = 1; p.tag = k.tag = ''; rep(-0.15); clearDrop(k); KD.art.forEach(a => a.gone = 1); setHand(p.a, null); kidLeave(1.5, 2); p.a.base = 'smile'; Snd.sad(); toast(`${look(p)}終於帶小孩走了，弄壞 ${n} 件東西，口碑掉了`, 3600); }
 }
 /* 每一格最後：補間、黏在一起跳、哨子、塗鴉 */
 function kidPost(dt) {
+  actPost(dt); if (KD) { const { p } = KD, z = p.st === 'pa' && !KD.busy && !KD.over && !KD.glue && KD.ph; p.a.sit = z ? 1 : 0; if (z) p.a.base = 'phone'; else if (p.a.base === 'phone') p.a.base = 'smile'; }
   if (S.shake > 0) S.shake = Math.max(0, S.shake - dt); for (const q of tws.slice()) { q.t = Math.min(1, q.t + dt / q.d); q.f(q.t); if (q.t === 1) { tws = tws.filter(o => o !== q); q.done && q.done(); } } if (!KD) return; const { p, k } = KD;
   if (KD.glue) { const s = Math.sin(p.ry), c = Math.cos(p.ry), h = KD.over ? Math.abs(Math.sin(S.t * 9)) * 0.13 : 0; k.x = p.x + s * 0.27; k.z = p.z + c * 0.27; k.ry = p.ry; k.a.root.position.set(k.x, h, k.z); k.a.root.rotation.y = p.ry; k.a.sh.position.set(k.x, 0.004, k.z); p.a.root.position.y = h; KD.bands.position.set(p.x, h, p.z); KD.bands.rotation.y = p.ry; if (KD.over && h < 0.012 && !KD.hp) { KD.hp = 1; Snd.step(1.6); } if (h > 0.05) KD.hp = 0; }
   if (KD.mv) { KD.mv(dt); if (!KD) return; } if (KD.blow !== undefined && (KD.blow -= dt) <= 0) { KD.blow = 0.8; Snd.whistle(clamp(1.1 - Math.max(0, -k.z) * 0.5, 0.2, 1)); k.a.happy = 0.5; burst(k.x, 0.6, k.z, '#ffe9a8', 5); }
@@ -59,7 +60,7 @@ function say(c, t, s = 2.4, sub) { says = says.filter(q => q.c !== c || (q.el.re
 function drawSays() { const cd = says.length && ['kid', 'bill'].includes(S.st) && $(S.st).firstElementChild.getBoundingClientRect(); for (const q of says.slice()) { if (S.t > q.t || (!q.c.lu && !q.c.aid && !custs.includes(q.c))) { q.el.remove(); says = says.filter(o => o !== q); continue; } q.w = q.w || q.el.offsetWidth / 2 + 10; const c = q.c, side = c.role === 'kid' && KD && (KD.glue || KD.ride); let [x, y] = scr(c.x, headY(c), c.z); if (c.lu) { x = clamp(x, q.w, innerWidth - q.w); if (S.st === 'open' && says.some(o => o !== q && o.sx !== undefined && Math.abs(o.sx - x) < q.w + o.w && Math.abs(o.sy - y) < 70)) y = scr(c.x, 0, c.z)[1] + 96; } q.sx = x; q.sy = y; if (side) { x += q.w + 34; y += 34; } x = clamp(x, q.w, innerWidth - q.w); y = clamp(y, 120, innerHeight - 90);
   if (cd && x + q.w > cd.left && x - q.w < cd.right && y > cd.top - 10) { if (cd.top > 100) y = cd.top - 10; else x = Math.max(q.w, cd.left - q.w); } // 別蓋住帳單和選單
   q.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; } }
-const headY = c => { if (c.lu) return S.st === 'pay' ? 0.86 : 1.45; if (c.a.sit) return 1.0; const r = /white|brown/.test(LOOKS[c.ci].id); return c.role === 'kid' ? (r ? 1.06 : 0.95) + (KD && KD.ride ? 0.3 : 0) : (r ? 1.52 : 1.28) + (c.role ? Math.max(0, (KD.caps || 0) - 1) * 0.145 : 0); };
+const topOf = c => { const m = MOD[c.role === 'kid' ? 'mouse' : LOOKS[c.ci].id]; return m.top * (c.role === 'kid' ? 0.76 : 1.05 * m.scale); }, headY = c => { if (c.lu) return S.st === 'pay' ? 0.86 : 1.45; return topOf(c) + 0.17 - (c.a.sit ? 0.15 : 0) + (c.role === 'kid' ? KD && KD.ride ? 0.3 : 0 : c.role ? Math.max(0, (KD.caps || 0) - 1) * 0.145 : 0); };
 
 /* ---- 怎麼處理 ---- */
 const EXCUSE = ['小孩子嘛，活潑一點很正常', '他還小，不懂事啦', '又沒有怎樣，幹嘛這麼兇', '你們店不就是開給人逛的嗎', '他平常很乖的啦', '等一下，我回個訊息'], HITS = ['欸！誰丟的！', '你怎麼可以這樣！', '我要給你們一顆星！', '小孩子就好玩嘛…', '不要再丟了啦！', '好好好，我知道了', '我錯了，我錯了！', '走、我們走！'], hitN = () => S.vent ? 8 : 3;
@@ -120,7 +121,7 @@ function doRoar() {
 }
 /* 6 送小孩一支哨子 */
 function doWhistle() {
-  const { p, k } = scene_(), w = whistleModel(), z = MOD[LOOKS[p.ci].id].nz; setHand(lulu, whistleModel()); k.a.base = 'smile'; Snd.give(); after(0.8, () => { setHand(lulu, null); w.position.set(0, 0.775, z + 0.06); w.scale.setScalar(1.25); k.a.hd.add(w); KD.wh = w; k.face = p.face; say(k, '哇！', 1); KD.blow = 0.5; });
+  const { p, k } = scene_(), w = whistleModel(), { nz: z, my } = MOD.mouse; setHand(lulu, whistleModel()); k.a.base = 'smile'; Snd.give(); after(0.8, () => { setHand(lulu, null); w.position.set(0, HY0 + my - 0.02, z + 0.06); w.scale.setScalar(1.25); k.a.hd.add(w); KD.wh = w; k.face = p.face; say(k, '哇！', 1); KD.blow = 0.5; });
   after(1.7, () => { dropPhone(); p.a.panic = 1; p.a.base = 'sad'; say(p, '不要吹了！拜託！', 2); }); after(3.9, () => { kidDone('小孩超喜歡哨子。今晚他們家會很熱鬧', 0.07, 32); kidLeave(2.1, 2.15); p.a.panic = 1; k.a.base = 'smile'; });
 }
 /* 7 掃地出門 */
