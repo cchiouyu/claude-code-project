@@ -6,11 +6,11 @@
    貼紙包和收集冊在 album.js，熟客在 fans.js。三個檔案的紀錄都在 joy0()。 */
 /* 新的聲音在 audio.js；還沒有的話先用舊的（f） */
 const snd = (n, f, ...a) => Snd[n] ? Snd[n](...a) : f && f();
-const joy0 = () => ({ combo: 0, cbest: 0, luck: '', luckDay: 0, lk3: [], lkDay: 0, evDay: 0, packs: 0, first: 0, alb: {}, dust: 0, bad6: {}, fans: {}, flv: {}, mail: [], fansD: 0 });
+const joy0 = () => ({ combo: 0, cbest: 0, luck: '', luckDay: 0, lk3: [], lkDay: 0, evDay: 0, packs: 0, first: 0, alb: {}, dust: 0, bad6: {}, fans: {}, flv: {}, mail: [], fansD: 0, rv: null });
 KEEP.push(...Object.keys(joy0()));
-function joyNew() { Object.assign(S, joy0()); joyCount(); reprice(); }
+function joyNew() { Object.assign(S, joy0(), { rv: rv0() }); joyCount(); reprice(); }
 /* 舊紀錄沒有這些欄位，補上去 */
-function joyFix() { const d = joy0(); for (const k in d) if (S[k] == null) S[k] = d[k]; joyCount(); reprice(); }
+function joyFix() { const d = joy0(); for (const k in d) if (S[k] == null) S[k] = d[k]; if (!S.rv) S.rv = rv0(S.served); joyCount(); reprice(); }
 
 /* ---- 每天早上三選一 ----
    n 客人多幾位，w 耐心乘幾倍，z 哪幾種賣得好，price 每件多賣多少，zp 某一種多賣多少，cost 進貨打幾折，
@@ -60,6 +60,7 @@ const tipIn = (v, at) => { earn(v); D.tip = (D.tip || 0) + v; at && pow({ x: at.
 
 /* ---- 連續好評 ---- */
 function joyPaid(c, fast, bad) {
+  c.fast = fast; c.sh = !!pay.short; c.lostm = !!pay.lost; // 寫評價時會用到
   like(c, c.cart.some(i => FANS[c.ci] && i.z === FANS[c.ci].z) ? 3 : 2); let m = ''; if (fast && lk('tip')) { tipIn(lk('tip')); m = `小費 +${cash(lk('tip'))}`; } if (bad) return comboOff(), m; if (c.warn) return m;
   S.combo++; S.cbest = Math.max(S.cbest, S.combo); D.cmax = Math.max(D.cmax || 0, S.combo); if (S.combo % 5) return snd('combo', null, S.combo), m;
   const v = Math.min(100, S.combo * 4) * (page('lulu') ? 2 : 1), k = S.combo % 20 === 0; tipIn(v); if (k) { S.packs++; D.pk = (D.pk || 0) + 1; } after(0.3, () => { snd('combo', () => Snd.cheer(), S.combo); toast(`連續好評 ${S.combo} 位！小費 ${cash(v)}` + (k ? '，再多一包貼紙' : ''), 3000); }); return m;
@@ -80,10 +81,10 @@ function joyStep() {
 const TMR = { no: '是平常的一天', rain: '會下雨，客人少，地板容易髒', exam: '學校段考結束，貼紙和原子筆先多進一點', mail: '郵局出新郵票，明信片和印章會賣得好', fair: '隔壁巷子有市集，客人會變多' };
 /* 在 S.day 已經加一之後呼叫 */
 function joyNight() {
-  const l = LUCK.find(l => l.id === D.lk) || {}, nice = !D.left && D.served >= 5, n = 1 + (nice ? 1 : 0) + (l.pack || 0); S.packs += n; S.mailN = 0; S.keep = 0; fansNight(); S.ev = any(['no', 'rain', 'exam', 'mail', 'fair']); S.evDay = S.day;
+  const l = LUCK.find(l => l.id === D.lk) || {}, nice = !D.left && D.served >= 5, n = 1 + (nice ? 1 : 0) + (l.pack || 0); S.packs += n; S.mailN = 0; S.keep = 0; fansNight(); rvNight(); S.ev = any(['no', 'rain', 'exam', 'mail', 'fair']); S.evDay = S.day;
   const L = $('daylist'); if (D.tip) L.firstElementChild.insertAdjacentHTML('afterend', rows([['其中小費和獎金', cash(D.tip)]]));
   L.insertAdjacentHTML('afterbegin', rows([...(D.cmax ? [['連續好評', `${S.combo} 位` + (S.combo < S.cbest ? `，最高 ${S.cbest} 位` : '，新紀錄')]] : []), ['拿到的貼紙包', `${n + (D.pk || 0)} 包` + (nice ? '（沒人氣走 +1）' : '')]]));
-  const nw = UPS.filter(u => u.dy === S.day && !has(u.id)).map(u => u.n), near = fanNear(); $('dayn3').textContent = [`明天${TMR[S.ev]}。`, nw.length ? `會進新東西：${nw.join('、')}。` : '', near].filter(Boolean).join(''); if (!S.fin) $('daygo').textContent = S.mail.length ? '看今天收到的信' : '拆貼紙包'; setTimeout(() => S.st === 'day' && snd('tomorrow'), 1100);
+  const nw = UPS.filter(u => u.dy === S.day && !has(u.id)).map(u => u.n), near = fanNear(); $('dayn3').textContent = [`明天${TMR[S.ev]}。`, nw.length ? `會進新東西：${nw.join('、')}。` : '', near].filter(Boolean).join(''); if (!S.fin) $('daygo').textContent = S.rv.day.length ? '看今天的評價' : S.mail.length ? '看今天收到的信' : '拆貼紙包'; setTimeout(() => S.st === 'day' && snd('tomorrow'), 1100);
 }
 /* 按「準備明天」之前，先看信、拆貼紙包。還有東西要看就回傳 true */
-function gifts() { if (S.fin) return false; const i = S.mail.findIndex(m => m[0] !== 'f' || S.mailN < 2); if (i >= 0) { openMail(S.mail.splice(i, 1)[0]); return true; } if (S.packs > 0 && !S.keep) { openPack(() => { S.st = 'day'; nextDay(); }); return true; } return false; }
+function gifts() { if (S.fin) return false; if (S.rv.day.length) { openRv(1); return true; } const i = S.mail.findIndex(m => m[0] !== 'f' || S.mailN < 2); if (i >= 0) { openMail(S.mail.splice(i, 1)[0]); return true; } if (S.packs > 0 && !S.keep) { openPack(() => { S.st = 'day'; nextDay(); }); return true; } return false; }
