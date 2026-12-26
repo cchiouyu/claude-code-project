@@ -40,7 +40,7 @@ function reprice() { const l = luckOf(), up = { 0: page('washi') ? 10 : 0, 2: pa
 /* 開店前：先選今天的主意，選好才進貨。go：接著要做的事 */
 let luckGo = null;
 function morning(go) {
-  joyFix(); faces(); joyBtns(); chipsN(); if (S.day < 2 || S.luckDay === S.day) return go(); luckGo = go;
+  joyFix(); faces(); joyBtns(); chipsN(); if (rvDawn(() => morning(go))) return; if (S.day < 2 || S.luckDay === S.day) return go(); luckGo = go;
   if (S.lkDay !== S.day) { S.lk3 = shuffle(LUCK.filter(l => !S.lk3.includes(l.id))).slice(0, 3).map(l => l.id); S.lkDay = S.day; save(); }
   $('luckh').textContent = `第 ${S.day} 天，今天要做什麼？`; $('luckt').textContent = [EVS[S.ev]?.t, '選一個，只有今天有效。'].filter(Boolean).join(' ');
   $('luckg').innerHTML = S.lk3.map(i => LUCK.find(l => l.id === i)).map(l => `<button data-l="${l.id}"><img src="${icons[l.ic]}" alt=""><span><b>${l.n}</b><em>${l.g}</em>${l.b ? `<small>${l.b}</small>` : ''}</span></button>`).join('');
@@ -72,7 +72,7 @@ function comboUI() {
 }
 /* 每一格：有人氣走就斷掉；跳舞和打掃的獎金 */
 function joyStep() {
-  if (D !== seen.D) { seen = { D, left: D.left || 0, jig: D.jig || 0, mop: D.mop || 0 }; joyCount(); reprice(); } // 換了一天，或是從營業到一半接著玩
+  if (D !== seen.D) { seen = { D, left: D.left || 0, jig: D.jig || 0, mop: D.mop || 0 }; joyCount(); reprice(); rvAgain(); } // 換了一天，或是從營業到一半接著玩
   if (!S.vent) { if (D.left > seen.left) { seen.left = D.left; comboOff(); } if (D.jig > seen.jig) { const v = (D.jig - seen.jig) * lk('jig'); seen.jig = D.jig; if (v) { tipIn(v, P); Snd.coin(); } } if (D.mop > seen.mop) { const v = (D.mop - seen.mop) * lk('mop'); seen.mop = D.mop; if (v) { tipIn(v, P); Snd.coin(); } } }
   comboUI();
 }
