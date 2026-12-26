@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>嚕嚕顧店</title>
+<meta name="claude:search" content="3D 經營小遊戲：柴犬嚕嚕在陸遛ㄦ文具所顧店。開店前進貨，營業時幫客人結帳、找零錢、解決問題，賺到的錢用來添購店裡的東西。達成六個目標，招牌就會全部點亮。手機和電腦都能玩。">
+<meta name="description" content="柴犬嚕嚕經營陸遛ㄦ文具所的 3D 小遊戲。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c2338">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Huninn&display=swap">
+<style>
+:root{--paper:#fbf4e4;--paper2:#f1e5cb;--ink:#3b2720;--soft:#75604f;--line:#d8c5a0;--red:#b8271f;--red2:#8f1c16;--green:#2f6f62;--t:Iansui,"LXGW WenKai TC","PingFang TC","Noto Serif TC",serif;--b:Huninn,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1c2338;color:var(--ink);font:16px/1.5 var(--b);overscroll-behavior:none}
+body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
+[hidden]{display:none!important}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;min-height:44px}
+button:focus-visible{outline:3px solid #2b6fd0;outline-offset:3px}
+h1,h2{font-family:var(--t);font-weight:400;text-wrap:balance;line-height:1.15}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 24px;border-radius:7px;background:var(--red);color:#fff8ea;font-size:18px;box-shadow:inset 0 0 0 2px #fff8ea55,0 2px 0 var(--red2);transition:transform .1s,box-shadow .1s,background .15s}
+.btn:hover{background:#c93229}.btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #fff8ea55,0 0 0 var(--red2)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.pl{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line),0 2px 0 #cbb48a}.btn.pl:hover{background:#fffaf0}
+/* 載入 */
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:16px;text-align:center;background:#1c2338;color:var(--paper);padding:24px}
+#load h1{font-size:44px}#load div{width:220px;height:6px;border-radius:3px;background:#ffffff22;overflow:hidden;margin:auto}#loadb{display:block;height:100%;background:#ffb03c;transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+/* 標題 */
+#title{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24px + var(--st)) calc(28px + var(--sr)) calc(28px + var(--sb)) calc(28px + var(--sl));color:#fff6e2;background:linear-gradient(0deg,#0d1020e6,#0d102000 48%)}
+#title h1{font-size:clamp(56px,11vw,104px);text-shadow:0 3px 24px #0008}#title p{font-size:18px;margin:4px 0 18px;max-width:26em;text-shadow:0 1px 8px #000a}
+@media (min-aspect-ratio:1/1){#title{padding-left:max(48%,calc(100% - 640px));background:linear-gradient(315deg,#0d1020f2 8%,#0d102000 58%)}}
+#title nav{pointer-events:auto;display:flex;flex-wrap:wrap;gap:12px}
+/* 抬頭 */
+#hud{position:absolute;inset:0;pointer-events:none}
+.top{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl));right:calc(10px + var(--sr));display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.tag{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:7px;background:var(--paper);box-shadow:0 2px 10px #0003;font-size:16px;white-space:nowrap}
+.tag svg{width:20px;height:20px;fill:#d1941f;margin-right:-5px}.tag b{font-weight:400;font-variant-numeric:tabular-nums}#clock:empty{display:none}#coin{color:var(--red2);transform-origin:0 60%}#coin.up{animation:up .5s}@keyframes up{30%{transform:scale(1.22)}}
+#words{pointer-events:auto;gap:4px;padding:0 10px}#words:hover{background:#fffaf0}#words i{font:400 17px/26px var(--t);width:26px;height:26px;text-align:center;border-radius:4px;color:#8a745c;border:1.5px dashed #bfa77e}#words i.on{background:var(--red);color:#fff6e2;border:1.5px solid var(--red)}
+.ic{pointer-events:auto;margin-left:auto;display:flex;gap:8px}.ic button{width:44px;height:44px;border-radius:7px;background:var(--paper);box-shadow:0 2px 10px #0003;display:grid;place-items:center;position:relative}.ic svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic #view{width:auto;padding:0 14px;display:flex;gap:8px;align-items:center;font-size:15px}
+#sound .x{display:none}#sound.off .x{display:inline}#sound.off .w{display:none}
+#goal{position:absolute;top:calc(64px + var(--st));left:calc(10px + var(--sl));max-width:min(340px,calc(100% - 20px));padding:8px 16px 9px;font-size:17px;line-height:1.35;color:#2a0f0a;background:linear-gradient(90deg,#f3c25ef5,#f0b544f5);clip-path:polygon(0 0,100% 0,calc(100% - 5px) 17%,100% 34%,calc(100% - 5px) 50%,100% 67%,calc(100% - 5px) 84%,100% 100%,0 100%,5px 84%,0 67%,5px 50%,0 34%,5px 17%)}
+#toast{pointer-events:none;position:absolute;left:50%;bottom:calc(96px + var(--sb));transform:translate(-50%,8px);max-width:min(440px,calc(100% - 32px));width:max-content;padding:10px 18px;border-radius:7px;background:#2b1c16f0;color:#fff3dc;font-size:16px;text-align:center;opacity:0;transition:opacity .18s,transform .18s;z-index:5}#toast.on{opacity:1;transform:translate(-50%,0)}body:not([data-st=open]) #toast{bottom:auto;top:calc(120px + var(--st))}
+.bot{position:absolute;left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+#sniff{display:none;align-items:center;gap:10px;padding:7px 14px;border-radius:7px;background:var(--paper);font-size:15px;white-space:nowrap}#sniff.on{display:flex}#sniff u{display:block;width:74px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--red) calc(var(--n,0)*100%),#e2d2ae 0)}
+#act{pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .12s;min-width:150px;min-height:60px;font-size:20px}#act.on{opacity:1;visibility:visible}kbd{font:14px/24px var(--b);min-width:24px;padding:0 6px;margin-right:10px;border-radius:4px;background:#fff8ea;color:var(--red2)}.touch kbd{display:none}
+/* 店裡的牌子和泡泡 */
+.chip,.bub,.dot{position:absolute;left:0;top:0;pointer-events:auto;will-change:transform;isolation:isolate}
+.chip{min-height:44px;padding:0 12px;display:flex;align-items:center;gap:7px;font-size:15px;color:#4a2a20;white-space:nowrap}.chip::before{content:"";position:absolute;z-index:-1;inset:6px 1px;border-radius:5px;background:#fbf4e4ec;box-shadow:0 1px 5px #0004}.chip:hover::before{background:#fff}.chip b{font-weight:400;font-variant-numeric:tabular-nums;min-width:20px;line-height:22px;padding:0 5px;text-align:center;border-radius:4px;background:#e6d8b8}.chip.low b{background:#f0b544}.chip.none b{background:var(--red);color:#fff6e4}
+.bub{min-width:78px;min-height:46px;padding:7px 13px 13px;border-radius:14px;background:#fffdf6;color:#3b2720;font-size:17px;line-height:1.25;white-space:nowrap;box-shadow:0 3px 12px #0005;margin-top:-8px;animation:pin .24s cubic-bezier(.2,1.5,.4,1)}.bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid #0000;border-top-color:#fffdf6;border-bottom:0}.bub:hover{background:#fff4d8}.bub:hover::after{border-top-color:#fff4d8}
+.bub u{position:absolute;left:12px;right:12px;bottom:6px;height:5px;border-radius:3px;background:#0000001f;overflow:hidden}.bub i{display:block;height:100%;background:#4f8f63;transform-origin:0 0}.bub.pay{background:var(--red);color:#fff6e4}.bub.pay::after{border-top-color:var(--red)}.bub.pay:hover{background:#c93229}.bub.pay:hover::after{border-top-color:#c93229}.bub.pay u{background:#ffffff3a}.bub.pay i{background:#ffd98a}.bub.low i{background:#e2402f}.bub.pay.low i{background:#fff}.bub.low:not(.mini){animation:shk .5s infinite}
+.bub.mini,.bub.mini:hover{min-width:44px;min-height:0;height:17px;padding:0;border-radius:9px;background:#fffdf6e8;cursor:default}.bub.mini span{display:none}.bub.mini u{left:6px;right:6px;bottom:6px;background:#0000001f}.bub.mini i{background:#4f8f63}.bub.mini.low i{background:#e2402f}.bub.mini::after{display:none}
+.dot{width:48px;height:48px;border-radius:50%;box-shadow:inset 0 0 0 3px #fffaf0,0 0 0 2px #b8271f99;background:#fffaf026}.dot:hover{background:#fffaf066}.dot.big{width:74px;height:74px;box-shadow:inset 0 0 0 2px #fffaf0c0;background:none;border-radius:16px}
+@keyframes pin{from{opacity:0;scale:.6}}@keyframes shk{0%,100%{rotate:0deg}25%{rotate:-2.5deg}75%{rotate:2.5deg}}
+body:not([data-st=open]) :is(.bot,#goal,#zones,#view){display:none}
+/* 面板 */
+.pan{position:absolute;inset:0;display:grid;place-items:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));background:#160e0a66}
+.card{width:min(460px,100%);max-height:100%;overflow:auto;padding:24px;background:var(--paper);border-radius:6px;box-shadow:0 14px 50px #0007;touch-action:pan-y;overscroll-behavior:contain}.card h2{font-size:32px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.row .btn{flex:1 1 150px}
+/* 靠邊的面板：電腦在右邊，手機在下面 */
+.sheet{place-items:end center;background:none;pointer-events:none;padding-top:calc(118px + var(--st))}.sheet .card{pointer-events:auto;padding:16px 18px 18px}.sheet header{display:flex;align-items:center;gap:12px;margin-bottom:4px}.sheet h2{margin:0;flex:1;font-size:28px}.x44{width:44px;height:44px;display:grid;place-items:center;border-radius:7px;margin-right:-8px}.x44 svg{width:24px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}.x44:hover{background:var(--paper2)}
+#askt{font-size:18px;color:var(--red2);line-height:1.45}#askm{min-height:1.5em;font-size:15px;color:var(--soft);margin:2px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid.n4{grid-template-columns:repeat(2,1fr)}.grid button{display:flex;flex-direction:column;align-items:center;padding:4px 4px 8px;border-radius:7px;background:var(--paper2);transition:background .12s,transform .1s}.grid button:hover{background:#e9d8b2}.grid button:active{transform:scale(.97)}.grid button[disabled]{opacity:.35;cursor:default}.grid .yes{background:#cfe0bd}.grid img{height:92px;max-width:100%;object-fit:contain}.grid span{font-size:16px}
+#zone .in{display:flex;gap:14px;align-items:center;margin-bottom:14px}#zone img{width:76px;height:76px;background:var(--paper2);border-radius:7px}#zone p{flex:1}#zone .btn{width:100%}
+/* 結帳 */
+#pay .card{background:#fffdf7;border-radius:2px 2px 6px 6px;position:relative;overflow:visible}#pay .card::before{content:"";position:absolute;left:0;right:0;top:-7px;height:8px;background:conic-gradient(from 135deg at 50% 0,#0000,#fffdf7 1deg 89deg,#0000 90deg) 0 0/14px 8px}
+#rec{list-style:none;padding:0;min-height:52px;max-height:132px;overflow:auto;font-size:16px}#rec li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;animation:tin .2s}#rec b,#pay .sum b{font-weight:400;font-variant-numeric:tabular-nums}@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#pay .sum{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed #b9a98c;margin-top:4px;padding-top:6px;font-size:17px}#pay .sum b{font-size:27px;color:var(--red2)}
+#payg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 2px;text-align:center;font-size:14px;color:var(--soft)}#payg b{display:block;font-weight:400;font-size:22px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}#payg div{background:var(--paper2);border-radius:6px;padding:5px 2px 6px}#payg .w{background:#f3c25e}#payg .w b{color:#2a0f0a}
+#paym{font-size:17px;min-height:1.5em;margin:6px 0 8px;text-align:center}#payx{min-height:68px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}#payx .btn{width:100%;min-height:60px;font-size:20px}#payx .big{font:400 25px/1.3 var(--t);color:var(--red2);text-align:center}
+.coin,.bill{font-size:21px;font-variant-numeric:tabular-nums;color:#3b2a18;transition:transform .08s,opacity .15s}.coin{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0,#dedad0 26%,#b5b0a4 100%);box-shadow:inset 0 0 0 4px #00000018,0 3px 0 #8b867a}.coin.v50{background:radial-gradient(circle at 36% 30%,#fff2c0 0,#e8c25a 32%,#b98a2a 100%);box-shadow:inset 0 0 0 4px #00000018,0 3px 0 #8a661c}.bill{width:92px;height:54px;border-radius:4px;background:repeating-linear-gradient(115deg,#fff3 0 3px,#0000 3px 9px),#d98a78;box-shadow:inset 0 0 0 4px #fff6,0 3px 0 #a35c4c}.bill.v500{background:repeating-linear-gradient(115deg,#fff3 0 3px,#0000 3px 9px),#b9a07c;box-shadow:inset 0 0 0 4px #fff6,0 3px 0 #83694a}.coin:active,.bill:active{transform:translateY(3px)}[data-no]{opacity:.32}
+/* 開店前 */
+#prep .card{display:flex;flex-direction:column;max-height:100%;overflow:hidden}#prepn{font-size:16px;line-height:1.45;color:var(--soft);margin-bottom:8px}.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line)}.tabs button{flex:1;font-size:17px;border-radius:7px 7px 0 0;color:var(--soft)}.tabs [aria-selected=true]{background:var(--line);color:var(--ink)}
+#plist{list-style:none;padding:0;overflow:auto;flex:1 1 auto;min-height:120px;touch-action:pan-y;overscroll-behavior:contain}#plist li{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}#plist img{width:52px;height:52px;object-fit:contain}#plist b{font-weight:400}#plist small{display:block;font-size:13.5px;line-height:1.35;color:var(--soft)}#plist em{font-style:normal;font-size:14px;color:#3d7f45}#plist .own img{opacity:.75}
+.stp{display:flex;align-items:center}.stp button{width:44px;font-size:24px;border-radius:7px;background:var(--paper2)}.stp button:hover{background:#e9d8b2}.stp button[disabled]{opacity:.35;cursor:default}.stp b{width:56px;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}.stp i{font-style:normal;font-size:14px;color:var(--soft)}.stp .low{color:var(--red)}.btn.sm{min-height:44px;padding:6px 12px;font-size:15px}.btn.sm[disabled]{background:var(--paper2);color:var(--soft);box-shadow:none;opacity:1}
+#prep .row{margin-top:12px;flex-wrap:nowrap}#prep .row .btn{padding:10px 12px}#open{flex:1.5 1 0!important}#fill{flex:1 1 0!important}
+/* 目標 */
+#glist{list-style:none;padding:0;display:grid;gap:12px}#glist li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center}#glist i{font:400 28px/40px var(--t);width:44px;height:44px;text-align:center;border-radius:5px;color:#8a745c;border:2px dashed #bfa77e}#glist .on i{background:var(--red);border:2px solid var(--red);color:#fff6e2}#glist b{font-weight:400;font-size:17px;line-height:1.3;display:block}#glist em{font-style:normal;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}.bar{display:block;height:6px;border-radius:3px;background:#e2d2ae;overflow:hidden;margin-top:5px}.bar u{display:block;height:100%;background:#4f8f63;transform-origin:0 0}
+@media (min-width:900px),(max-height:480px) and (min-width:600px){.sheet{place-items:center end;padding-top:calc(66px + var(--st));padding-right:calc(24px + var(--sr))}.sheet .card{width:400px}#prep .card{width:430px}body:not([data-st=open]) #toast{left:calc(50% - 215px);max-width:min(400px,calc(100% - 480px))}}
+#stampc{width:100%;height:auto;aspect-ratio:320/224;display:block;cursor:pointer;touch-action:manipulation}#stampmsg{min-height:3em;font-size:17px;margin:10px 0 12px}#stamp .btn{width:100%;min-height:62px;font-size:24px}#stamp .card{background:#e6d3ac;width:min(420px,100%)}#stamp h2{font-size:26px;margin-bottom:6px}
+.steps{list-style:none;padding:0;display:grid;gap:14px}.steps li{display:grid;grid-template-columns:68px 1fr;gap:14px;align-items:center}.steps img,.steps .seal{width:68px;height:68px;object-fit:contain;background:var(--paper2);border-radius:7px}.steps .seal{display:grid;place-items:center}.steps .seal i{font:400 34px/46px var(--t);width:46px;height:46px;background:var(--red);color:#fff6e2;border-radius:4px;text-align:center}.steps b{display:block;font-weight:400;font-size:18px;color:var(--red2)}.steps p{font-size:16px;line-height:1.45}#dayn2{margin-top:12px;font-size:16px;color:var(--soft)}.steps .seal i.c{font-family:var(--b);font-size:28px}.ctl{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);color:var(--soft);font-size:15px}
+.touch .kb{display:none}body:not(.touch) .tc{display:none}
+dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:17px}dt{color:var(--soft)}dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+#menu .row{flex-direction:column}#menu .row .btn{flex:none}
+#end{place-items:end start;background:linear-gradient(0deg,#0d1020d9,#0d102000 45%);color:#fff6e2;padding:28px calc(28px + var(--sr)) calc(28px + var(--sb)) calc(28px + var(--sl))}@media (min-aspect-ratio:1/1){#end{place-items:start end;background:linear-gradient(200deg,#0d1020e6 6%,#0d102000 46%);padding-top:calc(22px + var(--st))}#end>*{width:min(17em,62vw)}}#end p{font:400 clamp(22px,4vw,34px)/1.35 var(--t);margin-bottom:16px;max-width:16em}
+#cert .card{text-align:center;padding:30px 28px;background:var(--paper);box-shadow:inset 0 0 0 9px var(--paper),inset 0 0 0 11px var(--red),0 14px 50px #0007}#cert img{width:104px;height:104px;object-fit:contain}#cert h2{font-size:38px;margin:4px 0}#cert p{font-size:17px}#certr{display:inline-block;margin:10px 0 12px;padding:4px 16px;font:400 26px/1.4 var(--t);color:var(--red);border:3px solid var(--red);border-radius:6px;transform:rotate(-4deg)}
+@media (max-width:640px){.tag{padding:0 11px;gap:8px}.ic{gap:6px}.ic #viewl{display:none}.ic #view{width:44px;padding:0;justify-content:center}.top{display:grid;grid-template-columns:auto 1fr;gap:6px}.ic{grid-area:1/2;justify-self:end}.top .tag:nth-child(1){grid-area:1/1;justify-self:start}.top .tag:nth-child(2){grid-area:2/1}#words{grid-area:2/2;justify-self:start}#words i{width:24px}#title{padding-left:20px;padding-right:20px}#title nav .btn{flex:1 1 140px}#goal{top:calc(114px + var(--st));font-size:16px}.card{padding:20px}.chip{font-size:14px;padding:0 8px;gap:5px}.grid img{height:78px}.grid.n4{grid-template-columns:repeat(4,1fr)}.grid.n4 span{font-size:14px;line-height:1.25;text-align:center}.sheet .card{padding:12px 14px 14px}.sheet h2{font-size:24px}#pay h2{font-size:21px}#rec{min-height:0;max-height:78px;font-size:15px}#pay .sum b{font-size:23px}#prep.sheet{padding-top:calc(118px + var(--st))}}
+@media (max-height:480px){#end p{font-size:23px;margin-bottom:10px}body:not([data-st=open]) .ic,.steps+.ctl,.ctl{display:none!important}.steps{gap:8px 18px}.steps li{grid-template-columns:54px 1fr;gap:10px}.steps img,.steps .seal{width:54px;height:54px}.steps p{font-size:15px;line-height:1.38}.card{padding:14px 18px;width:min(620px,100%)}.card h2{font-size:24px;margin-bottom:8px}#title h1{font-size:52px}#title p{margin-bottom:10px}.sheet{padding-top:calc(10px + var(--st));padding-right:calc(10px + var(--sr))}.sheet .card,#prep .card{width:min(372px,56%);padding:10px 14px 12px}.sheet h2{font-size:21px;margin:0}.grid img{height:62px}.grid.n4{grid-template-columns:repeat(2,1fr)}#askt{font-size:16px}#askm{min-height:0}#rec{min-height:0;max-height:56px;font-size:15px}#payg{margin:5px 0 0}#payg b{font-size:18px}#paym{margin:3px 0 5px;font-size:16px}#payx{min-height:58px}#payx .btn{min-height:52px}.coin{width:54px;height:54px;font-size:18px}.bill{width:76px;height:48px;font-size:18px}#prepn{font-size:14px;margin-bottom:4px}#prep .row{margin-top:8px}#stamp .card{width:min(640px,100%);display:grid;grid-template-columns:1.25fr 1fr;column-gap:18px;align-items:center}#stamph{grid-column:2}#stampc{grid-row:1/4;grid-column:1}#stampmsg,#stamp .btn{grid-column:2}.steps{grid-template-columns:1fr 1fr}#goal{max-width:300px;font-size:15px;top:calc(60px + var(--st))}.bot{left:auto;right:calc(16px + var(--sr));transform:none;align-items:flex-end}#act{min-width:120px}#toast{bottom:calc(16px + var(--sb))}#menu .row{flex-direction:row}#menu .row .btn{flex:1 1 200px}dl{grid-template-columns:1fr 1fr;column-gap:24px}#glist{grid-template-columns:1fr 1fr;gap:10px 20px}#cert .card{padding:18px 24px}#cert img{display:none}.row{margin-top:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-st="load">
+<canvas id="c" aria-label="陸遛ㄦ文具所店內的 3D 畫面"></canvas>
+
+<main>
+<section id="title" hidden>
+  <h1>嚕嚕顧店</h1>
+  <p>陸遛ㄦ文具所交給柴犬嚕嚕經營。進貨、結帳、幫客人解決問題，把招牌的六個字一個一個點亮。</p>
+  <nav><button class="btn" id="go">開始經營</button><button class="btn pl" id="howb">怎麼玩</button><button class="btn pl" id="again" hidden>從頭開始</button></nav>
+</section>
+
+<section id="hud" hidden>
+  <div id="zones"></div><div id="bubs"></div>
+  <div class="top">
+    <div class="tag"><span id="dayn">第 1 天</span><b id="clock"></b></div>
+    <div class="tag"><b id="coin" aria-label="店裡的錢">$0</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.7 6.8-.8z"/></svg><b id="star" aria-label="口碑">2.0</b></div>
+    <button class="tag" id="words"></button>
+    <div class="ic">
+      <button id="view" aria-pressed="false" aria-label="切換視角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="viewl">走進店裡</span></button>
+      <button id="sound" aria-label="聲音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+      <button id="menub" aria-label="選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <div id="goal" role="status"></div>
+  <div class="bot"><div id="sniff"><span id="sniffl">味道很淡，還很遠</span><u></u></div><button class="btn" id="act"><kbd>E</kbd><span id="actl">去結帳</span></button></div>
+</section>
+
+<section class="pan sheet" id="prep" role="dialog" aria-labelledby="preph" hidden><div class="card"><header><h2 id="preph"></h2></header><p id="prepn"></p>
+  <div class="tabs" role="tablist"><button role="tab" id="tab0" aria-controls="plist">進貨</button><button role="tab" id="tab1" aria-controls="plist">添購東西</button></div>
+  <ul id="plist"></ul><div class="row"><button class="btn pl" id="fill">幫我補滿</button><button class="btn" id="open">開門營業</button></div></div></section>
+
+<section class="pan sheet" id="zone" role="dialog" aria-labelledby="zoneh" hidden><div class="card"><header><h2 id="zoneh"></h2><button class="x44" id="zonex" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="in"><img id="zonei" alt=""><p id="zonet"></p></div><button class="btn" id="zonego"></button></div></section>
+
+<section class="pan sheet" id="ask" role="dialog" aria-labelledby="askh" hidden><div class="card"><header><h2 id="askh"></h2><button class="x44" id="askx" aria-label="等一下再來"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><p id="askt"></p><p id="askm" role="status"></p><div id="askg" class="grid"></div></div></section>
+
+<section class="pan sheet" id="pay" role="dialog" aria-labelledby="payh" hidden><div class="card"><header><h2 id="payh"></h2></header><ul id="rec"></ul><div class="sum"><span>一共</span><b id="payt"></b></div>
+  <div id="payg" hidden><div>客人給<b id="payr"></b></div><div class="w">要找<b id="payc"></b></div><div>拿了<b id="payn"></b></div></div>
+  <p id="paym" role="status"></p><div id="payx"></div></div></section>
+
+<section class="pan" id="stamp" role="dialog" aria-labelledby="stamph" hidden><div class="card"><h2 id="stamph"></h2><canvas id="stampc" aria-hidden="true"></canvas><p id="stampmsg" role="status"></p><button class="btn" id="stampgo">蓋！</button></div></section>
+
+<section class="pan" id="how" role="dialog" aria-labelledby="howh" hidden><div class="card"><h2 id="howh">怎麼顧店</h2>
+  <ol class="steps">
+    <li><img data-ic="4-0" alt=""><div><b>開店前進貨</b><p>架上有貨才賣得出去。按「幫我補滿」最快。</p></div></li>
+    <li><div class="seal"><i class="c">$</i></div><div><b>幫客人結帳</b><p>點紅色的「結帳」，把商品一件一件刷過，再找零錢。</p></div></li>
+    <li><img data-ic="lulu" alt=""><div><b>客人有困難就去幫忙</b><p>頭上冒出泡泡就點他。泡泡裡的線走完，他會離開，口碑會掉。</p></div></li>
+    <li><img data-ic="u_gacha" alt=""><div><b>把店變好</b><p>賺的錢可以添購東西，每一樣都有用處。達成六個目標，招牌就會全亮。</p></div></li>
+  </ol>
+  <p class="ctl kb">E 或空白鍵：去做最急的事。WASD 或方向鍵走路，拖曳畫面轉方向，滾輪拉近拉遠。</p><p class="ctl tc">下面的大按鈕會帶你去做最急的事。點地板可以走過去，拖曳畫面轉方向，兩指拉近拉遠。</p>
+  <div class="row"><button class="btn" id="howgo">知道了</button></div></div></section>
+
+<section class="pan" id="menu" role="dialog" aria-labelledby="menuh" hidden><div class="card"><h2 id="menuh">休息一下</h2><p>每天打烊會自動存檔。中途回標題的話，會從這一天的早上重來。</p><div class="row"><button class="btn" id="resume">繼續顧店</button><button class="btn pl" id="goalm">看目標</button><button class="btn pl" id="howm">怎麼玩</button><button class="btn pl" id="sound2">關聲音</button><button class="btn pl" id="quit">回標題</button></div></div></section>
+
+<section class="pan" id="goals" role="dialog" aria-labelledby="goalh" hidden><div class="card"><h2 id="goalh">點亮招牌的六個目標</h2><ol id="glist"></ol><div class="row"><button class="btn" id="goalgo">知道了</button></div></div></section>
+
+<section class="pan" id="day" role="dialog" aria-labelledby="dayh" hidden><div class="card"><h2 id="dayh"></h2><dl id="daylist"></dl><p id="dayn2"></p><div class="row"><button class="btn" id="daygo"></button></div></div></section>
+
+<section class="pan" id="end" hidden><div><p id="endmsg" role="status"></p><button class="btn" id="lit"></button></div></section>
+
+<section class="pan" id="cert" role="dialog" aria-labelledby="certh" hidden><div class="card"><img data-ic="lulu" alt=""><h2 id="certh">店長證書</h2><p>柴犬嚕嚕把陸遛ㄦ文具所的招牌全部點亮了。</p><div id="certr"></div><dl id="certn"></dl><div class="row"><button class="btn" id="certgo">繼續經營</button><button class="btn pl" id="certback">回標題</button></div></div></section>
+<div id="toast" role="status"></div>
+</main>
+<div id="load"><h1>嚕嚕顧店</h1><div><i id="loadb"></i></div><p id="loadt">打掃店面…</p></div>
+
+<script src="three.min.js"></script><script src="kit.js"></script><script src="art.js"></script><script src="shop.js"></script><script src="models.js"></script><script src="audio.js"></script><script src="game.js"></script><script src="sim.js"></script><script src="play.js"></script>
+</body>
+</html>

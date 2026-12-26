@@ -1,0 +1,16 @@
+# 嚕嚕顧店的模型與光
+
+遊戲本身不需要建置，直接開 `../index.html`（要用網頁伺服器，不能直接點檔案）。
+只有改模型或搬動店裡的東西時，才需要重跑這裡的程式。
+
+需要：Python 的 `bpy`（Blender 5.3）和 `numpy`；匯出店面需要 Node 和 Playwright。
+
+| 要改什麼 | 指令 | 產生 |
+| --- | --- | --- |
+| 嚕嚕和客人 | `python animals.py` | `../animals.bin` |
+| 桌布、公仔、植物等小擺設 | `python props.py` | `../props.bin` |
+| 店裡的光（搬動過家具就要重算） | `node export.js <資料夾>`，再 `python bake.py <資料夾> 160` | `../light.bin` |
+
+- 光是照頂點順序存的。店面的形狀一改，舊的 `light.bin` 就對不上，要重算。
+- 只想重算晚上：`python bake.py <資料夾> 160 night`（同一個資料夾要先完整算過一次）。
+- 四核心電腦算一次大約 11 分鐘。

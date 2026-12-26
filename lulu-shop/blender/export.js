@@ -1,0 +1,12 @@
+// 把店面從遊戲匯出給 Blender 算光：node export.js <輸出資料夾>
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), out = process.argv[2];
+const html = `<!DOCTYPE html><canvas id="c"></canvas>${['three.min', 'kit', 'art', 'shop', 'models', 'audio', 'game'].map(f => `<script src="${f}.js"></script>`).join('')}`;
+const srv = http.createServer((q, s) => { const u = q.url.split('?')[0]; if (q.method === 'POST') { const w = fs.createWriteStream(path.join(out, path.basename(u))); q.pipe(w); w.on('finish', () => s.end('ok')); return; } if (u === '/') { s.setHeader('content-type', 'text/html; charset=utf-8'); return s.end(html); } fs.readFile(path.join(ROOT, u), (e, b) => { if (e) { s.writeHead(404); return s.end(); } s.setHeader('content-type', u.endsWith('.js') ? 'text/javascript' : 'application/octet-stream'); s.end(b); }); }).listen(0, async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', e => { console.error(e.stack); process.exit(1); }); await p.goto(`http://localhost:${srv.address().port}/`);
+  console.log(await p.evaluate(async () => {
+    await loadBin('props.bin'); LIGHT.ok = false; drawArt(); initGL(); world(); const by = {}; for (const n in GB) { const g = GB[n]; if (n[0] === '_') by[n === '_floor' ? 'floor' : 'tz'] = g; else for (const k in g) if (g[k].name) by[g[k].name] = g[k]; }
+    const P = [], N = [], C = [], X = [], idx = []; let v = 0; for (const [n, c] of LIGHT.order) { const b = by[n]; if (b.p.length / 3 !== c) throw Error(n); idx.push([n, c, b.x.length]); P.push(...[b.p]); N.push(b.n); C.push(b.c); X.push(b.x.map(i => i + v)); v += c; }
+    const cat = (a, K) => { const l = a.reduce((s, q) => s + q.length, 0), o = new K(l); let i = 0; for (const q of a) { o.set(q, i); i += q.length; } return o; }; for (const [f, d] of [['p.f32', cat(P, Float32Array)], ['n.f32', cat(N, Float32Array)], ['c.f32', cat(C, Float32Array)], ['x.u32', cat(X, Uint32Array)]]) await fetch(f, { method: 'POST', body: d });
+    await fetch('scene.json', { method: 'POST', body: JSON.stringify({ order: idx, solid: SOL, probe: { nx: PR.nx, nz: PR.nz, x0: PR.x0, z0: PR.z0, s: PR.s }, rw: RW, rd: RD, rh: RH }) }); return idx.map(q => q[0] + ':' + q[1]).join(' ') + '  total ' + v;
+  })); await b.close(); srv.close();
+});
