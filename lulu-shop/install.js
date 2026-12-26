@@ -1,7 +1,7 @@
 'use strict';
 // 用瀏覽器打開網站時只顯示這一頁：教怎麼加到主畫面。從主畫面打開才會載入遊戲，由 index.html 開頭那段判斷。
 (() => {
-  const UA = navigator.userAgent, NAME = '嚕嚕顧店';
+  const UA = navigator.userAgent, NAME = '陸陸文具所';
   const HOME = location.origin + location.pathname;
   const ipad = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   const ios = ipad || /iPhone|iPod/.test(UA), android = /Android/.test(UA), phone = ios || android;
@@ -117,7 +117,7 @@
         ${fin}
         ${tab === 'android' && !samsung ? `<p class="foot">用三星瀏覽器：右下角 ${chip(I.lines)} →「新增網頁至」→「主畫面」→「新增」</p>` : ''}`;
     }
-    return `<header><img class="hero" src="img/shop.jpg" alt="遊戲畫面：晚上的陸遛ㄦ文具所，柴犬嚕嚕站在門口"><div class="ic">${icon(76)}</div><h1>${done ? '裝好了！' : '先加到主畫面，才能玩'}</h1><p>${done ? phone ? `到主畫面點「${NAME}」就可以玩了` : `從桌面或應用程式清單打開「${NAME}」` : `「${NAME}」要從主畫面打開，做一次就好`}</p></header>${body}
+    return `<header><img class="hero" src="img/shop.jpg" alt="遊戲畫面：晚上的陸陸文具所，柴犬嚕嚕站在門口"><div class="ic">${icon(76)}</div><h1>${done ? '裝好了！' : '先加到主畫面，才能玩'}</h1><p>${done ? phone ? `到主畫面點「${NAME}」就可以玩了` : `從桌面或應用程式清單打開「${NAME}」` : `「${NAME}」要從主畫面打開，做一次就好`}</p></header>${body}
       ${done ? '' : `<p class="foot">已經加好了？直接從主畫面的「${NAME}」圖示打開。${phone && !inApp && !otherIos && !vendor ? `<br>點了還是這一頁？把圖示刪掉，照上面重加一次。` : ''}</p>`}`;
   }
 

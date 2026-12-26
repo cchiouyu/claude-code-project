@@ -1,12 +1,12 @@
 /* 第二輪：六個燈都亮過一次之後開始（S.over 記的是結局那一天）。
-   目標換成六個更難的，達成一個，招牌就有一個字變成金色（S.gold）。
+   目標換成六個更難的，達成一個，招牌就有一盞燈變成金色（S.gold）。
    客人一天比一天多、耐心一天比一天少，還有兩種新的奧客：
    坐著不走（read）：擋住一個架子。戴耳機，罵他聽不到，要先用膠帶把耳機砸掉。
    一直試寫（pen）：把原子筆寫到沒水，不能再賣。手腳快，膠帶很難丟中，用罵的比較有用。 */
 const lv = () => S.over && !S.vent ? S.day - S.over : 0;
 /* 客人多幾位、耐心剩幾成、奧客幾個 */
 const hard = () => { const l = lv(); return l ? { n: 1 + Math.min(3, l >> 1), w: Math.max(0.55, 0.95 - 0.05 * l), r: Math.ceil(Math.min(9, 5 + (l >> 1)) * (has('u_lights') ? 0.5 : 1)) } : { n: 0, w: 1, r: 0 }; };
-const day0 = () => ({ in: 0, out: S.d0 || 0, buy: S.b0 || 0, served: 0, solved: 0, left: 0, tape: 0, yell: 0, oops: 0, kids: 0, loss: 0, chg: 0, bad: 0, rep0: S.rep, got: [] });
+const day0 = () => ({ in: 0, out: S.d0 || 0, buy: S.b0 || 0, served: 0, solved: 0, left: 0, tape: 0, yell: 0, oops: 0, kids: 0, loss: 0, mop: 0, slip: 0, jig: 0, chg: 0, bad: 0, rep0: S.rep, got: [] });
 
 /* ---- 目標 ---- */
 const GOALS2 = [
@@ -62,13 +62,13 @@ function fwStep(dt) { if (!fw || !fw.p.some(q => q.l > 0)) return; const p = fw.
 function ending2() {
   clearShop(); S.st = 'end'; S.fw = 0; S.gala = 1; discs.forEach(d => { d.on = 1; d.v = 1; }); goldUI(); setTod(1); Object.assign(P, { x: 5.55, z: -1.15, ry: Math.PI - 0.1 }); CAM.fp = 0;
   [[4.9, -1.2, 2.95, 0], [4.28, -0.95, 3.0, 1], [3.66, -1.3, 3.1, 0], [3.04, -0.95, 3.15, 1], [2.42, -1.25, 3.2, 0], [1.8, -1.0, 3.25, 0]].forEach(([x, z, r, cap], i) => { const a = cast[i], el = document.createElement('i'); a.root.visible = a.sh.visible = true; setHand(a, null); a.base = 'smile'; if (cap) capOn(a); custs.push({ ci: i, a, x, z, ry: r, face: r, st: 'show', el, slot: -1 }); });
-  ui('end'); $('endmsg').textContent = '招牌的六個字都變成金色了！大家來店門口看煙火，連奧客都來了。'; $('lit').hidden = false; $('lit').textContent = '放第 1 發煙火'; $('lit').focus({ preventScroll: true });
+  ui('end'); $('endmsg').textContent = '招牌全部變成金色了！大家來店門口看煙火，連奧客都來了。'; $('lit').hidden = false; $('lit').textContent = '放第 1 發煙火'; $('lit').focus({ preventScroll: true });
 }
 function lightFire() { if (S.st !== 'end' || S.fw >= 6 || S.t < (S.fwT || 0)) return; S.fwT = S.t + 0.12; firework(S.fw++); if (S.fw < 6) { $('lit').textContent = `放第 ${S.fw + 1} 發煙火`; return; } $('lit').hidden = true; S.over2 = 1; save(); $('endmsg').textContent = '嚕嚕，你是全世界最會顧店的狗！'; for (let i = 0; i < 6; i++) after(1.0 + i * 0.4, () => firework(i + 2)); after(1.2, () => Snd.play('bark3', 0.8)); after(4.8, () => certUI(1)); }
 
 /* ---- 證書 ---- */
 function certUI(two) {
-  S.st = 'cert'; $('cert').classList.toggle('gold', !!two); $('certh').textContent = two ? '金色店長證書' : '店長證書'; $('certp').textContent = two ? '柴犬嚕嚕把招牌全部變成金色了。' : '柴犬嚕嚕把陸遛ㄦ文具所的招牌全部點亮了。'; $('certr').textContent = two ? '傳說店長' : S.day <= 10 ? '金牌店長' : '人氣店長';
+  S.st = 'cert'; $('cert').classList.toggle('gold', !!two); $('certh').textContent = two ? '金色店長證書' : '店長證書'; $('certp').textContent = two ? '柴犬嚕嚕把招牌全部變成金色了。' : '柴犬嚕嚕把陸陸文具所的招牌全部點亮了。'; $('certr').textContent = two ? '傳說店長' : S.day <= 10 ? '金牌店長' : '人氣店長';
   $('certn').innerHTML = rows([['營業天數', `${S.day - 1} 天`], ['結帳的客人', `${S.served} 位`], ['解決的問題', `${S.solved} 個`], ['完美蓋章', `${S.perf} 次`], ['趕走的奧客', `${(S.tape || 0) + (S.yell || 0)} 位`], ...(two ? [['一天最多收進', cash(S.best)]] : [])]);
   $('certx').textContent = two ? '十二個目標全部達成。店可以繼續開，紀錄也可以再刷新。' : '還沒結束：第二輪有六個更難的目標，達成了，招牌會變成金色。'; $('certgo').textContent = two ? '繼續經營' : '挑戰第二輪'; ui('cert'); $('certgo').focus({ preventScroll: true });
 }

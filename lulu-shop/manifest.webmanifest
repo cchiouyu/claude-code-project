@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "嚕嚕顧店",
-  "short_name": "嚕嚕顧店",
-  "description": "柴犬嚕嚕經營陸遛ㄦ文具所的 3D 小遊戲。",
+  "name": "陸陸文具所",
+  "short_name": "陸陸文具所",
+  "description": "柴犬嚕嚕經營陸陸文具所的 3D 小遊戲。",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",

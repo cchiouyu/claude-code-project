@@ -4,7 +4,7 @@ from lib import *
 import time
 HY, HZ = 0.835, 0.02
 KINDS = {
- 'shiba':   dict(k='shiba',  c=('#ad6c37', '#f3e6d3', '#7d4622')),
+ 'shiba':   dict(k='shiba',  c=('#d2985a', '#f8eddc', '#a9713f')),
  'calico':  dict(k='cat',    c=('#f3ece2', '#fffaf2', '#3a302c'), patch='#cf8440'),
  'grey':    dict(k='cat',    c=('#8d929c', '#eef0f3', '#5c616b'), stripe=1),
  'white':   dict(k='rabbit', c=('#eee4d8', '#fffdf8', '#e6d8c8')),

@@ -27,8 +27,8 @@ function blowUp(c, why) { ditch(c); D.left++; rep(-0.2); Snd.play('huh', 0.9, 0.
 /* ---- 奧客 ---- */
 function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); if (RUDE[k].q) return startNew(c); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！丟他或罵他，趕他走` : `奧客來了！${look(c)}在${RUDE[k].b}。丟他或罵他，趕他走`, 4200); }
 function cutIn(c) {
-  let s = [0, 1, 2].find(s => !custs.some(q => q !== c && q.slot === s && (q.st === 'pay' || q.st === 'rude' || (stamp && stamp.c === q)))); if (s === undefined) return startRude(c, 'cut');
-  for (const q of custs) if (q !== c && q.slot >= s) { if (q.slot === 2) { q.slot = -1; q.st = 'browse'; q.t = 1.5; q.wait = 1; q.list = []; } else stand(q, q.slot + 1); }
+  let s = [0, 1, 2, 3, 4].find(s => !custs.some(q => q !== c && q.slot === s && (q.st === 'pay' || q.st === 'rude' || (stamp && stamp.c === q)))); if (s === undefined) return startRude(c, 'cut');
+  for (const q of custs) if (q !== c && q.slot >= s) { if (q.slot === QUE.length - 1) { q.slot = -1; q.st = 'browse'; q.t = 1.5; q.wait = 1; q.list = []; } else stand(q, q.slot + 1); }
   c.slot = s; walk(c, QUE[s].x, QUE[s].z, () => { c.face = 0; startRude(c, 'cut'); });
 }
 function rudeStep(dt) {

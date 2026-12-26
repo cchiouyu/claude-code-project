@@ -1,4 +1,4 @@
-# 嚕嚕顧店
+# 陸陸文具所
 
 網址：https://cchiouyu.github.io/claude-code-project/lulu-shop/
 
@@ -14,4 +14,5 @@
 | `sim.js` | 客人、進貨、添購、現在最急的事 |
 | `rude.js`、`yell.js`、`kid.js` | 奧客和丟膠帶、罵人、放任小孩的家長 |
 | `round2.js` | 第二輪：更難的目標、每天的難度（`hard`）、兩種新奧客、煙火結局、證書 |
+| `chore.js` | 每天的雜事：弄髒地板、拖地掃地、滑倒，還有跳舞 |
 | `play.js` | 畫面流程和操作 |
