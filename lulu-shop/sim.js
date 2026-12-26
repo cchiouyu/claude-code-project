@@ -85,7 +85,15 @@ const behind = () => custs.filter(c => c.slot > 0 && !c.out).length, front = () 
 /* ---- 嚕嚕去做事 ---- */
 function task(f) { if (P.box) { P.next = f; toast('放好這箱就過去', 1500); } else f(); }
 function goTo(x, z, cb, c) { const p = path(P.x, P.z, x, z); if (!p) return false; P.go = { path: p.length ? p : [[P.x, P.z]], cb, c }; return true; }
-function beside(c, cb) { let b = null; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, x = c.x + Math.sin(a) * 0.62, z = c.z + Math.cos(a) * 0.62; if (!free(x, z) || custs.some(q => q !== c && Math.hypot(q.x - x, q.z - z) < 0.35)) continue; const p = path(P.x, P.z, x, z); if (!p) continue; let l = 0, u = [P.x, P.z]; for (const q of p) { l += Math.hypot(q[0] - u[0], q[1] - u[1]); u = q; } if (!b || l < b.l) b = { l, x, z }; } if (b) goTo(b.x, b.z, () => { P.face = Math.atan2(c.x - P.x, c.z - P.z); cb(); }, c); else cb(); }
+/* 站到 o 旁邊 r 遠的地方：圍一圈，挑走過去最近的。ok 可以再排除一些位置 */
+function nearBy(f, o, r, ok) {
+  const l = []; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, x = o.x + Math.sin(a) * r, z = o.z + Math.cos(a) * r; if (free(x, z) && (!ok || ok(x, z))) l.push([x, z, Math.hypot(x - f.x, z - f.z)]); }
+  let b = null; for (const [x, z, d] of l.sort((a, b) => a[2] - b[2])) { if (b && d >= b.l) break; const p = path(f.x, f.z, x, z); if (!p) continue; let n = 0, u = [f.x, f.z]; for (const q of p) { n += Math.hypot(q[0] - u[0], q[1] - u[1]); u = q; } if (!b || n < b.l) b = { x, z, l: n }; } return b;
+}
+function beside(c, cb) {
+  const b = nearBy(P, c, 0.62, (x, z) => !custs.some(q => q !== c && Math.hypot(q.x - x, q.z - z) < 0.35)), d = Math.hypot(c.x - P.x, c.z - P.z), done = () => { P.face = Math.atan2(c.x - P.x, c.z - P.z); cb(); };
+  /* 隔著桌子就在旁邊，或被別的客人擋住：不用繞過去，直接講。隔著牆不行 */ if (!b || (d < 1.25 && b.l > d + 0.8 && P.x > 0 === c.x > 0)) { P.go = null; return done(); } goTo(b.x, b.z, done, c);
+}
 function tapCust(c) { if (c.slot > 0) c = front() || c; /* 點隊伍裡的誰都一樣，從第一位開始結 */ if (S.st !== 'open' || !hot(c)) return; task(() => {
   if (c.st === 'queue') return goTo(DESK.x, DESK.z, () => { P.face = Math.PI; if (c.st === 'queue' && c.slot === 0) openPay(c); }, c); const p = c.prob; if (!p) return; if (p.t === 'out') return openZone(p.z); if (p.t === 'spill') return nextRoll();
   beside(c, () => { if (c.prob !== p) return; if (p.t === 'lost') { if (p.found) return giveBack(c); startTrack(c); } else openHelp(c); }); }); }

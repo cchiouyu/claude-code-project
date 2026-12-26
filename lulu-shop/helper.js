@@ -8,10 +8,7 @@ const aideTool = { mop: once(() => mopModel()), broom: once(() => broomModel()) 
 const aided = k => { D[k] = (D[k] || 0) + 1; };
 
 /* 站到旁邊：不擋到嚕嚕，也走得到 */
-function aideBy(h, o, r = 0.62) {
-  const l = []; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, x = o.x + Math.sin(a) * r, z = o.z + Math.cos(a) * r; if (free(x, z) && Math.hypot(P.x - x, P.z - z) > 0.45) l.push([x, z, Math.hypot(x - h.x, z - h.z)]); }
-  return l.sort((a, b) => a[2] - b[2]).find(q => path(h.x, h.z, q[0], q[1]));
-}
+function aideBy(h, o, r = 0.62) { const b = nearBy(h, o, r, (x, z) => Math.hypot(P.x - x, P.z - z) > 0.45); return b && [b.x, b.z]; }
 const aideShelf = z => { const p = ZP[z]; return [[LAT[z][0] * 0.42, LAT[z][1] * 0.42], [-LAT[z][0] * 0.42, -LAT[z][1] * 0.42], [0, 0]].map(o => [p.x + o[0], p.z + o[1]]).find(q => free(q[0], q[1])) || [p.x, p.z]; };
 const aideDone = (h, t = 0.7) => { h.work = null; h.t = t; if (!h.box) setHand(h.a, null); };
 
