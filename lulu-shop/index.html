@@ -164,6 +164,7 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
 /* 找東西時，訊息不要蓋住「味道」那條；窄手機的進貨清單不折行 */
 @media (min-height:481px){body[data-st=open]:has(#sniff.on) #toast{bottom:calc(152px + var(--sb))}.touch[data-st=open]:has(#sniff.on) #toast{bottom:calc(240px + var(--sb))}}
 @media (max-width:379px){#plist li{grid-template-columns:42px 1fr auto;gap:7px}#plist img{width:42px;height:42px}.stp button{width:38px}.stp b{width:48px;font-size:17px}#plist li:not(.up,.fo) small{white-space:nowrap;font-size:12.5px}#plist .fo .btn{min-width:76px;padding:6px 8px}}
+@media (max-height:600px){#plist .fh p:not(.fb){display:none}#plist .fh .fb{margin:0}#plist .fh{padding:4px 0 0}}
 @media (max-width:340px){.stp button{width:33px}.stp b{width:42px}#words{gap:3px;padding:0 6px}#words i{width:22px;font-size:15px}.tag{padding:0 8px}}
 </style>
 </head>
