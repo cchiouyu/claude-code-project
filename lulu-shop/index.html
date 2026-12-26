@@ -38,7 +38,7 @@ h1,h2{font-family:var(--t);font-weight:400;text-wrap:balance;line-height:1.15}
 .btn.pl{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line),0 2px 0 #cbb48a}.btn.pl:hover{background:#fffaf0}
 /* 載入 */
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:var(--paper);color:var(--ink);padding:24px}.web body>:not(#install){display:none!important}
-#load img{width:min(300px,72vw,60vh);height:auto}#load h1{font-size:44px}#load div{width:220px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}#loadb{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+#load{align-content:end;padding-bottom:calc(44px + var(--sb));background:#3f3228;color:#fff6e2}#load img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}#load picture::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1d130ef2 4%,#1d130e00 44%)}#load>:not(picture){position:relative}#load h1{font-size:52px;text-shadow:0 3px 24px #0008}#load div{width:220px;height:6px;border-radius:3px;background:#fff6e240;overflow:hidden}@media (min-aspect-ratio:1/1){#load{align-content:center;padding-left:50%}#load picture::after{background:linear-gradient(270deg,#1d130ef2 12%,#1d130e00 64%)}}#loadb{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
 /* 標題 */
 #title{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24px + var(--st)) calc(28px + var(--sr)) calc(28px + var(--sb)) calc(28px + var(--sl));color:#fff6e2;background:linear-gradient(0deg,#0d1020e6,#0d102000 48%)}
 #title h1{font-size:clamp(56px,11vw,104px);text-shadow:0 3px 24px #0008}#title p{font-size:18px;margin:4px 0 18px;max-width:26em;text-shadow:0 1px 8px #000a}
@@ -252,7 +252,7 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
 <section class="pan" id="fans" role="dialog" aria-labelledby="fanh" hidden><div class="card"><header><button class="x44" id="fanback" aria-label="回名單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none"/></svg></button><h2 id="fanh"></h2><button class="x44" id="fanx" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><p id="fant"></p><ul id="fanl"></ul></div></section>
 <div id="toast" role="status"></div>
 </main>
-<div id="load"><img src="img/logo.webp" alt="陸陸文具所" width="405" height="240"><h1>陸陸文具所</h1><div><i id="loadb"></i></div><p id="loadt">打掃店面…</p></div>
+<div id="load"><picture><source media="(min-aspect-ratio:1/1)" srcset="img/load-wide.webp"><img src="img/load.webp" alt="嚕嚕抱著紙箱，準備開店"></picture><h1>陸陸文具所</h1><div><i id="loadb"></i></div><p id="loadt">打掃店面…</p></div>
 
 <script>
 /* 程式沒載到或寫壞了：不要停在載入畫面，讓人可以再試一次 */
