@@ -2,31 +2,37 @@
    每天打烊至少拿一包，一包三張。r：0 普通、1 閃卡、2 隱藏版。
    拆到重複的會換成貼紙點（S.dust），用點數可以直接換還沒有的（PRICE_），所以一定收得完。照模擬，全部集滿大約要開店 40 天。
    奧客圖鑑（趕走幾次就會有）和熟客（五顆心）不在貼紙包裡。
-   集滿一頁，page(id) 就是 true，店裡多一個一直有效的好處。S.alb 是貼紙包拆到的，S.bad6 是各種奧客趕走幾次。 */
+   每一頁一種好處，分三級：收集到 t 張就升一級，數字換成 v 的下一個，一直有效。boon(id) 是現在的數字，還沒有就是 0。
+   賣東西多收的錢記在 D.alb，打烊單和收集冊會寫出來，才知道收集有沒有用。S.alb 是貼紙包拆到的，S.bad6 是各種奧客趕走幾次。 */
 const ware = (z, k, r) => ({ n: KINDS[k][1] + ZONES[z][1], ic: z + '-' + k, r }), gem = (id, r) => ({ n: UPS.find(u => u.id === id).n, ic: id, r });
+const tenth = v => ['', '一', '兩', '三'][v / 10] + '成';
 const PAGES = [
-  { id: 'lulu', n: '嚕嚕', ic: 'lulu', r: '連續好評的小費變兩倍', s: [{ n: '揮手嚕嚕', ic: 'l-wave', r: 0 }, { n: '坐好嚕嚕', ic: 'l-sit', r: 0 }, { n: '委屈嚕嚕', ic: 'l-sad', r: 0 }, { n: '生氣嚕嚕', ic: 'roar', r: 1 }, { n: '跳跳嚕嚕', ic: 'dance', r: 1 }, { n: '傳說店長嚕嚕', ic: 'l-boss', r: 2 }] },
-  { id: 'washi', n: '紙膠帶', ic: '0-0', r: '紙膠帶每卷多賣 $10', s: [ware(0, 4, 0), ware(0, 3, 0), ware(0, 5, 0), ware(0, 1, 1), ware(0, 2, 1), ware(0, 0, 2)] },
-  { id: 'stamp', n: '印章', ic: '2-0', r: '印章每個多賣 $20', s: [ware(2, 3, 0), ware(2, 4, 0), ware(2, 5, 0), ware(2, 1, 1), ware(2, 2, 1), ware(2, 0, 2)] },
-  { id: 'sticker', n: '貼紙', ic: '1-1', r: '拆到重複的，貼紙點多一倍', s: [ware(1, 5, 0), ware(1, 4, 0), ware(1, 3, 0), ware(1, 2, 1), ware(1, 0, 1), ware(1, 1, 2)] },
-  { id: 'card', n: '明信片', ic: '3-4', r: '客人的心意多一半', s: [ware(3, 1, 0), ware(3, 2, 0), ware(3, 3, 0), ware(3, 5, 1), ware(3, 4, 1), ware(3, 0, 2)] },
-  { id: 'note', n: '筆記本', ic: '4-0', r: '筆記本每本多賣 $20', s: [ware(4, 5, 0), ware(4, 0, 0), ware(4, 4, 0), ware(4, 3, 1), ware(4, 1, 1), ware(4, 2, 2)] },
-  { id: 'out', n: '帶出門', ic: '6-0', r: '每天多 1 位客人', s: [ware(6, 3, 0), ware(7, 4, 0), ware(6, 5, 0), ware(7, 1, 1), ware(6, 2, 1), ware(7, 0, 2)] },
-  { id: 'shop', n: '店裡的寶貝', ic: 'u_maneki', r: '客人的耐心多兩成', s: [gem('u_flower', 0), gem('u_fan', 0), gem('u_tiger', 0), gem('u_gacha', 1), gem('u_desk', 1), gem('u_maneki', 2)] },
-  { id: 'bad', n: '奧客圖鑑', ic: 'b-mess', r: '每趕走一個奧客，拿 $50 感謝金', s: [
+  { id: 'lulu', n: '嚕嚕', ic: 'lulu', l: '嚕嚕跑得快', u: tenth, v: [10, 20, 30], s: [{ n: '揮手嚕嚕', ic: 'l-wave', r: 0 }, { n: '坐好嚕嚕', ic: 'l-sit', r: 0 }, { n: '委屈嚕嚕', ic: 'l-sad', r: 0 }, { n: '生氣嚕嚕', ic: 'roar', r: 1 }, { n: '跳跳嚕嚕', ic: 'dance', r: 1 }, { n: '傳說店長嚕嚕', ic: 'l-boss', r: 2 }] },
+  { id: 'washi', n: '紙膠帶', ic: '0-0', l: '紙膠帶每卷多賣', u: cash, v: [10, 20, 30], s: [ware(0, 4, 0), ware(0, 3, 0), ware(0, 5, 0), ware(0, 1, 1), ware(0, 2, 1), ware(0, 0, 2)] },
+  { id: 'stamp', n: '印章', ic: '2-0', l: '印章每個多賣', u: cash, v: [20, 40, 60], s: [ware(2, 3, 0), ware(2, 4, 0), ware(2, 5, 0), ware(2, 1, 1), ware(2, 2, 1), ware(2, 0, 2)] },
+  { id: 'sticker', n: '貼紙', ic: '1-1', l: '貼紙每張多賣', u: cash, v: [10, 20, 30], s: [ware(1, 5, 0), ware(1, 4, 0), ware(1, 3, 0), ware(1, 2, 1), ware(1, 0, 1), ware(1, 1, 2)] },
+  { id: 'card', n: '明信片', ic: '3-4', l: '明信片每張多賣', u: cash, v: [10, 20, 30], s: [ware(3, 1, 0), ware(3, 2, 0), ware(3, 3, 0), ware(3, 5, 1), ware(3, 4, 1), ware(3, 0, 2)] },
+  { id: 'note', n: '筆記本', ic: '4-0', l: '筆記本每本多賣', u: cash, v: [20, 50, 80], s: [ware(4, 5, 0), ware(4, 0, 0), ware(4, 4, 0), ware(4, 3, 1), ware(4, 1, 1), ware(4, 2, 2)] },
+  { id: 'out', n: '布包和馬克杯', ic: '6-0', l: '布包、馬克杯多賣', u: cash, v: [40, 80, 120], s: [ware(6, 3, 0), ware(7, 4, 0), ware(6, 5, 0), ware(7, 1, 1), ware(6, 2, 1), ware(7, 0, 2)] },
+  { id: 'shop', n: '店裡的寶貝', ic: 'u_maneki', l: '客人的耐心多', u: tenth, v: [10, 20, 30], s: [gem('u_flower', 0), gem('u_fan', 0), gem('u_tiger', 0), gem('u_gacha', 1), gem('u_desk', 1), gem('u_maneki', 2)] },
+  { id: 'bad', n: '奧客圖鑑', ic: 'b-mess', l: '每趕走一個奧客拿', u: cash, v: [30, 60, 100], t: [2, 4, 7], s: [
     { n: '亂丟東西', k: 'mess', c: 3, ic: 'b-mess', q: '架上的東西都被翻過一遍，最後什麼也沒買。' }, { n: '插隊', k: 'cut', c: 3, ic: 'b-cut', q: '「我只是站在這裡看風景。」' }, { n: '殺價', k: 'hag', c: 3, ic: 'b-hag', q: '什麼都要半價，連袋子也要。' }, { n: '大吵大鬧', k: 'rage', c: 3, ic: 'b-rage', q: '等太久就會變成這樣。下次早點過去幫忙。' }, { n: '不管小孩', k: 'kid', c: 3, ic: 'kid', q: '「他還小嘛。」' }, { n: '坐著不走', k: 'read', c: 2, ic: 'b-read', q: '看完三本書了，地板還是溫的。第二輪才會來。' }, { n: '一直試寫', k: 'pen', c: 2, ic: 'b-pen', q: '寫滿一整本，全部都是「永」。第二輪才會來。' }] },
-  { id: 'fans', n: '熟客', ic: 'fan-0', r: '每天開店，熟客一起送來 $200', s: FANS.map((f, i) => ({ n: LOOKS[i].n + f.n, ic: 'fan-' + i })) }];
+  { id: 'fans', n: '熟客', ic: 'fan-0', l: '熟客每天送來', u: cash, v: [100, 300, 600], t: [1, 3, 8], s: FANS.map((f, i) => ({ n: LOOKS[i].n + f.n, ic: 'fan-' + i })) }];
 const BAD = PAGES.findIndex(p => p.id === 'bad'), FANP = BAD + 1, POOL = [[], [], []]; PAGES.forEach((p, a) => p.s.forEach((s, i) => { s.id = p.id + '-' + i; s.p = a; if (s.r !== undefined) POOL[s.r].push(s); }));
 const badN = k => (S.bad6 || {})[k] || 0, owns = s => s.k ? badN(s.k) >= s.c : s.r === undefined ? flv(+s.id.split('-')[1]) > 4 : !!(S.alb || {})[s.id];
-let pageOk = {}; const page = id => !!pageOk[id]; // 常常會問，所以先算好
-function joyCount() { PAGES.forEach(p => { pageOk[p.id] = p.s.every(owns); }); }
+let pageLv = {}; const page = id => pageLv[id] || 0, tierOf = p => p.t || [2, 4, 6], unit = (p, k) => (p.u === cash ? ' ' : '') + p.u(p.v[k]), perkAt = (p, k) => p.l + unit(p, k); // 第幾級。常常會問，所以先算好
+const boon = id => { const l = page(id); return l ? PAGES.find(p => p.id === id).v[l - 1] : 0; };
+function joyCount() { PAGES.forEach(p => { const n = p.s.filter(owns).length; pageLv[p.id] = tierOf(p).filter(t => n >= t).length; }); }
+/* 再幾張有下一個好處 */
+const nextTier = p => { const l = page(p.id); return l > 2 ? null : { need: tierOf(p)[l] - p.s.filter(owns).length, k: l }; };
 const albGot = () => PAGES.reduce((a, p) => a + p.s.filter(owns).length, 0), ALL = PAGES.reduce((a, p) => a + p.s.length, 0);
-/* 拿到新的一張之後：這一頁滿了嗎 */
-function pageDone(a) { const p = PAGES[a], was = page(p.id); joyCount(); if (!was && page(p.id)) { reprice(); return true; } return false; }
+/* 拿到新的一張之後：這一頁升級了嗎 */
+function pageDone(a) { const p = PAGES[a], was = page(p.id); joyCount(); if (page(p.id) > was) { reprice(); return true; } return false; }
+const upText = p => `「${p.n}」收集到 ${tierOf(p)[page(p.id) - 1]} 張！從現在起，${perkAt(p, page(p.id) - 1)}`;
 
 /* ---- 趕走奧客 ---- */
 function caught(k) {
-  if (S.vent) return; const v = (page('bad') ? 50 : 0) + (k === 'kid' ? 0 : lk('hunt')); if (v) after(0.5, () => { tipIn(v, P); Snd.coin(); });
+  if (S.vent) return; const b = boon('bad'), h = k === 'kid' ? 0 : lk('hunt'); if (b + h) after(0.5, () => { tipIn(b + h, P); D.alb = (D.alb || 0) + b; D.lkE = (D.lkE || 0) + h; Snd.coin(); });
   const i = PAGES[BAD].s.findIndex(s => s.k === k); if (i < 0) return; S.bad6[k] = badN(k) + 1; if (S.bad6[k] === PAGES[BAD].s[i].c) { S.mail.push(['b', i]); if (pageDone(BAD)) S.mail.push(['p', BAD]); }
 }
 
@@ -40,7 +46,7 @@ function faces() {
 }
 
 /* ---- 貼紙包 ---- */
-let opened = null; const dup = s => (s.r * s.r + 1) * (page('sticker') ? 2 : 1);
+let opened = null; const dup = s => s.r * s.r + 1;
 function drawThree() {
   const o = [], one = r => any(POOL[r].filter(s => !o.includes(s)));
   for (let i = 0; i < 3; i++) o.push(one(!S.first && i === 2 ? 1 : R2() < 0.03 ? 2 : R2() < 0.175 ? 1 : 0)); S.first = 1; return o;
@@ -55,7 +61,7 @@ function tear() {
 }
 function flip(i) {
   const c = opened && opened.c && opened.c[i], e = $('packw').children[i]; if (!c || c.up) return; c.up = 1; e.classList.add('up'); if (!c.old) e.classList.add('nw'); e.setAttribute('aria-label', `${c.s.n}，${c.old ? '已經有了' : '新的'}`); snd('flip', () => Snd.paper()); setTimeout(() => { snd('sticker', () => c.s.r > 1 ? Snd.cheer() : c.s.r ? Snd.find() : c.old ? 0 : Snd.pop(), c.s.r); if (c.s.r > 1) Snd.play('bark2', 0.6); }, 180);
-  if (opened.c.every(q => q.up)) { const f = opened.c.find(q => q.end); $('packt').textContent = f ? `「${PAGES[f.s.p].n}」這一頁集滿了！從現在起，${PAGES[f.s.p].r}` : `收集冊 ${albGot()}／${ALL}，貼紙點 ${S.dust}`; if (f) setTimeout(() => snd('page', () => Snd.cheer()), 500); $('packgo').textContent = S.packs ? `再拆一包（剩 ${S.packs}）` : '收進收集冊'; $('packgo').disabled = false; $('packgo').focus({ preventScroll: true }); }
+  if (opened.c.every(q => q.up)) { const f = opened.c.find(q => q.end), ups = [...new Set(opened.c.filter(q => q.end).map(q => PAGES[q.s.p]))], near = opened.c.filter(q => !q.old).map(q => PAGES[q.s.p]).filter(nextTier).sort((a, b) => nextTier(a).need - nextTier(b).need)[0]; $('packt').textContent = f ? ups.map(upText).join('。') : near ? `「${near.n}」再 ${nextTier(near).need} 張：${perkAt(near, nextTier(near).k)}` : `收集冊 ${albGot()}／${ALL}，貼紙點 ${S.dust}`; if (f) setTimeout(() => snd('page', () => Snd.cheer()), 500); $('packgo').textContent = S.packs ? `再拆一包（剩 ${S.packs}）` : '收進收集冊'; $('packgo').disabled = false; $('packgo').focus({ preventScroll: true }); }
 }
 function packGo() { if (!opened) return; if (!opened.c) return tear(); if (!$('packw').querySelector('.cd')) return; if (opened.c.some(q => !q.up)) { const o = opened; $('packgo').disabled = true; o.c.forEach((_, i) => setTimeout(() => opened === o && flip(i), calm ? 0 : i * 260)); return; } /* 翻完才能按，連點也不會翻到下一包 */ const t = opened.then; Snd.pop(); if (S.packs) return openPack(t); opened = null; t(); }
 function packNo() { if (!opened || opened.c) return; const t = opened.then; S.keep = 1; opened = null; Snd.back(); t(); }
@@ -67,20 +73,27 @@ const packArt = (() => { const c = []; return n => c[n] || (c[n] = cv(300, 400, 
 }).toDataURL()); })();
 
 /* ---- 收集冊 ---- */
-let bookP = 0, bookS = -1, bookB = 'prep';
+let bookP = -1, bookS = -1, bookB = 'prep'; // bookP：-1 是總表，0 以上是哪一頁
 /* 收集冊和熟客名單可以從開店前或選單打開，關掉要回到原本的地方 */
 function bookFrom() { if (S.st === 'prep' || S.st === 'menu') bookB = S.st; }
-function bookBack() { Snd.back(); if (S.st === 'fans' && fanSel >= 0) { fanSel = -1; return drawFans(); } S.st = bookB; ui(S.st); if (S.st === 'prep') drawPrep(); joyBtns(); }
+function bookBack() { Snd.back(); if (S.st === 'fans' && fanSel >= 0) { fanSel = -1; return drawFans(); } if (S.st === 'album' && bookP >= 0) { bookP = bookS = -1; return drawAlbum(); } S.st = bookB; ui(S.st); if (S.st === 'prep') drawPrep(); joyBtns(); }
 const PRICE_ = [15, 40, 100];
-function openAlbum() { bookFrom(); faces(); S.st = 'album'; bookS = -1; drawAlbum(); ui('album'); Snd.paper(); $('albx').focus({ preventScroll: true }); }
-function drawAlbum() {
-  const p = PAGES[bookP], n = p.s.filter(owns).length, s = p.s[bookS]; $('albn').textContent = `${albGot()}／${ALL}`; $('albt').innerHTML = PAGES.map((q, i) => `<button role="tab" data-p="${i}" aria-selected="${i === bookP}" aria-label="${q.n}"${page(q.id) ? ' class="ok"' : ''}><img src="${icons[q.ic]}" alt=""></button>`).join('');
-  $('albr').innerHTML = `<b>${p.n}　${n}／${p.s.length}</b>${page(p.id) ? '集滿了：' : '集滿之後：'}${p.r}`; $('albr').classList.toggle('ok', page(p.id));
-  $('albg').classList.toggle('w', p.s.length > 6); $('albg').innerHTML = p.s.map((q, i) => { const o = owns(q); return `<button data-s="${i}" class="st r${q.r || 0}${o ? ' own' : ''}${i === bookS ? ' sel' : ''}" aria-label="${o || q.k ? q.n : '還沒有的貼紙'}"><img src="${icons[q.ic]}" alt=""><b>${o || q.k || p.id === 'fans' ? q.n : '？？？'}</b>${q.k && !o ? `<em>${badN(q.k)}／${q.c}</em>` : ''}</button>`; }).join('');
-  let t = '點一張貼紙看看', b = ''; if (s) { const o = owns(s), c = PRICE_[s.r]; if (s.k) t = o ? s.q : `趕走 ${s.c} 次就會有，現在 ${badN(s.k)} 次。` + (['read', 'pen'].includes(s.k) ? '第二輪才會來。' : ''); else if (s.r === undefined) t = o ? '一輩子的熟客' : '五顆心都滿了就會有'; else if (o) t = ['普通', '閃卡', '隱藏版'][s.r] + '，已經收進來了'; else { t = `${['普通', '閃卡', '隱藏版'][s.r]}。拆貼紙包會拿到，也可以用貼紙點換。`; b = `<button class="btn sm" id="albswap"${S.dust >= c ? '' : ' disabled'}>${S.dust >= c ? `用 ${c} 點換` : `還差 ${c - S.dust} 點`}</button>`; } }
-  $('albd').innerHTML = `<p>${t}</p>${b}`; $('albm').textContent = `貼紙點 ${S.dust}。拆到重複的貼紙會變成點數`; $('albp').hidden = !(S.packs > 0 && bookB === 'prep'); $('albp').textContent = `拆貼紙包（${S.packs}）`;
+function openAlbum() { bookFrom(); faces(); S.st = 'album'; bookP = bookS = -1; drawAlbum(); ui('album'); Snd.paper(); $('albx').focus({ preventScroll: true }); }
+/* 總表：每一頁現在有什麼好處，再幾張有下一個 */
+function drawPerks() {
+  const y = S.albY || 0; $('albh').textContent = '收集冊'; $('albk').hidden = true; $('albt').hidden = $('albd').hidden = true; $('albr').innerHTML = `<b>貼紙收進來，店就會變強</b>同一種集到 2 張開始有用，一直有效。${y ? `昨天幫你多賺了 <u>${cash(y)}</u>。` : ''}`;
+  $('albg').className = 'ls'; $('albg').innerHTML = PAGES.map((p, i) => { const l = page(p.id), n = p.s.filter(owns).length, x = nextTier(p); return `<button data-go="${i}" class="pk${l ? ' on' : ''}"><img src="${icons[p.ic]}" alt=""><span><b>${l ? perkAt(p, l - 1) : p.l + '…'}</b><small>${x ? `再 ${x.need} ${p.id === 'fans' ? '位' : '張'}${l ? '變' : '就有'}${unit(p, x.k)}` : '已經是最高級'}</small></span><i>${n}／${p.s.length}</i></button>`; }).join('');
+  $('albm').textContent = `貼紙點 ${S.dust}。點一種進去看，也可以用點數換`;
 }
-function swap() { const s = PAGES[bookP].s[bookS]; if (!s || s.r === undefined || owns(s) || S.dust < PRICE_[s.r]) return; S.dust -= PRICE_[s.r]; S.alb[s.id] = 1; const f = pageDone(s.p); if (bookB === 'prep') save(); /* 開店開到一半不要存 */ snd('sticker', () => Snd.find(), s.r); drawAlbum(); if (f) { snd('page', () => Snd.cheer()); toast(`「${PAGES[s.p].n}」集滿了！從現在起，${PAGES[s.p].r}`, 3600); } }
+function drawAlbum() {
+  $('albn').textContent = `${albGot()}／${ALL}`; $('albp').hidden = !(S.packs > 0 && bookB === 'prep'); $('albp').textContent = `拆貼紙包（${S.packs}）`; if (bookP < 0) return drawPerks();
+  const p = PAGES[bookP], n = p.s.filter(owns).length, s = p.s[bookS], l = page(p.id); $('albh').textContent = '收集冊'; $('albk').hidden = $('albt').hidden = $('albd').hidden = false; $('albt').innerHTML = PAGES.map((q, i) => `<button role="tab" data-p="${i}" aria-selected="${i === bookP}" aria-label="${q.n}"${page(q.id) > 2 ? ' class="ok"' : ''}><img src="${icons[q.ic]}" alt=""></button>`).join('');
+  $('albr').innerHTML = `<b>${p.n}　${n}／${p.s.length}</b>${p.l}<span class="tr">${p.v.map((v, k) => `<span${k < l ? ' class="on"' : ''}>${tierOf(p)[k]} ${p.id === 'fans' ? '位' : '張'}<b>${p.u(v)}</b></span>`).join('')}</span>`;
+  $('albg').className = p.s.length > 6 ? 'w' : ''; $('albg').innerHTML = p.s.map((q, i) => { const o = owns(q); return `<button data-s="${i}" class="st r${q.r || 0}${o ? ' own' : ''}${i === bookS ? ' sel' : ''}" aria-label="${o || q.k ? q.n : '還沒有的貼紙'}"><img src="${icons[q.ic]}" alt=""><b>${o || q.k || p.id === 'fans' ? q.n : '？？？'}</b>${q.k && !o ? `<em>${badN(q.k)}／${q.c}</em>` : ''}</button>`; }).join('');
+  let t = '點一張貼紙看看', b = ''; if (s) { const o = owns(s), c = PRICE_[s.r]; if (s.k) t = o ? s.q : `趕走 ${s.c} 次就會有，現在 ${badN(s.k)} 次。` + (['read', 'pen'].includes(s.k) ? '第二輪才會來。' : ''); else if (s.r === undefined) t = o ? '一輩子的熟客' : '五顆心都滿了就會有'; else if (o) t = ['普通', '閃卡', '隱藏版'][s.r] + '，已經收進來了'; else { t = `${['普通', '閃卡', '隱藏版'][s.r]}。拆貼紙包會拿到，也可以用貼紙點換。`; b = `<button class="btn sm" id="albswap"${S.dust >= c ? '' : ' disabled'}>${S.dust >= c ? `用 ${c} 點換` : `還差 ${c - S.dust} 點`}</button>`; } }
+  $('albd').innerHTML = `<p>${t}</p>${b}`; $('albm').textContent = `貼紙點 ${S.dust}。拆到重複的貼紙會變成點數`;
+}
+function swap() { const s = PAGES[bookP].s[bookS]; if (!s || s.r === undefined || owns(s) || S.dust < PRICE_[s.r]) return; S.dust -= PRICE_[s.r]; S.alb[s.id] = 1; const f = pageDone(s.p); if (bookB === 'prep') save(); /* 開店開到一半不要存 */ snd('sticker', () => Snd.find(), s.r); drawAlbum(); if (f) { snd('page', () => Snd.cheer()); toast(upText(PAGES[s.p]), 3600); } }
 /* 開店前的兩個小按鈕 */
 function joyBtns() { $('albbn').textContent = `${albGot()}／${ALL}`; $('albb').classList.toggle('new', S.packs > 0); }
 
@@ -89,6 +102,6 @@ function joyBtns() { $('albbn').textContent = `${albGot()}／${ALL}`; $('albb').
   const on = (i, f) => $(i).addEventListener('click', f), pick = (i, a, f) => $(i).addEventListener('click', e => { const b = e.target.closest(`[data-${a}]`); if (b) f(b.dataset[a]); });
   pick('luckg', 'l', pickLuck); on('mailgo', () => { Snd.pop(); closeMail(); }); on('packgo', packGo); on('packno', packNo); $('packw').addEventListener('click', e => { if (e.target.closest('#packb')) return tear(); const b = e.target.closest('[data-c]'); if (b) flip(+b.dataset.c); });
   for (const i of ['albb', 'albm2']) on(i, () => { Snd.pop(); openAlbum(); }); for (const i of ['fanb', 'fanm2']) on(i, () => { Snd.pop(); openFans(); }); on('albx', bookBack); on('fanx', () => { fanSel = -1; bookBack(); }); on('fanback', bookBack);
-  pick('albt', 'p', i => { bookP = +i; bookS = -1; Snd.paper(); drawAlbum(); }); pick('albg', 's', i => { bookS = +i; Snd.pop(); drawAlbum(); }); $('albd').addEventListener('click', e => { if (e.target.closest('#albswap')) swap(); }); on('albp', () => { Snd.pop(); openPack(() => { S.keep = 0; S.st = bookB = 'prep'; ui('prep'); drawPrep(); openAlbum(); }); }); pick('fanl', 'f', i => { fanSel = +i; Snd.paper(); drawFans(); });
+  pick('albt', 'p', i => { bookP = +i; bookS = -1; Snd.paper(); drawAlbum(); }); on('albk', bookBack); pick('albg', 'go', i => { bookP = +i; bookS = -1; Snd.paper(); drawAlbum(); $('albg').scrollTop = 0; }); pick('albg', 's', i => { bookS = +i; Snd.pop(); drawAlbum(); }); $('albd').addEventListener('click', e => { if (e.target.closest('#albswap')) swap(); }); on('albp', () => { Snd.pop(); openPack(() => { S.keep = 0; S.st = bookB = 'prep'; ui('prep'); drawPrep(); openAlbum(); }); }); pick('fanl', 'f', i => { fanSel = +i; Snd.paper(); drawFans(); });
   addEventListener('keydown', e => { if (e.code === 'Escape' && ['album', 'fans'].includes(S.st)) { e.stopImmediatePropagation(); bookBack(); } }, true);
 }

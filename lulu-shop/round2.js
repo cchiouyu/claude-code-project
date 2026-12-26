@@ -14,7 +14,7 @@ const GOALS2 = [
   { t: '蓋章連續 3 次正中間', v: () => S.streak || 0, n: 3, s: () => '沒蓋正就重算，可以跨天' },
   { t: '一整天找錢都沒找錯', end: 1, no: () => D.bad, v: () => D.bad ? 0 : D.chg || 0, n: 3, s: () => D.bad ? `今天找錯 ${D.bad} 次，明天再挑戰` : '找多找少都算錯，至少要找 3 次' },
   { t: '一整天沒有客人氣走', end: 1, no: () => D.left, v: () => D.left ? 0 : D.served || 0, n: 10, s: () => D.left ? `今天氣走 ${D.left} 位，明天再挑戰` : '至少要結帳 10 位' },
-  { t: '一天收進 $7,000', v: () => D.in || 0, n: 7000, f: v => cash(v) },
+  { t: '一天收進 $9,000', v: () => D.in || 0, n: 9000, f: v => cash(v) },
   { t: '店裡 16 樣東西買齊', v: () => S.ups.length, n: 16 }];
 const goalSet = () => S.over ? GOALS2 : GOALS, goalGot = () => S.over ? S.gold : S.signs;
 const goalNote = g => g.no && g.no() ? '今天沒過' : goalV(g);
