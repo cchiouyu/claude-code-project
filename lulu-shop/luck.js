@@ -16,27 +16,27 @@ function joyFix() { const d = joy0(); for (const k in d) if (S[k] == null) S[k] 
    n 客人多幾位，w 耐心乘幾倍，z 哪幾種賣得好，price 每件多賣多少，zp 某一種多賣多少，cost 進貨打幾折，
    rep 口碑漲幾倍，rude 多幾個奧客，hunt 趕走奧客的賞金，tip 又快又準的小費，jig 一起跳舞給多少，mop 清一處給多少，dirt 多髒幾處，love 心意幾倍，pack 多幾包貼紙 */
 const LUCK = [
-  { id: 'flyer', n: '發傳單', ic: '3-3', g: '多 4 位客人', b: '客人比較急，耐心少兩成', add: 4, w: 0.8 },
+  { id: 'flyer', n: '發傳單', ic: '3-3', g: '多 3 位客人', b: '客人比較急，耐心少兩成', add: 3, w: 0.8 },
   { id: 'slow', n: '慢慢逛', ic: 'u_fan', g: '客人的耐心多一半', b: '少 2 位客人', add: -2, w: 1.5 },
-  { id: 'wrap', n: '漂亮包裝', ic: '4-4', g: '每件多賣 $20', b: '客人比較急，耐心少兩成', price: 20, w: 0.8 },
-  { id: 'whole', n: '批發日', ic: 'u_ladder', g: '今天進貨全部半價', cost: 0.5 },
+  { id: 'wrap', n: '漂亮包裝', ic: '4-4', g: '每件多賣 $10', b: '客人比較急，耐心少兩成', price: 10, w: 0.8 },
+  { id: 'whole', n: '批發日', ic: 'u_ladder', g: '今天進貨全部打七折', cost: 0.7 },
   { id: 'hunt', n: '抓奧客', ic: 'roar', g: '趕走一個奧客，賞 $120', b: '奧客多 2 個', rude: 2, hunt: 120 },
-  { id: 'tip', n: '小費罐', ic: 'u_maneki', g: '結帳又快又準，多拿 $40', tip: 40 },
-  { id: 'dance', n: '跳舞日', ic: 'dance', g: '跟著跳舞的客人，每位給 $40', jig: 40 },
-  { id: 'clean', n: '大掃除', ic: 'mop', g: '清乾淨一處，拿 $60', b: '地板多髒 3 處', mop: 60, dirt: 3 },
+  { id: 'tip', n: '小費罐', ic: 'u_maneki', g: '結帳又快又準，多拿 $30', tip: 30 },
+  { id: 'dance', n: '跳舞日', ic: 'dance', g: '跟著跳舞的客人，每位給 $30', jig: 30 },
+  { id: 'clean', n: '大掃除', ic: 'mop', g: '清乾淨一處，拿 $40', b: '地板多髒 3 處', mop: 40, dirt: 3 },
   { id: 'love', n: '熟客日', ic: 'fan-0', g: '客人的心意加倍', love: 2 },
   { id: 'pack', n: '貼紙日', ic: '1-0', g: '打烊多拿 1 包貼紙', b: '少 2 位客人', add: -2, pack: 1 },
-  { id: 'washi', n: '紙膠帶祭', ic: '0-2', g: '紙膠帶賣得特別好，每卷多賣 $30', z: [0], zp: { 0: 30 } },
-  { id: 'stamps', n: '蓋章活動', ic: '2-0', g: '印章賣得特別好，每個多賣 $30', z: [2], zp: { 2: 30 } },
+  { id: 'washi', n: '紙膠帶祭', ic: '0-2', g: '紙膠帶賣得特別好，每卷多賣 $20', z: [0], zp: { 0: 20 } },
+  { id: 'stamps', n: '蓋章活動', ic: '2-0', g: '印章賣得特別好，每個多賣 $20', z: [2], zp: { 2: 20 } },
   { id: 'smile', n: '笑一個', ic: 'lulu', g: '口碑漲得快一倍', b: '每件少賣 $10', rep: 2, price: -10 }];
 const luckOf = () => (!S.vent && S.luckDay === S.day && LUCK.find(l => l.id === S.luck)) || {}, lk = (k, d = 0) => luckOf()[k] ?? d;
 /* 客人多幾位：早上選的，加上收集冊的好處 */
-const joyN = () => S.vent ? 0 : lk('add') + (page('out') ? 2 : 0);
+const joyN = () => S.vent ? 0 : lk('add') + (page('out') ? 1 : 0);
 /* 耐心和熱賣的東西，疊在當天的天氣活動上面 */
 for (const k in EVS) { const { w = 1, z = [] } = EVS[k]; Object.defineProperties(EVS[k], { w: { get: () => S.vent ? w : w * lk('w', 1) * (page('shop') ? 1.2 : 1) }, z: { get: () => z.concat(lk('z', [])) } }); }
 /* 售價和進價：原價加上今天的主意和收集冊的好處。永遠是 10 的倍數，才好找錢 */
 const BASE = { p: PRICE.slice(), c: COST.slice() };
-function reprice() { const l = luckOf(), up = { 0: page('washi') ? 20 : 0, 2: page('stamp') ? 40 : 0, 4: page('note') ? 50 : 0 }; BASE.p.forEach((p, z) => { PRICE[z] = Math.max(10, p + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)); COST[z] = Math.round(BASE.c[z] * (l.cost || 1)); }); }
+function reprice() { const l = luckOf(), up = { 0: page('washi') ? 10 : 0, 2: page('stamp') ? 20 : 0, 4: page('note') ? 20 : 0 }; BASE.p.forEach((p, z) => { PRICE[z] = Math.max(10, p + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)); COST[z] = Math.round(BASE.c[z] * (l.cost || 1)); }); }
 /* 開店前：先選今天的主意，選好才進貨。go：接著要做的事 */
 let luckGo = null;
 function morning(go) {
@@ -54,7 +54,7 @@ function joyOpen() {
   const l = luckOf(); D.lk = l.id; D.tip = 0; D.pk = 0; seen = { D, left: 0, jig: 0, mop: 0 };
   for (let i = 0; i < (l.rude || 0); i++) arr.push({ t: S.len * (0.22 + 0.36 * i + R2() * 0.14), i: 99, rk: any(['mess', 'cut']) }); arr.sort((a, b) => a.t - b.t);
   shuffle(Array.from({ length: D.n }, (_, i) => i).filter(i => i && !D.plan[i])).slice(0, l.dirt || 0).forEach(i => { D.plan[i] = any(['mud', 'drink', 'paper']); });
-  if (page('fans') && S.fansD !== S.day) { S.fansD = S.day; earn(300); D.tip += 300; }
+  if (page('fans') && S.fansD !== S.day) { S.fansD = S.day; earn(200); D.tip += 200; }
 }
 const tipIn = (v, at) => { earn(v); D.tip = (D.tip || 0) + v; at && pow({ x: at.x, y: 1.3, z: at.z }, '+' + cash(v)); };
 
@@ -62,7 +62,7 @@ const tipIn = (v, at) => { earn(v); D.tip = (D.tip || 0) + v; at && pow({ x: at.
 function joyPaid(c, fast, bad) {
   like(c, c.cart.some(i => FANS[c.ci] && i.z === FANS[c.ci].z) ? 3 : 2); let m = ''; if (fast && lk('tip')) { tipIn(lk('tip')); m = `小費 +${cash(lk('tip'))}`; } if (bad) return comboOff(), m; if (c.warn) return m;
   S.combo++; S.cbest = Math.max(S.cbest, S.combo); D.cmax = Math.max(D.cmax || 0, S.combo); if (S.combo % 5) return snd('combo', null, S.combo), m;
-  const v = Math.min(150, S.combo * 10) * (page('lulu') ? 2 : 1), k = S.combo % 20 === 0; tipIn(v); if (k) { S.packs++; D.pk = (D.pk || 0) + 1; } after(0.3, () => { snd('combo', () => Snd.cheer(), S.combo); toast(`連續好評 ${S.combo} 位！小費 ${cash(v)}` + (k ? '，再多一包貼紙' : ''), 3000); }); return m;
+  const v = Math.min(100, S.combo * 4) * (page('lulu') ? 2 : 1), k = S.combo % 20 === 0; tipIn(v); if (k) { S.packs++; D.pk = (D.pk || 0) + 1; } after(0.3, () => { snd('combo', () => Snd.cheer(), S.combo); toast(`連續好評 ${S.combo} 位！小費 ${cash(v)}` + (k ? '，再多一包貼紙' : ''), 3000); }); return m;
 }
 function comboOff() { if (S.combo > 2) { const e = $('combo'); e.classList.remove('off'); void e.offsetWidth; e.classList.add('off'); snd('comboBreak'); } S.combo = 0; }
 function comboUI() {

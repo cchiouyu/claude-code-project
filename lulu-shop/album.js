@@ -6,16 +6,16 @@
 const ware = (z, k, r) => ({ n: KINDS[k][1] + ZONES[z][1], ic: z + '-' + k, r }), gem = (id, r) => ({ n: UPS.find(u => u.id === id).n, ic: id, r });
 const PAGES = [
   { id: 'lulu', n: '嚕嚕', ic: 'lulu', r: '連續好評的小費變兩倍', s: [{ n: '揮手嚕嚕', ic: 'l-wave', r: 0 }, { n: '坐好嚕嚕', ic: 'l-sit', r: 0 }, { n: '委屈嚕嚕', ic: 'l-sad', r: 0 }, { n: '生氣嚕嚕', ic: 'roar', r: 1 }, { n: '跳跳嚕嚕', ic: 'dance', r: 1 }, { n: '傳說店長嚕嚕', ic: 'l-boss', r: 2 }] },
-  { id: 'washi', n: '紙膠帶', ic: '0-0', r: '紙膠帶每卷多賣 $20', s: [ware(0, 4, 0), ware(0, 3, 0), ware(0, 5, 0), ware(0, 1, 1), ware(0, 2, 1), ware(0, 0, 2)] },
-  { id: 'stamp', n: '印章', ic: '2-0', r: '印章每個多賣 $40', s: [ware(2, 3, 0), ware(2, 4, 0), ware(2, 5, 0), ware(2, 1, 1), ware(2, 2, 1), ware(2, 0, 2)] },
+  { id: 'washi', n: '紙膠帶', ic: '0-0', r: '紙膠帶每卷多賣 $10', s: [ware(0, 4, 0), ware(0, 3, 0), ware(0, 5, 0), ware(0, 1, 1), ware(0, 2, 1), ware(0, 0, 2)] },
+  { id: 'stamp', n: '印章', ic: '2-0', r: '印章每個多賣 $20', s: [ware(2, 3, 0), ware(2, 4, 0), ware(2, 5, 0), ware(2, 1, 1), ware(2, 2, 1), ware(2, 0, 2)] },
   { id: 'sticker', n: '貼紙', ic: '1-1', r: '拆到重複的，貼紙點多一倍', s: [ware(1, 5, 0), ware(1, 4, 0), ware(1, 3, 0), ware(1, 2, 1), ware(1, 0, 1), ware(1, 1, 2)] },
   { id: 'card', n: '明信片', ic: '3-4', r: '客人的心意多一半', s: [ware(3, 1, 0), ware(3, 2, 0), ware(3, 3, 0), ware(3, 5, 1), ware(3, 4, 1), ware(3, 0, 2)] },
-  { id: 'note', n: '筆記本', ic: '4-0', r: '筆記本每本多賣 $50', s: [ware(4, 5, 0), ware(4, 0, 0), ware(4, 4, 0), ware(4, 3, 1), ware(4, 1, 1), ware(4, 2, 2)] },
-  { id: 'out', n: '帶出門', ic: '6-0', r: '每天多 2 位客人', s: [ware(6, 3, 0), ware(7, 4, 0), ware(6, 5, 0), ware(7, 1, 1), ware(6, 2, 1), ware(7, 0, 2)] },
+  { id: 'note', n: '筆記本', ic: '4-0', r: '筆記本每本多賣 $20', s: [ware(4, 5, 0), ware(4, 0, 0), ware(4, 4, 0), ware(4, 3, 1), ware(4, 1, 1), ware(4, 2, 2)] },
+  { id: 'out', n: '帶出門', ic: '6-0', r: '每天多 1 位客人', s: [ware(6, 3, 0), ware(7, 4, 0), ware(6, 5, 0), ware(7, 1, 1), ware(6, 2, 1), ware(7, 0, 2)] },
   { id: 'shop', n: '店裡的寶貝', ic: 'u_maneki', r: '客人的耐心多兩成', s: [gem('u_flower', 0), gem('u_fan', 0), gem('u_tiger', 0), gem('u_gacha', 1), gem('u_desk', 1), gem('u_maneki', 2)] },
   { id: 'bad', n: '奧客圖鑑', ic: 'b-mess', r: '每趕走一個奧客，拿 $50 感謝金', s: [
     { n: '亂丟東西', k: 'mess', c: 3, ic: 'b-mess', q: '架上的東西都被翻過一遍，最後什麼也沒買。' }, { n: '插隊', k: 'cut', c: 3, ic: 'b-cut', q: '「我只是站在這裡看風景。」' }, { n: '殺價', k: 'hag', c: 3, ic: 'b-hag', q: '什麼都要半價，連袋子也要。' }, { n: '大吵大鬧', k: 'rage', c: 3, ic: 'b-rage', q: '等太久就會變成這樣。下次早點過去幫忙。' }, { n: '不管小孩', k: 'kid', c: 3, ic: 'kid', q: '「他還小嘛。」' }, { n: '坐著不走', k: 'read', c: 2, ic: 'b-read', q: '看完三本書了，地板還是溫的。第二輪才會來。' }, { n: '一直試寫', k: 'pen', c: 2, ic: 'b-pen', q: '寫滿一整本，全部都是「永」。第二輪才會來。' }] },
-  { id: 'fans', n: '熟客', ic: 'fan-0', r: '每天開店，熟客一起送來 $300', s: FANS.map((f, i) => ({ n: LOOKS[i].n + f.n, ic: 'fan-' + i })) }];
+  { id: 'fans', n: '熟客', ic: 'fan-0', r: '每天開店，熟客一起送來 $200', s: FANS.map((f, i) => ({ n: LOOKS[i].n + f.n, ic: 'fan-' + i })) }];
 const BAD = PAGES.findIndex(p => p.id === 'bad'), FANP = BAD + 1, POOL = [[], [], []]; PAGES.forEach((p, a) => p.s.forEach((s, i) => { s.id = p.id + '-' + i; s.p = a; if (s.r !== undefined) POOL[s.r].push(s); }));
 const badN = k => (S.bad6 || {})[k] || 0, owns = s => s.k ? badN(s.k) >= s.c : s.r === undefined ? flv(+s.id.split('-')[1]) > 4 : !!(S.alb || {})[s.id];
 let pageOk = {}; const page = id => !!pageOk[id]; // 常常會問，所以先算好
