@@ -1,6 +1,6 @@
 /* 畫面、鏡頭、操作、開店前與打烊 */
 let act = null, chips = [], paused = null, fx, tab = 0, sel = 0, toastT, lastGoal = '';
-const PAN = ['title', 'how', 'menu', 'goals', 'prep', 'zone', 'ask', 'pay', 'stamp', 'day', 'end', 'cert', 'kid', 'bill', 'calm', 'luck', 'mail', 'pack', 'album', 'fans'], OUT = ['title', 'end', 'cert', 'load'];
+const PAN = ['title', 'how', 'menu', 'goals', 'prep', 'zone', 'ask', 'pay', 'stamp', 'day', 'end', 'cert', 'kid', 'bill', 'calm', 'luck', 'mail', 'pack', 'album', 'fans', 'rv'], OUT = ['title', 'end', 'cert', 'load'];
 function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
 const payMsg = t => { $('paym').textContent = t; }, fade = v => { S.fadeT = v; };
 function cut(f) { S.st = 'wait'; ui('wait'); fade(1); setTimeout(() => { f(); fade(0); }, 380); }
@@ -81,7 +81,7 @@ function howTo(cb) { paused = S.st; S.st = 'how'; ui('how'); $('howgo').textCont
 function menu(on) { if (on && (S.st === 'open' || S.st === 'prep')) { S.was = S.st; S.st = 'menu'; ui('menu'); $('resume').focus({ preventScroll: true }); Snd.pop(); } else if (!on && S.st === 'menu') { S.st = S.was; ui(S.st); Snd.back(); } }
 
 /* ---- 介面 ---- */
-function ui(n) { if (n !== 'open' && n !== 'pay') S.aim = 0; PAN.forEach(p => { $(p).hidden = p !== n; }); document.body.dataset.st = n; if (n !== 'open' && S.unstick) S.unstick(); document.body.classList.remove('peek'); if (['menu', 'goals', 'how', 'day', 'end', 'cert', 'title', 'mail', 'pack', 'album', 'fans'].includes(n)) $('toast').classList.remove('on'); $('hud').hidden = !['open', 'prep', 'menu', 'goals', 'scene', 'bill', ...MODAL].includes(n); if (!$('hud').hidden) hud(); if (n === 'open') { chipsN(); $('toast').classList.contains('on') || 0; } off2(); }
+function ui(n) { if (n !== 'open' && n !== 'pay') S.aim = 0; PAN.forEach(p => { $(p).hidden = p !== n; }); document.body.dataset.st = n; if (n !== 'open' && S.unstick) S.unstick(); document.body.classList.remove('peek'); if (['menu', 'goals', 'how', 'day', 'end', 'cert', 'title', 'mail', 'pack', 'album', 'fans', 'rv'].includes(n)) $('toast').classList.remove('on'); $('hud').hidden = !['open', 'prep', 'menu', 'goals', 'scene', 'bill', ...MODAL].includes(n); if (!$('hud').hidden) hud(); if (n === 'open') { chipsN(); $('toast').classList.contains('on') || 0; } off2(); }
 /* 面板開在旁邊或下面時，把畫面中心往空的那一邊移 */
 /* 直式手機：剛買的東西會被清單擋住，先把清單降下去讓人看一眼 */
 function peek(on) { if (!on) S.focus = null; const e = document.querySelector('#prep .card'), b = document.body; b.classList.remove('peek'); off2(); if (on && CAM.oy) { b.classList.add('peek'); CAM.oy = Math.min(CAM.oy, innerHeight * 0.17); } }
@@ -95,7 +95,7 @@ function burst(x, y, z, c, n) { if (calm) return; const p = fx.geometry.attribut
 const keys = {};
 function step(dt) {
   S.t += dt; for (let i = tasks.length - 1; i >= 0; i--) if (tasks[i] && tasks[i][0] <= S.t) { const f = tasks[i][1]; tasks.splice(i, 1); f(); } if (stamp && !stamp.hit) stamp.t += dt;
-  let sp = 0; const vmax = 2.5 * (has('u_tiger') ? 1.3 : 1), frozen = ['menu', 'goals', 'how', 'album', 'fans'].includes(S.st); if (S.st === 'open') {
+  let sp = 0; const vmax = 2.5 * (has('u_tiger') ? 1.3 : 1), frozen = ['menu', 'goals', 'how', 'album', 'fans', 'rv'].includes(S.st); if (S.st === 'open') {
     let mx = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + (S.sx || 0), my = (keys.w ? 1 : 0) - (keys.s ? 1 : 0) + (S.sy || 0); const l = Math.hypot(mx, my), vm = vmax * lerp(0.3, 1, clamp((l - 0.16) / 0.7, 0, 1));
     if (l > 0.16) { P.go = null; P.face = null; mx /= l; my /= l; const s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw), vx = -s * my - c * mx, vz = c * my - s * mx; P.x += vx * vm * dt; P.z += vz * vm * dt; sp = vm; P.want = Math.atan2(vx, vz); collide(P); }
     else if (P.go) { P.path = P.go.path; P.face = null; const d = follow(P, vmax, dt); sp = vmax; if (d) { const f = P.go.cb; P.go = null; f && f(); } }

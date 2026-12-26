@@ -11,8 +11,8 @@ async function file(q, v) {
   const c = await caches.open(APP), hit = await c.match(q); if (hit) return hit;
   const r = await fetch(q); if (r.status !== 200) return r;
   const b = await r.arrayBuffer(), h = { 'content-type': r.headers.get('content-type'), 'last-modified': r.headers.get('last-modified') };
-  // 剛更新的幾秒內可能拿到上一版的檔案，那種不存
-  if (v && Date.parse(h['last-modified']) / 1000 >= +v) await c.put(q, new Response(b, { headers: h })).catch(() => { });
+  // 剛更新時可能拿到上一版的檔案，那種不存。同一次更新，各檔案的時間會差個一兩秒，所以留 30 秒
+  if (v && Date.parse(h['last-modified']) / 1000 >= +v - 30) await c.put(q, new Response(b, { headers: h })).catch(() => { });
   return new Response(b, { headers: h });
 }
 addEventListener('fetch', e => {
