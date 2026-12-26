@@ -14,7 +14,7 @@
 <!-- 網站上要從主畫面打開才是遊戲；用瀏覽器打開只顯示「加到主畫面」的教學（install.js），遊戲檔案都不會載入。放在別的地方（本機、Artifact）直接玩。
      改了任何檔案，V 就加一，手機才不會拿舊檔案配新檔案 -->
 <script>
-var SITE = /\.github\.io$/.test(location.hostname), V = SITE ? '?v=3' : '';
+var SITE = /\.github\.io$/.test(location.hostname), V = SITE ? '?v=4' : '';
 var WEB = SITE && !navigator.standalone && !['standalone', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; });
 if (WEB) document.documentElement.className = 'web';
 </script>
