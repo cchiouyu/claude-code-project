@@ -14,8 +14,8 @@ function tagOf(c) {
 function doing(c) {
   const p = c.prob, z = c.list[0], Z = z === undefined ? '' : ZONES[z][1]; if (c.role === 'kid') return '在店裡搗亂，要找家長'; if (c.role) return KD && KD.hits ? '被你盯上了，開始怕了' : '一直滑手機，沒在看小孩';
   if (c.st === 'rude') return { mess: '在亂丟架上的東西', cut: '插隊，還不肯走', rage: '等太久，正在大吵大鬧', read: `坐在${Z}架前面看書，不買也不走`, pen: '一直試寫，把筆寫到沒水' }[c.rk] + `。還要 ${c.hp} 下`;
-  if (c.out) return c.a.panic ? '被你趕跑了' : happyOut(c) ? '買好了，開心回家' : '沒買成，難過地走了'; if (c.hold > 0 && c.slip && c.a.sit) return '滑倒了，坐在地上';
-  if (c.st === 'prob' && p) return p.found ? '東西找到了，等你拿去還' : p.t === 'out' ? `想買${ZONES[p.z][1]}，可是賣完了` : track && track.c === c ? `東西不見了，等你找${LOSTN[p.w]}` : PROB[p.t].n + '，等你幫忙';
+  if (c.out) return c.a.panic ? '被你趕跑了' : happyOut(c) ? c.a.rage ? '買好了，但還在氣等太久' : '買好了，開心回家' : '沒買成，難過地走了'; if (c.hold > 0 && c.slip && c.a.sit) return '滑倒了，坐在地上';
+  if (c.st === 'prob' && p) return p.found ? '東西找到了，等你拿去還' : p.t === 'out' ? `想買${ZONES[p.z][1]}，可是賣完了` : track && track.c === c ? `東西不見了，等你找${LOSTN[p.w]}` : PROB[p.t].n;
   if (c.st === 'queue') return c.slot ? `在排隊，前面還有 ${c.slot} 位` : '輪到他了，等你結帳'; if (toLine(c)) return '挑好了，正要去排隊'; if (z === undefined) return c.wait ? '隊伍太長，先在旁邊等' : '在想還要不要買'; return c.st === 'browse' ? `正在看${Z}，挑喜歡的` : `要去看${Z}`;
 }
 const bagOf = c => c.role || c.st === 'rude' ? '' : c.cart.length ? '拿了 ' + c.cart.map(name).join('、') : c.out ? '' : '還沒拿東西';
