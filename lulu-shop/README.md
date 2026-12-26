@@ -8,7 +8,7 @@
 - 合併最新的 main：`node tools/merge.mjs`。程式一行很長，git 內建的合併很容易整行打架，這個工具會一小段一小段比。
 - `.bin` 要壓過再提交：`node tools/pack.mjs`。忘了壓也能玩，只是下載比較久，而且每次更新都要重抓。
 - 要存新的進度：把欄位加進 `sim.js` 的 `KEEP`；是數字或清單的話，也加進 `safe.js` 的 `SAVE_NUM`、`SAVE_ARR`，舊存檔才會補上預設值。只在當天有用的放 `D`，營業到一半的紀錄會一起存。
-- `img/`：圖示和店徽跟店裡的收銀系統同一套。`icon-mask.png` 給 Android 用（會被切成圓形，所以臉小一點）。`load.webp`（直的）、`load-wide.webp`（橫的）是讀取畫面，從遊戲裡拍的。它們會存在手機裡，換圖時要換檔名，連 `index.html` 一起改，檔名要用 `load` 開頭。
+- `img/`：圖示和店徽跟店裡的收銀系統同一套。`icon-mask.png` 給 Android 用（會被切成圓形，所以臉小一點）。`load2.webp`（直的）、`load2-wide.webp`（橫的）是讀取畫面，從遊戲裡拍的。它們會存在手機裡，換圖時要換檔名，連 `index.html` 一起改，檔名要用 `load` 開頭。
 - 模型和光怎麼重做，看 `blender/README.md`。
 - 擴店的價錢都在程式裡：地是 `hall.js` 的 `LOTP`，貨架是 `hall.js` 的 `CATS`，薪水、廣告、排行榜的對手是 `grow.js` 最上面和 `CREW`。
 
@@ -16,6 +16,7 @@
 | --- | --- |
 | `kit.js`、`art.js`、`shop.js`、`room.js` | 幾何工具、貼圖、店面、隔壁房間 |
 | `models.js`、`game.js` | 角色、畫面和走路 |
+| `face.js` | 角色的表情：眼睛、眉毛、嘴巴怎麼畫（開心、難過、生氣、大笑、想睡） |
 | `audio.js`、`sounds.js` | 音效、客人說話聲、下雨和蟲鳴、音量設定 |
 | `music.js` | 配樂：樂器、每一首的譜，和「什麼時候放哪一首」 |
 | `sim.js` | 客人、進貨、添購、現在最急的事 |

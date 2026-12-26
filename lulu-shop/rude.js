@@ -47,7 +47,7 @@ function beaten(c, w = 1) {
   toast(`${n}被${['砸', '罵', '蓋滿印章，', '貼滿貼紙，'][w - 1]}跑了！` + (k === 'pen' ? d ? `寫壞的 ${d} 支筆不能賣了，` : '' : k === 'read' ? '架子空出來了，' : d ? `亂丟的 ${d} 件都放回架上，` : '') + '其他客人拍手叫好', 3200);
 }
 /* 膠帶卡在頭上跑出去 */
-function capOn(a) { if (a.cap) a.hd.remove(a.cap); const m = makeItem(0, R2() * 6 | 0), r = a.kind === 'rabbit'; m.scale.setScalar(r ? 1.15 : 1.7); m.position.set(r ? 0.066 : 0.02, r ? 1.05 : 0.985, r ? 0 : 0.02); m.rotation.set(0.12, 0, r ? -0.1 : -0.2); a.hd.add(m); a.cap = m; }
+function capOn(a) { if (a.cap) a.hd.remove(a.cap); const m = makeItem(0, R2() * 6 | 0), y = { white: 1.115, mouse: 1.075, sheep: 1.09 }[a.id] || 1.045; m.scale.setScalar(1.7); m.position.set(0.02, y, 0.01); m.rotation.set(0.12, 0, -0.2); a.hd.add(m); a.cap = m; }
 
 /* ---- 丟膠帶 ---- */
 const mark = c => c && there(c) && !c.out && c.z > -0.4 && c.role !== 'kid' && c.st !== 'show' && (S.st !== 'pay' || !pay || c === pay.c || c.slot >= 0);

@@ -28,19 +28,21 @@ function stkGeo(i) { const L = MK.geo ||= []; if (L[i]) return L[i]; const g = n
 
 /* ---- 身上哪裡可以留記號：直接從模型的表面挑點 ---- */
 const PLACE = {};
+/* 身體加上衣服、鞋子：記號要留在最外面那一層。v0 之前是毛，之後是布 */
+function skinMesh(id) { const L = [MOD[id], MOD[id + '.cloth'], MOD[id + '.gloss']].filter(Boolean), join = (k, n) => { const A = new (L[0][k].constructor)(L.reduce((s, q) => s + q.v * n, 0)); let o = 0; for (const q of L) { A.set(q[k], o); o += q.v * n; } return A; }; return { v0: L[0].v, v: L.reduce((s, q) => s + q.v, 0), bones: L[0].bones, p: join('p', 3), n: join('n', 3), c: join('c', 4), j: join('j', 4), w: join('w', 4) }; }
 function skinOf(a) {
-  if (PLACE[a.id]) return PLACE[a.id]; const m = MOD[a.id], O = { abs: {}, bone: [], ok: [] }; m.bones.forEach(b => { O.abs[b[0]] = b[2]; }); O.at = i => { const p = [0, 1, 2].map(q => m.p[i * 3 + q]), n = new T.Vector3(m.n[i * 3], m.n[i * 3 + 1], m.n[i * 3 + 2]).normalize(); return { p, n, b: O.bone[i], fur: m.c[i * 4 + 3] }; };
-  for (let i = 0; i < m.v; i++) { let w = 0, b = 0; for (let q = 0; q < 4; q++) if (m.w[i * 4 + q] > w) { w = m.w[i * 4 + q]; b = m.j[i * 4 + q]; } const n = O.bone[i] = m.bones[b][0], x = Math.abs(m.p[i * 3]), y = m.p[i * 3 + 1], z = m.p[i * 3 + 2]; if (!/^(tail|foot|ear)/.test(n) && y > 0.1 && !(y > 0.56 && y < 0.72) && !(z > 0 && x < 0.16 && y > 0.75 && y < 0.93) && m.n[i * 3 + 1] > -0.5) O.ok.push(i); }
+  if (PLACE[a.id]) return PLACE[a.id]; const m = skinMesh(a.id), O = { m, abs: {}, bone: [], ok: [] }; m.bones.forEach(b => { O.abs[b[0]] = b[2]; }); O.at = i => { const p = [0, 1, 2].map(q => m.p[i * 3 + q]), n = new T.Vector3(m.n[i * 3], m.n[i * 3 + 1], m.n[i * 3 + 2]).normalize(); return { p, n, b: O.bone[i], fur: i < m.v0 ? m.c[i * 4 + 3] : 0.2 }; };
+  for (let i = 0; i < m.v; i++) { let w = 0, b = 0; for (let q = 0; q < 4; q++) if (m.w[i * 4 + q] > w) { w = m.w[i * 4 + q]; b = m.j[i * 4 + q]; } const n = O.bone[i] = m.bones[b][0], x = Math.abs(m.p[i * 3]), y = m.p[i * 3 + 1], z = m.p[i * 3 + 2]; if (!/^(tail|foot|ear)/.test(n) && y > 0.1 && !(y > 0.53 && y < 0.62) && !(z > 0 && x < 0.17 && y > 0.65 && y < 0.88) && m.n[i * 3 + 1] > -0.5) O.ok.push(i); }
   return PLACE[a.id] = O;
 }
 /* 最靠近 (x,y,z) 的表面 */
-function nearSkin(a, x, y, z) { const O = skinOf(a), m = MOD[a.id]; let b = 0, l = 9; for (let i = 0; i < m.v; i++) { const d = (m.p[i * 3] - x) ** 2 + (m.p[i * 3 + 1] - y) ** 2 + (m.p[i * 3 + 2] - z) ** 2; if (d < l && !/^(ear|tail)/.test(O.bone[i])) { l = d; b = i; } } return O.at(b); }
+function nearSkin(a, x, y, z) { const O = skinOf(a), m = O.m; let b = 0, l = 9; for (let i = 0; i < m.v; i++) { const d = (m.p[i * 3] - x) ** 2 + (m.p[i * 3 + 1] - y) ** 2 + (m.p[i * 3 + 2] - z) ** 2; if (d < l && !/^(ear|tail)/.test(O.bone[i])) { l = d; b = i; } } return O.at(b); }
 /* 貼在法線 n 上、正面大致朝上，再歪一點點 */
 function lay(n, r) { const y = new T.Vector3(0, 1, 0).addScaledVector(n, -n.y); if (y.lengthSq() < 0.05) y.set(0, 0, n.y > 0 ? -1 : 1).addScaledVector(n, n.z * (n.y > 0 ? 1 : -1)); y.normalize().applyAxisAngle(n, r); return [new T.Vector3().crossVectors(y, n), y]; }
 const worldOf = (a, s, up = 0) => { const h = skinOf(a).abs[s.b]; return a.bones[s.b].localToWorld(new T.Vector3(s.p[0] - h[0], s.p[1] - h[1], s.p[2] - h[2]).addScaledVector(s.n, up)); };
 
-/* 印章：依序蓋額頭、肚子、背、兩頰、後腦、腿和手；同一個客人最多 10 個，印在毛上（models.js 的 furMat 會畫） */
-const INKAT = [[0, 0.985, 0.22], [0, 0.33, 0.3], [-0.03, 0.36, -0.3], [-0.22, 0.75, 0.16], [0.22, 0.75, 0.16], [0, 0.88, -0.3], [-0.1, 0.14, 0.2], [0.26, 0.4, 0.06], [0.1, 0.14, -0.2], [-0.26, 0.4, 0]];
+/* 印章：依序蓋額頭、肚子、背、兩頰、後腦、腿和手；同一個客人最多 10 個，印在毛和衣服上（models.js 的 INK 會畫） */
+const INKAT = [[0, 0.96, 0.24], [0, 0.36, 0.3], [-0.03, 0.36, -0.3], [-0.24, 0.71, 0.2], [0.24, 0.71, 0.2], [0, 0.84, -0.32], [-0.1, 0.17, 0.2], [0.26, 0.44, 0.1], [0.1, 0.17, -0.2], [-0.26, 0.44, 0.06]];
 const inkSpot = a => { const L = a.inkS ||= INKAT.map(p => nearSkin(a, ...p)); return L[a.fm.userData.mk.n.value % 10]; };
 function inkOn(a, s) {
   markArt(); const u = a.fm.userData.mk, i = u.n.value; if (i > 9) return; const z = [0.25, 0.24, 0.24, 0.15, 0.15, 0.24, 0.13, 0.12, 0.13, 0.12][i], [x, y] = lay(s.n, i ? rr2(-0.3, 0.3) : rr2(-0.12, 0.12)), k = [0, 1, 2, 4, 6, 3, 7, 2, 1, 4][i]; u.t.value = MK.ink; u.k.value.set([...s.p, k, x.x, x.y, x.z, 1 / z, y.x, y.y, y.z, 0], i * 12); u.n.value = i + 1;
