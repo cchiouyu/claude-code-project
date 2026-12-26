@@ -72,7 +72,7 @@ const stopJig = a => { if (!a.dance) return; a.dance = 0; a.spin = 0; if (a.base
 function danceStep(dt, sp) {
   if (!S.dance) return; if (sp || S.st !== 'open' || S.aim || P.box) return danceOff(); lulu.beat = Snd.live ? Snd.beat : lulu.beat + dt * 92 / 60; if (S.t - S.dt > 8) { S.dance = S.dlast = S.dance % 4 + 1; S.dt = S.t; unspin(lulu); }
   P.face = Math.atan2(Math.sin(CAM.yaw), -Math.cos(CAM.yaw)); jig(lulu, S.dance, lulu.beat); if (S.t - S.dt > 0.5 && Math.floor(lulu.beat) !== S.dbt) { S.dbt = Math.floor(lulu.beat); if (S.dbt % 2) burst(P.x, 0.15, P.z, '#ffd36a', 4); }
-  for (const c of custs) { const on = c.st === 'browse' && !c.rk && !c.role && !c.wait && (c.jt || 0) < 4 && Math.hypot(c.x - P.x, c.z - P.z) < 3.6; if (!on) { stopJig(c.a); continue; } c.jt = (c.jt || 0) + dt; c.t += dt; c.face = aim2(c, P); c.a.base = 'joy'; jig(c.a, S.dance, lulu.beat); if (!c.jig) { c.jig = 1; D.jig = (D.jig || 0) + 1; rep(0.02); say(c, any(['一起跳！', '好可愛！', '我也會！']), 1.6); } }
+  for (const c of custs) { const on = c.st === 'browse' && !c.rk && !c.role && !c.wait && (c.jt || 0) < 4 && Math.hypot(c.x - P.x, c.z - P.z) < 3.6; if (!on) { stopJig(c.a); continue; } c.jt = (c.jt || 0) + dt; c.t += dt; c.face = aim2(c, P); c.a.base = 'joy'; jig(c.a, S.dance, lulu.beat); if (!c.jig) { c.jig = 1; D.jig = (D.jig || 0) + 1; like(c, 1); rep(0.02); say(c, any(['一起跳！', '好可愛！', '我也會！']), 1.6); } }
 }
 function jig(a, m, b) { a.dance = m; a.beat = b; a.spin = m === 3 ? ss(0, 2, b % 4) * TAU : 0; }
 /* 接在 animate 最後面。b：骨架，k：跳得多投入（0～1），H：手上有沒有東西 */

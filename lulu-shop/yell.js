@@ -25,7 +25,7 @@ function scoldBad(c) {
   if (c.ear) { say(c, any(['～♪', '嗯？', '（翻頁）']), 1.7); return toast(`${look(c)}戴著耳機，聽不到。先用膠帶丟他`, 2600); } if (sass(c)) { say(c, any(BACK), 1.9); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 10); return; } Snd.play('huh', 0.7, 1.35); if (--c.hp <= 0) return beaten(c, 1); say(c, any(MEEK), 1.6);
 }
 function scoldHag(c) {
-  const a = c.a; if (sass(c)) { Snd.rude(); return payMsg(`「${any(BACK)}」他在頂嘴，再罵`); } Snd.play('huh', 0.8, 1.4); if (--pay.hp > 0) return payMsg('「兇、兇什麼…」再罵一下他就乖了'); S.aim = 0; S.yell = (S.yell || 0) + 1; D.yell++; rep(0.03); a.rage = 0; a.base = 'sad'; lulu.happy = 1; after(0.2, () => Snd.cheer()); payNext(); toast('「好啦，原價就原價…」他乖乖付錢了', 2400);
+  const a = c.a; if (sass(c)) { Snd.rude(); return payMsg(`「${any(BACK)}」他在頂嘴，再罵`); } Snd.play('huh', 0.8, 1.4); if (--pay.hp > 0) return payMsg('「兇、兇什麼…」再罵一下他就乖了'); S.aim = 0; S.yell = (S.yell || 0) + 1; D.yell++; caught('hag'); rep(0.03); a.rage = 0; a.base = 'sad'; lulu.happy = 1; after(0.2, () => Snd.cheer()); payNext(); toast('「好啦，原價就原價…」他乖乖付錢了', 2400);
 }
 function scoldGood(c) {
   const n = look(c); D.oops++; if (c.a.rage > 0 && c.st !== 'pay') { toast(`${n}本來就等得不耐煩，被你一罵…`, 1200); return blowUp(c, '被罵了'); }
