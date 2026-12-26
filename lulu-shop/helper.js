@@ -19,8 +19,8 @@ const aideDone = (h, t = 0.7) => { h.work = null; h.t = t; if (!h.box) setHand(h
 function aideJob(h, go) {
   if (h.work) { h.work(); return true; }
   const z = lowZ(2); if (z !== undefined) return aideFill(h, go, z);
-  const mine = c => (P.go && P.go.c === c) || [ask, pay, stamp, track].some(q => q && q.c === c), c = custs.filter(c => hot(c) && !c.tea && !mine(c) && c.pat / c.max < 0.55).sort((a, b) => a.pat / a.max - b.pat / b.max)[0], by = c && aideBy(h, c);
-  if (by) return go(by[0], by[1], () => { h.face = aim2(h, c); h.t = 0.9; if (!custs.includes(c) || !hot(c) || c.tea) return; c.tea = 1; c.pat = Math.min(c.max, c.pat + c.max * 0.3); c.warn = 0; aided('aT'); c.a.happy = 0.5; h.a.nodT = 0.4; say(h, any(AIDTEA), 1.8); burst(c.x, 1.2, c.z, '#ff9db0', 8); Snd.pop(); }), true;
+  const mine = c => (P.go && P.go.c === c) || [ask, pay, stamp, track].some(q => q && q.c === c), c = custs.filter(c => hot(c) && !c.tea && !mine(c) && c.pat / c.max < 0.45).sort((a, b) => a.pat / a.max - b.pat / b.max)[0], by = c && aideBy(h, c);
+  if (by) return go(by[0], by[1], () => { h.face = aim2(h, c); h.t = 0.9; if (!custs.includes(c) || !hot(c) || c.tea) return; c.tea = 1; c.pat = Math.min(c.max, c.pat + c.max * 0.2); c.warn = 0; aided('aT'); c.a.happy = 0.5; h.a.nodT = 0.4; say(h, any(AIDTEA), 1.8); burst(c.x, 1.2, c.z, '#ff9db0', 8); Snd.pop(); }), true;
   const sp = rolls.length > 1 && custs.find(c => c.prob && c.prob.on && c.prob.t === 'spill'), r = sp && sp.pat / sp.max < 0.85 && rolls.filter(r => r.t >= 1).sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z))[0];
   if (r) return go(r.x, r.z, () => { h.t = 0.3; if (rolls.includes(r)) pickRoll(r, h.a); }), true;
   const d = dirt.filter(d => d.t > 3 && !atDirt(d) && !(P.go && P.go.d === d)).sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z))[0], bd = d && aideBy(h, d, 0.52);
@@ -44,7 +44,7 @@ function aideFill(h, go, z) {
 
 /* 掃三下 */
 function aideMop(h, d) {
-  if (!dirt.includes(d)) return aideDone(h, 0.4); if (atDirt(d) && S.t < (S.mopT || 0) + 0.6) return aideDone(h, 0.4); /* 嚕嚕自己來掃了 */
+  if (!dirt.includes(d)) return aideDone(h, 0.4); if ((P.go && P.go.d === d) || (atDirt(d) && S.t < (S.mopT || 0) + 0.6)) return aideDone(h, 0.4); /* 嚕嚕自己來掃了 */
   const br = d.k === 'paper', m = aideTool[br ? 'broom' : 'mop'](); if (h.a.hand.children[0] !== m) setHand(h.a, m); h.a.mop = 0.4; h.t = 0.6; if (swipe(d)) { aided('aM'); h.a.happy = 0.6; h.work = () => aideDone(h, 0.5); }
 }
 
