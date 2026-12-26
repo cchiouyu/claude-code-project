@@ -6,7 +6,7 @@
 const FT = {
   help: ['幫客人解決問題', '個', d => d.solved], mop: ['把髒地板清乾淨', '處', d => d.mop], ink: ['蓋章蓋在正中間', '次', d => d.ink], chg: ['找錢沒找錯', '次', d => d.chg],
   jig: ['找客人一起跳舞', '位', d => d.jig], rude: ['趕走奧客', '個', d => d.tape + d.yell] };
-const FX = { w: { v: 1.3, t: '客人的耐心多三成' }, add: { v: 2, t: '多 2 位客人' }, tip: { v: 20, t: '每位客人多給 $20' }, love: { v: 2, t: '客人的心意加倍' } };
+const FX = { w: { v: 1.3, t: '客人的耐心多三成', s: '耐心多三成' }, add: { v: 2, t: '多 2 位客人', s: '再多 2 位' }, tip: { v: 20, t: '每位客人多給 $20', s: '每位多給 $20' }, love: { v: 2, t: '客人的心意加倍', s: '心意加倍' } }; // s 是短的寫法
 /* 照 FANS 的順序。t 是第一次和第二次來拜託時說的話 */
 const ORD = [
   { z: 0, n: 14, k: 'jig', m: 5, e: 'love', c: '#e8839a', t: ['我想在每根電線桿上綁一圈紙花。花我自己做，綁的時候要用很多紙膠帶。', '上次的紙花，有人拿回家當項鍊。這次我多做一點，讓大家都可以戴。'] },
@@ -23,14 +23,14 @@ function fes0(day = 1) { let d = 8; while (d - day < 2) d += 7; return { d, n: 0
 /* 紀錄裡沒有，或是日子已經過了，就排下一次 */
 function fesFix() { const f = S.fes; if (!f || !Array.isArray(f.o) || f.o.length !== 4) S.fes = fes0(S.day); else if (f.d < S.day) S.fes = { ...fes0(S.day), n: f.n, k: f.k, o: fesSet(f.n) }; }
 const fesIn = j => S.day >= S.fes.d - 4 + j, fesOn = () => !!S.fes && fesIn(0), fesLit = () => S.fes.o.filter(o => o.ok).length;
-/* 辦越多次，要的越多 */
-const fesN = o => Math.round(ORD[o.i].n * Math.min(2.5, 1 + 0.3 * S.fes.n)), fesM = o => Math.round(ORD[o.i].m * Math.min(2, 1 + 0.2 * S.fes.n));
+/* 辦越多次，要的越多。第一次少一點，那幾天錢還要拿去買店裡的東西 */
+const fesN = o => Math.round(ORD[o.i].n * (S.fes.n ? Math.min(2.5, 1 + 0.3 * S.fes.n) : 0.65)), fesM = o => Math.round(ORD[o.i].m * Math.min(2.4, 1 + 0.35 * S.fes.n));
 const fesF = o => Math.min(fesM(o), o.f + (S.vent || D.fc ? 0 : FT[ORD[o.i].k][2](D) || 0));
 /* 點燈節當天的好處，沒有的話回傳 d */
 const fes = (k, d) => S.ev === 'lamp' && !S.vent && S.fes && S.fes.o.some(o => o.ok && ORD[o.i].e === k) ? FX[k].v : d;
 const fesW = i => flv(i) ? FANS[i].n : LOOKS[i].n; // 還不熟的時候不知道名字
 const rollEv = () => S.fes && S.day === S.fes.d ? 'lamp' : any(['no', 'rain', 'exam', 'mail', 'fair']);
-function fesT() { const l = S.fes ? S.fes.o.filter(o => o.ok).map(o => FX[ORD[o.i].e].t) : []; return `今天是點燈節，會多兩位客人。${l.length ? `亮了 ${l.length} 盞燈籠：${l.join('、')}。` : ''}`; }
+function fesT() { const l = S.fes ? S.fes.o.filter(o => o.ok).map(o => FX[ORD[o.i].e].s) : []; return `今天是點燈節，會多兩位客人。${l.length ? `燈籠亮了 ${l.length} 盞：${l.join('、')}。` : ''}`; }
 
 /* ---- 早上來拜託的信、點燈節晚上的信（紙是 fans.js 的） ---- */
 function fesMorn(go) {
@@ -40,7 +40,7 @@ function fesMorn(go) {
 /* 回傳標題、內容、下面那一行、圖、按鈕 */
 function fesMail([k, a, b, c]) {
   if (k === 'z') return [a ? `亮了 ${a} 盞燈籠` : '點燈節結束了', ['這次沒有燈籠亮，大家拿手機照路，還是走完了整條巷子。下次再一起準備。', '只亮了一盞，大家都擠在那盞下面聊天，聊到很晚才回家。', '巷子亮了一半。有人說這樣剛剛好，另一半可以看星星。', '三盞都亮了。最後一盞的位置，有人放了一支手電筒。', '四盞燈籠都亮了，整條巷子像白天一樣。大家說好，下次還要在你們店門口集合。'][a], [b ? `收到貨款 ${cash(b)}` : '', c ? `貼紙包 ${c} 包` : '', a > 3 ? '一盞燈籠留在店裡' : ''].filter(Boolean).join('、') || `下一次點燈節是第 ${S.fes.d} 天`, icons.lulu, '收下'];
-  const o = S.fes.o[a], q = ORD[o.i], [, w, u] = ZONES[q.z], f = FT[q.k]; return [`${fanName(o.i)}來拜託你`, q.t[S.fes.n >> 1 & 1], `第 ${S.fes.d} 天點燈節以前，準備${w} ${fesN(o)} ${u}，再${f[0]} ${fesM(o)} ${f[1]}。燈籠亮了，那天${FX[q.e].t}。`, icons['fan-' + o.i], '好，交給我'];
+  const o = S.fes.o[a], q = ORD[o.i], [, w, u] = ZONES[q.z], f = FT[q.k]; return [`${fanName(o.i)}來拜託你`, q.t[S.fes.n >> 1 & 1], `第 ${S.fes.d} 天點燈節以前，準備${w} ${fesN(o)} ${u}，再${f[0]} ${fesM(o)} ${f[1]}。燈籠亮了，那天${FX[q.e].t}，裝箱的錢晚上也會多拿回一半。`, icons['fan-' + o.i], '好，交給我'];
 }
 
 /* ---- 開店前的「點燈節」那一頁 ---- */
@@ -51,7 +51,7 @@ function fesTab() {
   const on = fesOn(), e = $('tab2'); if (!on && tab === 2) tab = 0; e.hidden = !on; if (!on) return; if (tab === 2) fesSeen = S.day; e.setAttribute('aria-selected', tab === 2); e.classList.toggle('new', tab !== 2 && fesSeen !== S.day && S.fes.o.some((o, j) => fesIn(j) && o.g < fesN(o)));
 }
 function fesList() {
-  const left = S.fes.d - S.day; return `<li class="fh"><p>${left ? `第 ${S.fes.d} 天是點燈節，還有 ${left} 天。` : '今天就是點燈節！'}${fesLit() ? `已經亮了 ${fesLit()} 盞燈籠。` : '東西和事情都做到，就會亮一盞燈籠。'}</p></li>` + S.fes.o.map((o, j) => {
+  const left = S.fes.d - S.day; return `<li class="fh"><p>${left ? `第 ${S.fes.d} 天是點燈節，還有 ${left} 天。` : `今天就是點燈節！${fesLit() < 4 ? '現在裝箱還來得及。' : ''}`}東西和事情都做到，就亮一盞燈籠。</p><p class="fb">裝箱的錢，點燈節晚上會還你。燈籠亮了，再多給一半。</p></li>` + S.fes.o.map((o, j) => {
     if (!fesIn(j)) return `<li class="fo lock"><i style="--c:#b9a889"></i><div><b>？</b><small>第 ${S.fes.d - 4 + j} 天早上會有人來</small></div></li>`;
     const q = ORD[o.i], [, w, u] = ZONES[q.z], f = FT[q.k], N = fesN(o), M = fesM(o), v = fesF(o), can = fesCan(o), dot = (d, t) => `<small${d ? ' class="ok"' : ''}>${t}</small>`;
     return `<li class="fo${o.ok ? ' lit' : ''}"><i style="--c:${q.c}"></i><div><b>${fanName(o.i)}</b>${o.ok ? dot(1, '燈籠亮了') : dot(o.g >= N, `${w} ${o.g}／${N} ${u}`) + dot(v >= M, `${f[0]} ${v}／${M} ${f[1]}`)}<small>${o.ok ? '點燈節那天，' : '亮了：'}${FX[q.e].t}</small></div>${o.ok || o.g >= N ? `<em>${o.ok ? '' : '裝好了'}</em>` : `<button class="btn sm" data-o="${j}"${can ? '' : ' disabled'}>${can ? `裝 ${can} ${u}<br>−${cash(can * COST[q.z])}` : S.money < COST[q.z] ? '錢不夠' : '先把架上補滿'}</button>`}</li>`;
@@ -78,6 +78,9 @@ function fesNight() {
   F.o.forEach(o => { if (o.g >= fesN(o) && o.f >= fesM(o)) o.ok = 1; }); const lit = fesLit(), pay = F.o.reduce((a, o) => a + o.g * BASE.c[ORD[o.i].z] * (o.ok ? 1.5 : 1), 0), v = Math.round(pay / 10) * 10, k = [0, 0, 1, 1, 3][lit];
   S.money += v; S.packs += k; S.mail.unshift(['z', lit, v, k]); S.fes = { d: F.d + 7, n: F.n + 1, k: Math.min(8, F.k + (lit > 3 ? 1 : 0)), o: fesSet(F.n + 1) };
 }
+/* 還缺的東西。打烊單和最後兩天早上會提醒，不然錢容易先花在別的地方 */
+const fesLack = () => fesOn() ? S.fes.o.filter((o, j) => fesIn(j) && !o.ok && o.g < fesN(o)).map(o => `${ZONES[ORD[o.i].z][1]} ${fesN(o) - o.g} ${ZONES[ORD[o.i].z][2]}`).join('、') : '';
+const fesHint = () => { const l = S.fes && S.fes.d - S.day < 2 ? fesLack() : ''; return l ? `點燈節還缺${l}，記得先裝箱。` : ''; };
 /* 打烊單上的一行，和明天預告的一句 */
 const fesRow = () => fesOn() && S.day - 1 >= S.fes.d - 4 ? [['點燈節', `還有 ${S.fes.d - S.day + 1} 天，燈籠亮了 ${fesLit()}／4`]] : [];
 const fesTmr = () => S.fes && S.day >= S.fes.d - 4 && S.day < S.fes.d ? '明天早上有人要來拜託你一件事。' : '';
