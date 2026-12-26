@@ -1,0 +1,16 @@
+# 嚕嚕顧店
+
+網址：https://cchiouyu.github.io/claude-code-project/lulu-shop/
+
+- 用瀏覽器打開只會看到「加到主畫面」的教學（`install.js`），從主畫面打開才會載入遊戲。由 `index.html` 開頭那段判斷，只管 github.io；在本機開直接就能玩。
+- 改了任何檔案，`index.html` 開頭的 `V` 要加一（`?v=1` → `?v=2`），不然手機可能拿舊檔案配新檔案。
+- `img/`：圖示和店徽跟店裡的收銀系統同一套。`icon-mask.png` 給 Android 用（會被切成圓形，所以臉小一點）。
+- 模型和光怎麼重做，看 `blender/README.md`。
+
+| 檔案 | 內容 |
+| --- | --- |
+| `kit.js`、`art.js`、`shop.js`、`room.js` | 幾何工具、貼圖、店面、隔壁房間 |
+| `models.js`、`game.js`、`audio.js` | 角色、畫面和走路、聲音 |
+| `sim.js` | 客人、進貨、添購、現在最急的事 |
+| `rude.js`、`yell.js`、`kid.js` | 奧客和丟膠帶、罵人、放任小孩的家長 |
+| `play.js` | 畫面流程和操作 |

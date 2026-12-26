@@ -63,9 +63,9 @@ const haloT = (() => { let t; return () => t || (t = tx(cv(128, 128, (g) => { co
 function setTod(v) { S.tod = v; const n = ss(0.72, 1, v), g = ss(0.35, 0.78, v); uN.value = n; sun.position.set(3.2 + lerp(-3.4, 4, v), lerp(9.5, 5, g), 3.2 - 12); sun.color.copy(mixc(col('#fff0d6'), col('#ffa562'), g)); sun.intensity = 2.3 * (1 - n); const b = mixc(mixc(col('#8fb5a6'), col('#c99a72'), g), col('#141a2c'), n); scene.background = b; scene.fog.color.copy(b); if (sky) sky.material.color.copy(mixc(mixc(col('#ffffff'), col('#ffc58e'), g), col('#27304d'), n)); parts && (parts.material.opacity = 0.5 * (1 - n)); probeAt(4.4, 4.9, MAT.itemP.userData.uP.value); }
 /* 角色腳下的光：從 Blender 量好的格點內插 */
 const PR = { nx: 14, nz: 19, x0: 0.1, z0: -1.8, s: 0.5, d: null };
-async function loadLight(url) { const b = new Uint8Array(await (await fetch(url)).arrayBuffer()), n = new DataView(b.buffer).getUint32(0, true); LIGHT.n = n; LIGHT.d = b.subarray(4, 4 + n * 6); LIGHT.ok = true; const m = PR.nx * PR.nz * 36; PR.d = b.subarray(4 + n * 6, 4 + n * 6 + m); }
+async function loadLight(url) { const b = new Uint8Array(await (await fetch(url + V)).arrayBuffer()), n = new DataView(b.buffer).getUint32(0, true); LIGHT.n = n; LIGHT.d = b.subarray(4, 4 + n * 6); LIGHT.ok = true; const m = PR.nx * PR.nz * 36; PR.d = b.subarray(4 + n * 6, 4 + n * 6 + m); }
 /* 隔壁房間的光接在後面 */
-async function loadLight2(url) { const b = new Uint8Array(await (await fetch(url)).arrayBuffer()), n = new DataView(b.buffer).getUint32(0, true), a = new Uint8Array((LIGHT.n + n) * 6); a.set(LIGHT.d); a.set(b.subarray(4, 4 + n * 6), LIGHT.n * 6); LIGHT.n += n; LIGHT.d = a; PR2.d = b.subarray(4 + n * 6); }
+async function loadLight2(url) { const b = new Uint8Array(await (await fetch(url + V)).arrayBuffer()), n = new DataView(b.buffer).getUint32(0, true), a = new Uint8Array((LIGHT.n + n) * 6); a.set(LIGHT.d); a.set(b.subarray(4, 4 + n * 6), LIGHT.n * 6); LIGHT.n += n; LIGHT.d = a; PR2.d = b.subarray(4 + n * 6); }
 const pA = [0, 1, 2, 3, 4, 5].map(() => new T.Vector3());
 function probeAt(x, z, out) { if (!PR.d) return; const k = PR2.d ? 1 - ss(-0.45, 0.35, x) : 0; if (out.sun) out.sun.value = 1 - 0.68 * k; // 隔壁曬不到太陽
   if (k < 1) probeIn(PR, x, z, out); if (k > 0) { probeIn(PR2, x, z, pA); out.forEach((v, i) => k < 1 ? v.lerp(pA[i], k) : v.copy(pA[i])); } }

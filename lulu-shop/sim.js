@@ -44,7 +44,7 @@ function goals() { GOALS.forEach((g, i) => { if (S.signs.includes(i) || g.v() < 
 
 /* ---- 開店 ---- */
 function openShop() {
-  clearShop(); D = { in: 0, out: S.d0 || 0, buy: S.b0 || 0, served: 0, solved: 0, left: 0, tape: 0, oops: 0, kids: 0, loss: 0, rep0: S.rep, got: [] }; do S.kci = R2() * cast.length | 0; while (hired(S.kci)); kidOf(S.kci); S.d0 = S.b0 = 0; S.clock = 0; S.len = has('u_room') ? 172 : 150; shut = 0; goals();
+  clearShop(); D = { in: 0, out: S.d0 || 0, buy: S.b0 || 0, served: 0, solved: 0, left: 0, tape: 0, yell: 0, oops: 0, kids: 0, loss: 0, rep0: S.rep, got: [] }; do S.kci = R2() * cast.length | 0; while (hired(S.kci)); kidOf(S.kci); S.d0 = S.b0 = 0; S.clock = 0; S.len = has('u_room') ? 172 : 150; shut = 0; goals();
   const n = clamp(Math.round(4 + Math.min(S.day, 5) + (S.rep - 2)) + (has('u_board') ? 2 : 0) + (has('u_room') ? 3 : 0) + (EV().n || 0), 4, has('u_room') ? 18 : 14); D.n = n; arr = Array.from({ length: n }, (_, i) => ({ t: 1.2 + (S.len * 0.84) * i / n + (i ? rr(-2, 2) : 0), i })).concat(planRude(n), planKid()).sort((a, b) => a.t - b.t);
   Object.assign(P, { x: 4.56, z: 6.36, ry: Math.PI, go: null, box: null, next: null }); setTod(0.15); S.st = 'open'; ui('open'); Snd.bell(); after(0.4, () => { Snd.play('bark', 0.7); lulu.happy = 0.9; }); toast(S.day === 1 ? '開門了！第一位客人馬上來' : `第 ${S.day} 天，開門！今天大概有 ${n} 位客人`, 3200);
 }
@@ -61,7 +61,7 @@ function plan(i, rk) {
 }
 function spawn({ i, rk, kid }) {
   if (kid) return kidCome(S.kci);   let ci = castI++ % cast.length; while (custs.some(c => c.ci === ci) || ci === S.kci || hired(ci)) ci = castI++ % cast.length; const a = cast[ci], q = plan(i, rk), el = document.createElement('button'), c = { id: ++uid, ci, a, x: 3.2 + rr(-0.12, 0.12), z: -1.3, ry: 0, list: q.list, prob: q.p, rk, hag: !rk && planHag(i), cart: [], slot: -1, pat: 1, max: 1, t: 0, sp: 1.35, el };
-  calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = () => { if (c.st === 'rude' || S.aim) return throwAt(c); Snd.pop(); tapCust(c); }; $('bubs').appendChild(el); custs.push(c); Snd.bell(); c.path = [[3.2, -0.5], [3.2, 0.62]]; c.st = 'go'; c.next = () => visit(c);
+  calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = e => { if (S.aim) return e.detail ? aimTap(e.clientX, e.clientY) : aimAt(c); if (c.st === 'rude') return needTape(); Snd.pop(); tapCust(c); }; $('bubs').appendChild(el); custs.push(c); Snd.bell(); c.path = [[3.2, -0.5], [3.2, 0.62]]; c.st = 'go'; c.next = () => visit(c);
 }
 const free = (x, z) => { const i = Math.floor((x - NV.x0) / NV.s), j = (z - NV.z0) / NV.s | 0; return i >= 0 && j >= 0 && i < NV.w && j < NV.h && !NV.g[j * NV.w + i]; };
 function spot(z, c) { for (const o of [0, 0.58, -0.58, 1.1, -1.1]) { const x = ZP[z].x + LAT[z][0] * o, q = ZP[z].z + LAT[z][1] * o; if (free(x, q) && !custs.some(p => p !== c && p.at && Math.hypot(p.at.x - x, p.at.z - q) < 0.42)) return { x, z: q }; } return ZP[z]; }
@@ -108,7 +108,8 @@ function deliver() { const { z, n } = P.box; S.stock[z] = Math.min(cap(), S.stoc
 /* ---- 現在最急的事 ---- */
 const by = c => { if (P.go) return false; const a = c.st === 'queue' ? DESK : c; return Math.hypot(a.x - P.x, a.z - P.z) < 0.95; }; // 已經走到他旁邊了
 function urgent() {
-  const bad = rudes()[0]; if (bad) return { why: `奧客在${RUDE[bad.rk].b}，再砸 ${Math.ceil(bad.hp / hitP())} 下就跑`, label: '丟膠帶', f: () => throwAt(bad), at: bad, now: 1 };
+  const bad = rudes()[0], hits = bad && Math.ceil(bad.hp / (S.aim === 2 ? 1 : hitP())); if (S.aim) return { why: (S.aim === 2 ? '點要罵誰。' : '點要丟誰。') + (bad ? `奧客是${look(bad)}，還要 ${hits} 下` : kidOn() ? `不管小孩的是${look(KD.p)}` : S.vent ? '家長還沒進門' : '店裡沒有奧客喔') };
+  if (bad) return { why: `${look(bad)}在${RUDE[bad.rk].b}，丟他或罵他`, label: '拿膠帶', f: tapeBtn, at: bad, now: 1 };
   if (P.box) return { why: `把箱子送到${ZONES[P.box.z][1]}區`, label: '送過去', f: () => goTo(ZP[P.box.z].x, ZP[P.box.z].z), at: ZP[P.box.z] }; if (track) return { why: `找${LOSTN[track.p.w]}：按「嗅嗅」看方向，走過去`, label: '嗅嗅', f: sniff, c: track.c };
   if (kidOn()) return { why: `${look(KD.p)}的小孩在搗亂，家長不管`, label: '去處理', f: openKid, at: KD.p, c: KD.p }; if (S.vent) return { why: KD && KD.over ? '處理好了' : '下一組要進門了' };
   const own = c => (c.prob && c.prob.found ? 2 : 0) + (by(c) ? 1 : 0), l = custs.filter(hot).sort((a, b) => own(b) - own(a) || a.pat - b.pat), c = l[0]; if (!c) { const nz = P.go ? undefined : zs().find(z => Math.hypot(ZP[z].x - P.x, ZP[z].z - P.z) < 0.6 && S.stock[z] < cap() - 1 && canFill(z) > 0); if (nz !== undefined) return { why: `${ZONES[nz][1]}架上剩 ${S.stock[nz]} ${ZONES[nz][2]}`, label: '補' + ZONES[nz][1], f: () => openZone(nz) }; const z = zs().find(z => S.stock[z] < 1); if (z !== undefined) return { why: `${ZONES[z][1]}賣完了，去倉庫補貨`, label: '補' + ZONES[z][1], f: () => openZone(z), at: ZP[z] }; return { why: custs.length ? '客人在逛，先等一下' : arr.length ? '等客人上門' : '準備打烊' }; }
@@ -129,7 +130,7 @@ function closeAsk() { ask = null; if (S.st === 'ask') { S.st = 'open'; ui('open'
 
 /* ---- 結帳 ---- */
 function openPay(c) {
-  c.st = 'pay'; S.st = 'pay'; P.go = null; const total = c.cart.reduce((s, i) => s + PRICE[i.z], 0); payG.clear(); setHand(c.a, null); const n = c.cart.length, gap = Math.min(0.15, 0.42 / Math.max(1, n - 1));
+  c.st = 'pay'; S.st = 'pay'; S.aim = 0; P.go = null; const total = c.cart.reduce((s, i) => s + PRICE[i.z], 0); payG.clear(); setHand(c.a, null); const n = c.cart.length, gap = Math.min(0.15, 0.42 / Math.max(1, n - 1));
   pay = { c, total, got: 0, stage: 'scan', t: 0, miss: 0, given: 0, items: c.cart.map((it, i) => { const o = makeItem(it.z, it.k); o.position.set(4.53 + (i - (n - 1) / 2) * gap, 0.842, 5.56 + (i % 2) * 0.03); o.scale.setScalar(0.92); payG.add(o); const el = document.createElement('button'); el.className = 'dot big'; el.setAttribute('aria-label', '刷' + name(it)); el.onclick = () => scan(i); $('bubs').appendChild(el); return { it, o, el, y: o.position.y }; }) }; const b = bagModel(); b.position.set(4.83, 0.84, 5.6); payG.add(b); pay.bag = b;
   Snd.paper(); $('payh').textContent = `幫${look(c)}結帳`; $('rec').innerHTML = ''; ui('pay'); payUI(); }
 function scan(i) { if (!pay || pay.stage !== 'scan') return; const q = i === undefined ? pay.items.find(q => !q.done) : pay.items[i]; if (!q || q.done) return; q.done = 1; q.el.remove(); q.fly = 0; q.from = q.o.position.clone(); pay.got += PRICE[q.it.z]; Snd.beep(); $('rec').insertAdjacentHTML('beforeend', `<li><span>${name(q.it)}</span><b>${cash(PRICE[q.it.z])}</b></li>`); if (pay.items.every(q => q.done)) { const T_ = pay.total, r = R2(); pay.stage = 'wait'; if (S.served === 0 && T_ < 100) pay.paid = 100; else if (r < 0.36) pay.how = 'phone'; else pay.paid = r < 0.5 ? T_ : r < 0.82 ? Math.ceil((T_ + 1) / 100) * 100 : T_ < 500 ? 500 : Math.ceil((T_ + 1) / 1000) * 1000; pay.change = (pay.paid || 0) - T_; after(0.5, () => { payNext(); }); } payUI(); }
