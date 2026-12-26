@@ -4,11 +4,29 @@ const ZONES = [['washi', '紙膠帶', '卷'], ['sticker', '貼紙', '張'], ['st
 const PAL = { shiba: ['#f3c98b', '#d9843b'], cat: ['#cfd8e6', '#5b6f95'], rabbit: ['#f6cdd2', '#d77f8e'], flower: ['#f3e3c2', '#c8382e'], berry: ['#fbe0dc', '#d8434e'], leaf: ['#d5e2c4', '#4b7a4a'] };
 const F1 = 'Iansui,"LXGW WenKai TC","PingFang TC",serif', F2 = 'Huninn,"PingFang TC","Microsoft JhengHei",sans-serif';
 const el = (g, x, y, a, b = a, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); }, pth = (g, d) => new Path2D(d);
+/* 店徽：照設計包的平面頭像（img/logo.svg 是同一張） */
+const LOGO = {
+  rim: 'M496 318C560 305 640 315 700 342M922 560C940 610 938 660 957 740C970 830 930 900 850 960C770 1015 670 1040 575 1038C430 1030 300 960 215 860C165 800 140 740 155 672C170 610 205 575 232 500',
+  head: 'M455 334C530 308 640 308 727 358C800 392 880 470 922 560C940 610 938 660 957 740C970 830 930 900 850 960C770 1015 670 1040 575 1038C430 1030 300 960 215 860C165 800 140 740 155 672C170 610 205 575 232 500C290 420 370 360 455 334Z',
+  ears: 'M233 510C220 400 235 270 285 175C305 135 350 135 380 165C430 215 465 270 496 322L430 400L262 500ZM700 342C750 285 800 235 860 213C905 196 940 212 953 262C972 340 958 460 932 582L905 545L740 400Z',
+  earl: 'M233 510C220 400 235 270 285 175C305 135 350 135 380 165C430 215 465 270 496 322M700 342C750 285 800 235 860 213C905 196 940 212 953 262C972 340 958 460 932 582',
+  in: 'M277 442C270 350 285 250 330 203C375 215 398 290 398 352C350 375 310 405 277 442ZM893 512C870 465 830 425 792 394C810 335 850 270 903 262C925 300 925 420 893 512Z',
+  mask: 'M163 675C195 635 265 632 305 668C340 700 370 725 410 712C450 695 475 655 540 655C605 655 640 690 665 725C700 770 745 760 785 730C840 700 905 700 949 760C950 840 920 895 845 953C765 1006 670 1030 575 1029C435 1022 305 953 222 854C178 800 152 745 163 675Z',
+  eyes: 'M323 616C345 605 360 580 390 575C425 573 445 610 444 655C440 680 415 686 390 683C360 675 345 650 342 634C335 633 326 627 323 616ZM792 676C770 662 765 625 730 616C690 612 665 650 663 690C668 715 695 724 720 723C748 718 765 702 770 692C780 692 790 687 792 676Z',
+  tongue: 'M452 822C462 850 455 880 462 910C475 950 510 965 535 960C575 950 580 900 590 870C595 855 602 850 604 842C575 838 545 825 531 805C510 822 480 828 452 822Z',
+  mouth: 'M531 775L531 800C500 830 455 828 430 805C412 790 404 775 402 757M531 800C560 838 610 845 640 826C660 812 668 805 670 792M393 757C402 752 410 750 420 750M656 788C664 787 674 792 681 799',
+  nose: 'M482 722C478 690 510 685 545 685C585 686 602 700 601 728C598 755 565 780 535 780C510 778 485 755 482 722Z' };
+function logoArt(g, ink, L) {
+  g.scale(0.1, 0.1); g.translate(-558, -585); const P = (k, f, w) => { const p = new Path2D(LOGO[k]); if (f && (!ink || f === 1)) { g.fillStyle = f === 1 ? L : f; g.fill(p); } if (w) { g.lineWidth = w; g.stroke(p); } }, E = (x, y, a, b, c) => { el(g, x, y, a, b); g.fillStyle = c; g.fill(); };
+  if (ink) { P('earl', 0, 44); g.lineWidth = 44; g.stroke(new Path2D(LOGO.rim)); P('eyes', 1, 8); P('nose', 1, 8); P('mouth', 0, 34); P('tongue', 0, 30); return; }
+  g.strokeStyle = '#934614'; P('head', '#ffa73f', 28); P('ears', '#ffa73f'); P('earl', 0, 28); P('in', '#ffc0a6', 12); P('mask', '#fdebd3'); E(266, 725, 71, 62, '#ffa48a'); E(825, 793, 75, 64, '#ffa48a'); E(452, 501, 41, 36, '#fdebd3'); E(697, 527, 42, 36, '#fdebd3');
+  g.strokeStyle = '#7a3510'; P('eyes', '#6b2d05'); E(413, 611, 13, 16, '#fff'); E(705, 647, 13, 16, '#fff'); P('tongue', '#ff7f68', 16); P('mouth', 0, 20); P('nose', '#6b2d05');
+}
 // 以 (0,0) 為中心、約 100 單位大小
 function motif(g, k, x, y, s, ink) {
   g.save(); g.translate(x, y); g.scale(s / 100, s / 100); g.lineWidth = ink ? 5 : 3; g.lineJoin = g.lineCap = 'round'; const L = ink || '#4a2f22'; g.strokeStyle = L; const P = (d, c, st = 1) => { const p = new Path2D(d); if (!ink && c) { g.fillStyle = c; g.fill(p); } if (st || ink) g.stroke(p); }, E = (x, y, a, b, c, st = 1) => { el(g, x, y, a, b); if (!ink && c) { g.fillStyle = c; g.fill(); } if (st || ink) g.stroke(); }, dot = (x, y, r) => { el(g, x, y, r); g.fillStyle = L; g.fill(); };
   const face = () => { dot(-15, 0, 4.6); dot(15, 0, 4.6); el(g, 0, 11, 6, 4.4); g.fillStyle = L; g.fill(); g.beginPath(); g.arc(-6, 16, 6, 0.2, 2.6); g.stroke(); g.beginPath(); g.arc(6, 16, 6, 0.5, 2.9); g.stroke(); if (!ink) { g.globalAlpha = 0.55; el(g, -27, 12, 7, 4.5); g.fillStyle = '#ef8f86'; g.fill(); el(g, 27, 12, 7, 4.5); g.fill(); g.globalAlpha = 1; } };
-  if (k === 'shiba') { P('M-34-12L-31-45L-10-31Z', '#d9843b'); P('M34-12L31-45L10-31Z', '#d9843b'); P('M0-35C28-35 41-14 41 7C41 30 20 38 0 38C-20 38-41 30-41 7C-41-14-28-35 0-35Z', '#e29a4c'); if (!ink) { g.fillStyle = '#fdf3e0'; g.fill(new Path2D('M-39 8C-30-6-14 2 0 2C14 2 30-6 39 8C38 28 20 36 0 36C-20 36-38 28-39 8Z')); el(g, -14, -13, 5, 3.4); g.fill(); el(g, 14, -13, 5, 3.4); g.fill(); } face(); }
+  if (k === 'shiba') { logoArt(g, ink, L); }
   else if (k === 'cat') { P('M-36-8L-34-42L-9-29Z', '#8493b5'); P('M36-8L34-42L9-29Z', '#fff'); P('M0-31C27-31 42-13 42 7C42 28 22 36 0 36C-22 36-42 28-42 7C-42-13-27-31 0-31Z', '#fff'); if (!ink) { g.fillStyle = '#8493b5'; g.fill(new Path2D('M-1-30C-24-30-40-14-41 3C-30 6-10-4-1-30Z')); } face(); g.beginPath(); for (const s of [-1, 1]) { g.moveTo(s * 33, 8); g.lineTo(s * 52, 4); g.moveTo(s * 33, 15); g.lineTo(s * 52, 17); } g.stroke(); }
   else if (k === 'rabbit') { P('M-19-16C-31-34-29-58-19-58C-8-58-6-34-7-18Z', '#fff'); P('M19-16C31-34 29-58 19-58C8-58 6-34 7-18Z', '#fff'); if (!ink) { g.fillStyle = '#f4b9bf'; g.fill(new Path2D('M-18-22C-25-36-24-50-19-50C-13-50-12-36-12-22Z')); g.fill(new Path2D('M18-22C25-36 24-50 19-50C13-50 12-36 12-22Z')); } E(0, 8, 37, 29, '#fff'); face(); }
   else if (k === 'flower') { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - Math.PI / 2; E(Math.cos(a) * 23, Math.sin(a) * 23, 17, 17, '#c8382e', 0); } if (!ink) { E(0, 0, 20, 20, '#c8382e', 0); } E(0, 0, 11, 11, '#f6d98a', !!ink); P('M22 30C34 26 44 32 46 42C34 46 24 40 22 30Z', '#5f8f55', !!ink); }

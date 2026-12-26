@@ -48,25 +48,31 @@ function apronPat(g, k) {
 /* ---- 量尺寸 ---- */
 const FIT = {};
 function fitOf(a) {
-  if (FIT[a.id]) return FIT[a.id]; const m = MOD[a.id], h = [], t = []; for (let i = 0; i < m.v; i++) { let w = 0, j = 0; for (let q = 0; q < 4; q++) if (m.w[i * 4 + q] > w) { w = m.w[i * 4 + q]; j = m.j[i * 4 + q]; } const n = m.bones[j][0], v = [m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]]; if (n === 'head') h.push(v); if (/^(head|chest|hips)$/.test(n)) t.push(v); }
+  if (FIT[a.id]) return FIT[a.id]; const m = MOD[a.id], h = [], t = [], st = MOD[a.id + '.rest'] && a.shiny !== undefined; // 店員：身體有一部分平常被衣服蓋住，另外存在 .rest
+  for (const m of [MOD[a.id], st && MOD[a.id + '.rest']]) if (m) for (let i = 0; i < m.v; i++) { let w = 0, j = 0; for (let q = 0; q < 4; q++) if (m.w[i * 4 + q] > w) { w = m.w[i * 4 + q]; j = m.j[i * 4 + q]; } const n = MOD[a.id].bones[j][0], v = [m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]]; if (n === 'head') h.push(v); if (/^(head|chest|hips)$/.test(n)) t.push(v); }
   const top = h.reduce((b, v) => Math.abs(v[0]) < 0.05 && v[1] > b[1] ? v : b, [0, 0, 0]), cut = (l, y, d = 0.015) => l.filter(v => Math.abs(v[1] - y) < d); let ny = 0.6, nr = 9, nz = 0; for (let y = 0.52; y < 0.62; y += 0.01) { const s = cut(t, y); if (!s.length) continue; const r = Math.max(...s.map(v => Math.abs(v[0]))); if (r < nr) { nr = r; ny = y; const z = s.map(v => v[2]); nz = (Math.max(...z) + Math.min(...z)) / 2; } }
-  const [ex, ey, ec] = m.ec, sd = cut(h, ey, 0.02), bk = cut(t, 0.4, 0.03); return FIT[a.id] = { top: top[1], tz: top[2], ny, nr: nr < 9 ? nr : 0.08, nz, ex, ey, ez: ec - 0.02, hw: sd.length ? Math.max(...sd.map(v => Math.abs(v[0]))) : 0.27, bz: bk.length ? Math.min(...bk.map(v => v[2])) : -0.14 };
+  const [ex, ey, ec] = m.ec, sd = cut(h, ey, 0.02), bk = cut(t, 0.4, 0.03); return FIT[a.id] = { top: top[1], tz: top[2], ny, nr: st ? Math.min(nr + 0.02, 0.155) : nr < 9 ? nr : 0.08, nz, ex, ey, ez: ec - 0.02, hw: sd.length ? Math.max(...sd.map(v => Math.abs(v[0]))) : 0.27, bz: bk.length ? Math.min(...bk.map(v => v[2])) : -0.14 };
 }
 const STDFIT = { top: 1.046, tz: 0.02, ny: 0.55, nr: 0.14, nz: 0, ex: 0.1, ey: 0.8, ez: 0.228, hw: 0.28, bz: -0.16 };
 function wearMesh(w, q, mt, c) { const b = new Batch(); w.f(b, q, c); const o = new T.Mesh(b.geo(), mt), g = new T.Group(); o.castShadow = true; g.add(o); if (w.s === 'hat') { const [x, y, z, rx, rz] = w.at || [0, 0, 0, 0, 0]; o.position.set(x, q.top + y, q.tz + z); o.rotation.set(rx, 0, rz); if (w.id !== 'clip') o.scale.setScalar(1.18); } return g; }
 
 /* ---- 穿上 ---- */
-/* 原本的樣子：店員各有一頂帽子和圍裙，嚕嚕是卡其圍裙 */
-const crewHat = { id: 'own', s: 'hat', at: [0.035, -0.035, 0, -0.1, -0.22], f: (b, q, c) => beret(b, c) };
-const bodyOf = k => k === 'lulu' ? lulu : (crewOf(k) || {}).a, OWNAP = ['#dcc19a', '#d6b98f', '#d6432c'], apronOf = (k, id) => id ? wearOf(id).k : k === 'lulu' ? OWNAP : [...CREW[k].ap, '#fbeed2'];
+/* 原本的樣子：大家都是卡其圍裙、不戴帽子 */
+const bodyOf = k => k === 'lulu' ? lulu : (crewOf(k) || {}).a, OWNAP = ['#dcc19a', '#d6b98f', '#d6432c'], apronOf = id => id ? wearOf(id).k : OWNAP;
+/* 灰貓的眼鏡、白兔的蝴蝶結跟鞋子是同一塊模型。戴了別的眼鏡或帽子，就只把頭上那部分藏起來 */
+function bareHead(a, off) {
+  const g = a.shiny.geometry; if (!a.shinyI) { const h = MOD[a.id].bones.findIndex(b => b[0] === 'head'), w = g.attributes.skinWeight.array, j = g.attributes.skinIndex.array, on = i => [0, 1, 2, 3].some(q => w[i * 4 + q] > 0.5 && j[i * 4 + q] === h), i = g.index.array, k = []; for (let t = 0; t < i.length; t += 3) if (!on(i[t])) k.push(i[t], i[t + 1], i[t + 2]); a.shinyI = [g.index, new T.BufferAttribute(new i.constructor(k), 1)]; }
+  g.setIndex(a.shinyI[off ? 1 : 0]);
+}
 /* 幫一隻動物換裝。only：試穿時暫時蓋掉一格 [格子, 編號] */
 function dress(k, only) {
   const a = bodyOf(k); if (!a) return; const f = { ...((S.fit || {})[k] || {}) }; if (only) f[only[0]] = only[1]; const q = fitOf(a); a.wear = a.wear || {};
   if (!a.wM) { a.wM = [0.95, 0.35].map((r, i) => { const m = lit(new T.MeshStandardMaterial({ vertexColors: true, roughness: r, envMapIntensity: i ? 0.5 : 0.05, side: 2 })); m.userData.uP = a.uP; return m; }); }
   for (const [s] of SLOTS) {
-    if (s === 'apron') { const p = apronOf(k, f.apron), n = p.join(); if (a.wear.apron !== n) { a.wear.apron = n; a.tint(p[0], p[1], p[2], p[3] && (g => apronPat(g, p[3]))); } continue; }
-    const id = f[s] === undefined ? s === 'hat' && k !== 'lulu' ? 'own' : '' : f[s], o = a.wear[s]; if (o && o.id === id) continue; if (o && o.m) { o.m.removeFromParent(); o.m.children[0].geometry.dispose(); } const w = id === 'own' ? crewHat : wearOf(id); a.wear[s] = { id, m: w && wearMesh(w, q, a.wM[w.gl || 0], id === 'own' ? CREW[k].hat : 0) }; if (w) (s === 'hat' || s === 'face' ? a.hd : a.ch).add(a.wear[s].m);
+    if (s === 'apron') { const p = apronOf(f.apron), n = p.join(); if (a.wear.apron !== n) { a.wear.apron = n; a.tint(p[0], p[1], p[2], p[3] && (g => apronPat(g, p[3]))); } continue; }
+    const id = f[s] || '', o = a.wear[s]; if (o && o.id === id) continue; if (o && o.m) { o.m.removeFromParent(); o.m.children[0].geometry.dispose(); } const w = wearOf(id); a.wear[s] = { id, m: w && wearMesh(w, q, a.wM[w.gl || 0]) }; if (w) (s === 'hat' || s === 'face' ? a.hd : a.ch).add(a.wear[s].m);
   }
+  if (a.shiny) bareHead(a, { grey: f.face, white: f.hat }[MOD[a.id].kin || a.id]);
   if (a.collar) a.collar.visible = !(a.wear.neck && a.wear.neck.id); // 戴了別的，原本的項圈先收起來
 }
 const dressAll = () => { S.wr = S.wr || []; S.fit = S.fit || {}; dress('lulu'); crew.forEach(h => dress(h.k)); };
@@ -82,17 +88,17 @@ const WD = { k: 'lulu', s: 'hat', t: null }; // t：正在試穿、還沒買的
 const wearWho = () => [['lulu', '嚕嚕'], ...Object.keys(CREW).filter(k => CREW[k].on()).map(k => [k, CREW[k].me || CREW[k].n])];
 const wearNow = () => (S.fit[WD.k] || {})[WD.s];
 function wearList() {
-  if (!wearWho().some(w => w[0] === WD.k)) WD.k = 'lulu'; const on = WD.t || wearNow(), own = WD.s === 'hat' && WD.k !== 'lulu' ? '原本的' : WD.s === 'apron' ? '原本的' : '不戴', bare = WD.s === 'hat' && WD.k !== 'lulu', cell = (id, img, n, t, c = '') => `<button data-w="${id}" class="${c}" aria-pressed="${c.includes('on')}">${img ? `<img src="${img}" alt="">` : '<i class="no"></i>'}<span>${n}</span><em>${t}</em></button>`;
+  if (!wearWho().some(w => w[0] === WD.k)) WD.k = 'lulu'; const on = WD.t || wearNow(), cell = (id, img, n, t, c = '') => `<button data-w="${id}" class="${c}" aria-pressed="${c.includes('on')}">${img ? `<img src="${img}" alt="">` : '<i class="no"></i>'}<span>${n}</span><em>${t}</em></button>`;
   const t = WD.t && wearOf(WD.t); $('prepn').innerHTML = t ? `試穿「${t.n}」。買下來魅力 +${t.c}，大家都能穿。` : charmLine(); $('fill').hidden = !t; $('fill').disabled = t && S.money < t.p; if (t) $('fill').textContent = S.money < t.p ? `還差 ${cash(t.p - S.money)}` : `${cash(t.p)} 買下`;
   return `<li class="wide"><div class="subs">${wearWho().map(([k, n]) => `<button data-wk="${k}" aria-selected="${k === WD.k}">${n}</button>`).join('')}</div></li><li class="wide"><div class="subs sl">${SLOTS.map(([k, n]) => `<button data-ws="${k}" aria-selected="${k === WD.s}">${n}</button>`).join('')}</div></li>`
-    + `<li class="wide"><div class="mine cl">${cell('_own', bare ? 0 : 0, own, '', on === undefined || (!bare && on === '') ? 'on' : '')}${bare ? cell('_none', 0, '不戴', '', on === '' ? 'on' : '') : ''}${WEAR.filter(w => w.s === WD.s).map(w => { const h = S.wr.includes(w.id), o = on === w.id; return cell(w.id, wearIcon(w), w.n, h ? o ? '穿著' : '有了' : cash(w.p), (o ? 'on' : '') + (h ? '' : ' buy')); }).join('')}</div></li>`
+    + `<li class="wide"><div class="mine cl">${cell('_own', 0, WD.s === 'apron' ? '原本的' : '不戴', '', on ? '' : 'on')}${WEAR.filter(w => w.s === WD.s).map(w => { const h = S.wr.includes(w.id), o = on === w.id; return cell(w.id, wearIcon(w), w.n, h ? o ? '穿著' : '有了' : cash(w.p), (o ? 'on' : '') + (h ? '' : ' buy')); }).join('')}</div></li>`
     + (WD.s === 'apron' && wearWho().length > 1 ? `<li class="wide"><button class="btn pl all" data-w="_all">全店都穿這件圍裙</button></li>` : '');
 }
 function wearShow() { dress(WD.k, WD.t ? [WD.s, WD.t] : null); }
 function wearPut(id) { const f = S.fit[WD.k] = S.fit[WD.k] || {}; if (id === undefined) delete f[WD.s]; else f[WD.s] = id; WD.t = null; wearShow(); bodyOf(WD.k).happy = 1; save(); drawPrep(); }
 function wearClick(b) {
   const d = b.dataset, top = $('plist').scrollTop; if (d.wk || d.ws) { WD.t = null; wearShow(); if (d.wk) { WD.k = d.wk; seats(WD.k); } else WD.s = d.ws; Snd.pop(); drawPrep(); return; } const i = d.w;
-  if (i === '_own') { Snd.back(); return wearPut(undefined); } if (i === '_none') { Snd.back(); return wearPut(''); }
+  if (i === '_own') { Snd.back(); return wearPut(undefined); }
   if (i === '_all') { const v = WD.t ? undefined : wearNow(); if (WD.t) return toast('先買下來，才能讓大家穿', 2000); for (const [k] of wearWho()) { const f = S.fit[k] = S.fit[k] || {}; if (v === undefined) delete f.apron; else f.apron = v; dress(k); bodyOf(k).happy = 1.4; } Snd.find(); toast(v ? `全店都換上${wearOf(v).n}了` : '大家都換回原本的圍裙了', 2400); save(); return; }
   if (S.wr.includes(i)) { Snd.paper(); wearPut(wearNow() === i ? undefined : i); } else { WD.t = WD.t === i ? null : i; Snd.pop(); wearShow(); if (WD.t) bodyOf(WD.k).nodT = 0.4; drawPrep(); } $('plist').scrollTop = top;
 }

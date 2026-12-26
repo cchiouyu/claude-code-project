@@ -32,10 +32,10 @@ const kidGo = (x, z, what, t) => { const k = KD.k; walk(k, x, z, () => { k.at = 
 function kidNext() {
   if (!KD || KD.busy || KD.over) return; const k = KD.k, z = shuffle([0, 1, 2, 3, 4, 5]).find(z => S.stock[z] > 0), n = KD.n++; k.a.nod = 0;
   if (n % 3 === 2 && KD.art.length < 4) for (let i = 0; i < 80; i++) { const x = rr2(1.1, 4.9), w = rr2(0.85, 1.85); if (free(x, w) && Math.hypot(x - KD.p.x, w - KD.p.z) > 0.6 && KD.art.every(a => Math.hypot(a.x - x, a.z - w) > 0.62)) return kidGo(x, w, 'draw', 1.5); }
-  if (z !== undefined && k.drop.length < 8) { k.list = [z]; return kidGo(ZP[z].x, ZP[z].z, 'drop', 0.75); }
-  const x = rr2(1.2, 4.8), w = rr2(0.9, 1.8); kidGo(x, w, 'jump', 0.8);
+  if (z !== undefined && k.drop.length < 8) { k.list = [z]; return kidGo(ZP[z].x, ZP[z].z, 'drop', 1.05); }
+  const x = rr2(1.2, 4.8), w = rr2(0.9, 1.8); kidGo(x, w, 'jump', 0.5);
 }
-function kidAct() { const k = KD.k; if (k.what === 'draw') { const i = KD.art.length % 4, m = new T.Mesh(new T.PlaneGeometry(0.72, 0.72), new T.MeshBasicMaterial({ map: artT(i), transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.set(-HP, 0, Math.PI + rr2(-0.5, 0.5)); m.position.set(k.x, 0.008, k.z); m.renderOrder = 2; scene.add(m); KD.art.push({ m, x: k.x, z: k.z }); k.a.nod = 0.75; Snd.scribble(); return; } if (k.what === 'drop') knock(k); k.a.happy = 0.8; Snd.giggle(); }
+function kidAct() { const k = KD.k; if (k.what === 'draw') { const i = KD.art.length % 4, m = new T.Mesh(new T.PlaneGeometry(0.72, 0.72), new T.MeshBasicMaterial({ map: artT(i), transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.set(-HP, 0, Math.PI + rr2(-0.5, 0.5)); m.position.set(k.x, 0.008, k.z); m.renderOrder = 2; scene.add(m); KD.art.push({ m, x: k.x, z: k.z }); k.a.nod = 0.75; Snd.scribble(); return; } if (k.what === 'drop') { knock(k); k.a.thr = 0; k.a.tip = 0.95; flingPaper(k.x + Math.sin(k.ry) * 0.25, k.z + Math.cos(k.ry) * 0.25); } else k.a.happy = 0.8; Snd.giggle(); }
 function kidStep(dt) {
   if (S.vent && !KD && S.st === 'open' && (S.vt -= dt) <= 0) return S.anger > 0 ? kidCome([3, 1, 5, 4, 2, 6][S.vn++ % 6]) : calmDay(); if (!KD) return; const { p, k } = KD;
   if (KD.over) { if (!custs.includes(p)) clearKid(); return; } if (KD.busy) return;
@@ -44,6 +44,7 @@ function kidStep(dt) {
 }
 /* 每一格最後：補間、黏在一起跳、哨子、塗鴉 */
 function kidPost(dt) {
+  actPost(dt); if (KD) { const { p } = KD, z = p.st === 'pa' && !KD.busy && !KD.over && !KD.glue && KD.ph; p.a.sit = z ? 1 : 0; if (z) p.a.base = 'phone'; else if (p.a.base === 'phone') p.a.base = 'smile'; }
   if (S.shake > 0) S.shake = Math.max(0, S.shake - dt); for (const q of tws.slice()) { q.t = Math.min(1, q.t + dt / q.d); q.f(q.t); if (q.t === 1) { tws = tws.filter(o => o !== q); q.done && q.done(); } } if (!KD) return; const { p, k } = KD;
   if (KD.glue) { const s = Math.sin(p.ry), c = Math.cos(p.ry), h = KD.over ? Math.abs(Math.sin(S.t * 9)) * 0.13 : 0; k.x = p.x + s * 0.27; k.z = p.z + c * 0.27; k.ry = p.ry; k.a.root.position.set(k.x, h, k.z); k.a.root.rotation.y = p.ry; k.a.sh.position.set(k.x, 0.004, k.z); p.a.root.position.y = h; KD.bands.position.set(p.x, h, p.z); KD.bands.rotation.y = p.ry; if (KD.over && h < 0.012 && !KD.hp) { KD.hp = 1; Snd.step(1.6); } if (h > 0.05) KD.hp = 0; }
   if (KD.mv) { KD.mv(dt); if (!KD) return; } if (KD.blow !== undefined && (KD.blow -= dt) <= 0) { KD.blow = 0.8; Snd.whistle(clamp(1.1 - Math.max(0, -k.z) * 0.5, 0.2, 1)); k.a.happy = 0.5; burst(k.x, 0.6, k.z, '#ffe9a8', 5); }

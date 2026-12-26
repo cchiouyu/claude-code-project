@@ -25,3 +25,4 @@
 - 新賣場買幾塊地，牆就長得不一樣，所以六種大小各算一份；算完差不多的會自動共用，檔案才不會太大。只改亮度可以不重算：改 `bake-hall.py` 裡的 `K`，再跑 `python bake-hall.py <資料夾> 96 ""`。
 - `light3.bin` 對不上的時候，新賣場會變成平平的一片光，不會出錯；在主控台看 `game.HL.bad` 是不是 0。
 - 做完模型或光，最後跑一次 `node ../../tools/pack.mjs` 把 `.bin` 壓小（大約剩四成，內容一個位元都不變）。已經壓過的會跳過。
+- 店員制服：`wear.py` 的 `staff` 那段，貓熊、灰虎斑貓、白兔、狐狸各一套（`xxx.scloth`、`xxx.sgloss`、`xxx.sprop`）。遊戲裡用 `dressLulu(makeAnimal('grey', { bare: 1 }))` 就是穿制服的店員。平常被衣服蓋住的身體另外存在 `xxx.rest`。

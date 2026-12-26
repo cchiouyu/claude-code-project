@@ -61,30 +61,28 @@ function ghostAt(x, y) { const r = new T.Raycaster(); r.setFromCamera({ x: x / i
 
 /* ================= 新面孔：把原本的動物換毛色 ================= */
 const MOREL = [{ id: 'cat2', n: '黑貓' }, { id: 'fox2', n: '雪狐' }, { id: 'rab2', n: '粉兔' }, { id: 'bear2', n: '奶茶熊' }];
-const BODY_ = { cat3: ['#e59a55', '#fbe0b6'], rab3: ['#a0a7b2', '#c3c9d1'], bear3: ['#352a26', '#4a3c34'] }; // 店員身體的顏色：背和手腳、肚子
-const DYE = { cat2: ['grey', '#211e22', '#57525a'], fox2: ['fox', '#c3ccd6', '#fdfdfd'], rab2: ['white', '#e59aa4', '#fbe3e3'], bear2: ['bear', '#c19468', '#f1dcbd'], cat3: ['grey', '#d9772b', '#fbdcae'], rab3: ['white', '#4e545f', '#a7aeb9'], bear3: ['bear', '#26211f', '#6b5a4b'] };
-/* 有些客人的身體藏在衣服裡，模型上是空的。當店員要脫掉衣服換圍裙，就拿貓熊的身體補起來，染成自己的顏色 */
-function fillBody(m, main, belly) {
-  const s = MOD.panda, U = 0.02, key = (p, i) => Math.round(p[i * 3] / U) + '|' + Math.round(p[i * 3 + 1] / U) + '|' + Math.round(p[i * 3 + 2] / U), had = new Set(), at = new Map(), tri = []; for (let i = 0; i < m.v; i++) had.add(key(m.p, i));
-  const ok = i => { let w = 0, j = 0; for (let q = 0; q < 4; q++) if (s.w[i * 4 + q] > w) { w = s.w[i * 4 + q]; j = s.j[i * 4 + q]; } return s.bones[j][0]; }; for (let t = 0; t < s.i.length; t += 3) { const T_ = [s.i[t], s.i[t + 1], s.i[t + 2]]; const B = T_.map(ok); if (B.some(b => /^(head|ear|tail)/.test(b)) || (B.every(b => /^foot/.test(b)) && T_.every(i => had.has(key(s.p, i))))) continue; for (const i of T_) { if (!at.has(i)) at.set(i, m.v + at.size); tri.push(at.get(i)); } }
-  const V = [...at.keys()], jb = s.bones.map(b => m.bones.findIndex(q => q[0] === b[0])), add = (k, n, f) => { const o = new m[k].constructor((m.v + V.length) * n); o.set(m[k]); V.forEach((i, r) => { for (let q = 0; q < n; q++) o[(m.v + r) * n + q] = f ? f(i, q) : s[k][i * n + q]; }); return o; };
-  const o = { ...m, p: add('p', 3, (i, q) => s.p[i * 3 + q] - s.n[i * 3 + q] * 0.005), /* 縮一點點，原本有的就蓋在外面 */ n: add('n', 3), w: add('w', 4), j: add('j', 4, (i, q) => jb[s.j[i * 4 + q]]), c: add('c', 4, (i, q) => q < 3 ? (Math.abs(s.p[i * 3]) < 0.13 && s.p[i * 3 + 2] > 0.06 ? belly : main)['rgb'[q]] : s.c[i * 4 + 3]), v: m.v + V.length }, I = new (o.v < 65536 ? Uint16Array : Uint32Array)(m.i.length + tri.length); I.set(m.i); I.set(tri, m.i.length); o.i = I; o.t = I.length; return o;
+const DYE = { cat2: ['grey', '#211e22', '#57525a'], fox2: ['fox', '#c3ccd6', '#fdfdfd'], rab2: ['white', '#e59aa4', '#fbe3e3'], bear2: ['bear', '#c19468', '#f1dcbd'], cat3: ['grey', '#d9772b', '#fbdcae'] }; // 從誰染的、深色、淺色
+/* 照原本的深淺換成新顏色。衣服底下的身體（.rest）也要一起染，其他零件（臉、衣服、手上的東西）照用 */
+function dye(id) {
+  if (MOD[id]) return; const [s, a, b] = DYE[id], A_ = col(a), B = col(b), L = (m, i) => Math.sqrt(m.c[i * 4] * 0.3 + m.c[i * 4 + 1] * 0.59 + m.c[i * 4 + 2] * 0.11); let lo = 9, hi = 0; for (let i = 0; i < MOD[s].v; i++) { const l = L(MOD[s], i); lo = Math.min(lo, l); hi = Math.max(hi, l); }
+  const paint = m => { const c = new Float32Array(m.c); for (let i = 0; i < m.v; i++) { const t = ss(0.1, 0.9, (L(m, i) - lo) / (hi - lo || 1)); c[i * 4] = lerp(A_.r, B.r, t); c[i * 4 + 1] = lerp(A_.g, B.g, t); c[i * 4 + 2] = lerp(A_.b, B.b, t); } return { ...m, c }; };
+  for (const k in MOD) if (k.startsWith(s + '.')) MOD[id + k.slice(s.length)] = k === s + '.rest' ? paint(MOD[k]) : MOD[k]; MOD[id] = { ...paint(MOD[s]), kin: s }; if (id === 'cat3') { MOD[id + '.sprop'] = MOD['panda.sprop']; MOD[id].sh = 'R'; } LOOKAT[id] = LOOKAT[s];
 }
-function dye(id) { if (MOD[id]) return; const [s, a, b] = DYE[id], m = MOD[s], c = new Float32Array(m.c), A_ = col(a), B = col(b); let lo = 9, hi = 0; const L = i => m.c[i * 4] * 0.3 + m.c[i * 4 + 1] * 0.59 + m.c[i * 4 + 2] * 0.11; for (let i = 0; i < m.v; i++) { const l = Math.sqrt(L(i)); lo = Math.min(lo, l); hi = Math.max(hi, l); } for (let i = 0; i < m.v; i++) { const t = ss(0.1, 0.9, (Math.sqrt(L(i)) - lo) / (hi - lo || 1)); c[i * 4] = lerp(A_.r, B.r, t); c[i * 4 + 1] = lerp(A_.g, B.g, t); c[i * 4 + 2] = lerp(A_.b, B.b, t); } MOD[id] = { ...m, c }; MOD[id].kin = s; if (BODY_[id]) MOD[id] = fillBody(MOD[id], ...BODY_[id].map(c => col(c))); for (const k in MOD) if (k.startsWith(s + '.')) MOD[id + k.slice(s.length)] = MOD[k]; LOOKAT[id] = LOOKAT[s]; }
 /* 店變大，客人的種類也變多；第一次擴店才做 */
 function moreCast() { if (!S.lots || cast.length > 8) return; for (const l of MOREL) { dye(l.id); LOOKS.push(l); const a = makeAnimal(l.id, { layers: touch ? 5 : 7 }); a.sh = blob(0.62, 0.62, 0.5); scene.add(a.sh); scene.add(a.root); a.root.scale.setScalar(1.05); a.hold = a.holdT = 0; a.root.visible = a.sh.visible = false; cast.push(a); } }
 
 /* ================= 員工 ================= */
 /* 讀進度之後：新面孔和請好的店員先準備好 */
 function staffIn() { moreCast(); for (const k in S.staff) if (S.staff[k] && CREW[k]) makeCrew(k); crew.forEach(homeCrew); }
+/* 制服照角色設計包：米色襯衫、卡其圍裙，手上各有自己的工具。ci 是平常當客人時的編號；橘貓是用灰虎斑貓染的，拿貓熊的掃碼槍 */
 const CREW = {
-  help: { n: '貓熊', id: 'panda', x: 2.1, z: 6.5, hat: '#c9574a', ap: ['#6f9080', '#5f7f70'], on: () => has('u_helper') },
-  cash: { n: '橘貓收銀員', me: '橘貓', id: 'cat3', w: 600, x: 3.86, z: 6.38, hat: '#2f6f62', ap: ['#b8453a', '#9c382f'], d: '站在收銀機前，自動幫客人結帳。遇到殺價的會請你過去，等太久他就自己打八折', on: () => S.staff.cash },
-  clean: { n: '灰兔清潔員', me: '灰兔', id: 'rab3', w: 400, x: 7.12, z: 5.45, hat: '#e3b04f', ap: ['#7d95b5', '#6a81a0'], d: '哪裡髒了，自己跑過去拖乾淨', on: () => S.staff.clean },
-  stock: { n: '黑熊補貨員', me: '黑熊', id: 'bear3', w: 500, x: 7.12, z: 6.75, hat: '#c9574a', ap: ['#c99a4a', '#b3863c'], d: '架上剩兩件以下，自己去倉庫補。進貨的錢照算', on: () => S.staff.stock } };
+  help: { n: '貓熊', id: 'panda', ci: 1, x: 2.1, z: 6.5, on: () => has('u_helper') },
+  cash: { n: '橘貓收銀員', me: '橘貓', id: 'cat3', w: 600, x: 3.86, z: 6.38, d: '站在收銀機前，自動幫客人結帳。遇到殺價的會請你過去，等太久他就自己打八折', on: () => S.staff.cash },
+  clean: { n: '狐狸清潔員', me: '狐狸', id: 'fox', ci: 5, w: 400, x: 7.12, z: 5.45, d: '哪裡髒了，自己跑過去拖乾淨', on: () => S.staff.clean },
+  stock: { n: '灰貓補貨員', me: '灰貓', id: 'grey', ci: 4, w: 500, x: 7.12, z: 6.75, d: '架上剩兩件以下，自己去倉庫補。進貨的錢照算', on: () => S.staff.stock } };
 let aide = null; // 貓熊也在 crew 裡，牠做什麼看 helper.js
-const hired = ci => ci === 1 && has('u_helper'), crewOf = k => crew.find(h => h.k === k), cashOn = () => !!(S.staff && S.staff.cash) && !S.vent; // 貓熊來上班，就不會再當客人
-function makeCrew(k) { let h = crewOf(k); if (h) return h; const c = CREW[k]; if (DYE[c.id]) dye(c.id); const a = dressLulu(makeAnimal(c.id, { layers: touch ? 4 : 7, bare: 1 }), ...c.ap); a.sh = blob(0.52, 0.52, 0.45); scene.add(a.sh); scene.add(a.root); a.root.scale.setScalar(0.84); a.hold = a.holdT = 0; a.root.visible = a.sh.visible = false; h = { k, a, aid: 1 }; crew.push(h); homeCrew(h); dress(k); return h; }
+const hired = ci => { for (const k in CREW) if (CREW[k].ci === ci) return !!CREW[k].on(); return false; }, crewOf = k => crew.find(h => h.k === k), cashOn = () => !!(S.staff && S.staff.cash) && !S.vent; // 常客來上班，就不會再當客人
+function makeCrew(k) { let h = crewOf(k); if (h) return h; const c = CREW[k]; if (DYE[c.id]) dye(c.id); const a = dressLulu(makeAnimal(c.id, { layers: touch ? 4 : 7, bare: 1 })); a.sh = blob(0.52, 0.52, 0.45); scene.add(a.sh); scene.add(a.root); a.root.scale.setScalar(0.84); a.hold = a.holdT = 0; a.root.visible = a.sh.visible = false; h = { k, a, aid: 1 }; crew.push(h); homeCrew(h); dress(k); return h; }
 const makeAide = () => { aide = makeCrew('help'); aide.ci = 1; return aide; };
 function homeCrew(h) { const c = CREW[h.k]; Object.assign(h, { x: c.x, z: c.z, ry: Math.PI, face: Math.PI, path: null, cb: null, job: null, work: null, box: null, c: null, d: null, t: 1 }); setHand(h.a, null); h.a.happy = 0; h.a.mop = 0; pokeHome(h); }
 function aideHome() { crew.forEach(homeCrew); }

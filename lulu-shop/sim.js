@@ -166,7 +166,7 @@ const tick = () => S.st !== 'open' ? 1 : !custs.length ? TICK.empty : quiet() ? 
 
 /* ---- 每一步 ---- */
 function simStep(dt) {
-  const run = S.st === 'open' ? 1 : MODAL.includes(S.st) ? 0.35 : 0; if (!run) return; if (!S.vent) S.clock += dt * run * tick(); if (pay && pay.stage !== 'end') pay.t += dt;
+  const run = S.st === 'open' ? 1 : MODAL.includes(S.st) ? 0.35 : 0; if (!run) return; if (!S.vent) S.clock += dt * run * tick(); if (pay && pay.stage !== 'end') pay.t += dt; if (pay && ['cash', 'exact', 'phone'].includes(pay.stage)) pay.c.a.give = pay.stage === 'phone' ? 2 : 1;
   if (arr.length && arr[0].t <= S.clock && custs.filter(c => !c.role).length < (touch ? 5 : 6) + Math.min(4, S.lots || 0)) spawn(arr.shift());
   rudeStep(dt * run); kidStep(dt * run); choreStep(dt * run); const loud = noisy();
   for (const c of custs.slice()) { temper(c);

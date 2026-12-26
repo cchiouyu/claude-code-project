@@ -305,7 +305,7 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
 var NOJS;
 function noBoot() { NOJS = 1; if (window.game || WEB || document.getElementById('retry')) return; document.getElementById('loadt').innerHTML = '遊戲沒有載完。<br><button class="btn" id="retry" style="margin-top:12px" onclick="location.reload()">再試一次</button>'; }
 addEventListener('error', function (e) { if (e.error) noBoot(); });
-(WEB ? ['install'] : ['net', 'three.min', 'kit', 'art', 'shop', 'face', 'models', 'audio', 'music', 'sounds', 'game', 'room', 'hall', 'sim', 'rude', 'kid', 'yell', 'mark', 'watch', 'round2', 'chore', 'luck', 'fans', 'album', 'review', 'lantern', 'quiz', 'helper', 'grow', 'wear', 'decor', 'poke', 'night', 'pace', 'safe', 'play']).forEach(function (n) { var e = document.createElement('script'); e.src = n + '.js' + V; e.async = false; e.onerror = noBoot; document.body.appendChild(e); });
+(WEB ? ['install'] : ['net', 'three.min', 'kit', 'art', 'shop', 'face', 'models', 'audio', 'music', 'sounds', 'game', 'room', 'hall', 'sim', 'rude', 'kid', 'yell', 'mark', 'watch', 'round2', 'chore', 'act', 'luck', 'fans', 'album', 'review', 'lantern', 'quiz', 'helper', 'grow', 'wear', 'decor', 'poke', 'night', 'pace', 'safe', 'play']).forEach(function (n) { var e = document.createElement('script'); e.src = n + '.js' + V; e.async = false; e.onerror = noBoot; document.body.appendChild(e); });
 </script>
 </body>
 </html>
