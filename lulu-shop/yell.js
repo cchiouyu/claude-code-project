@@ -3,6 +3,7 @@
    嚕嚕只會汪汪叫，括號裡是牠的意思。 */
 const SCOLD = {
   mess: ['東西給我放回去！', '這裡不是你家！', '弄壞的你要賠嗎？', '手在癢是不是！'], cut: ['去後面排隊！', '大家都在排，你憑什麼？', '排隊很難嗎？', '你趕時間，別人不趕？'], rage: ['吵什麼吵！', '大聲就贏了嗎？', '不爽可以不要買！', '我只有四隻腳！'],
+  read: ['這裡不是圖書館！', '不買就起來！', '你擋到人了！', '要看書回家看！'], pen: ['寫夠了沒！', '那是要賣的！', '你寫壞的要買！', '不買就放下！'],
   hag: ['要殺價去菜市場！', '一塊都不能少！', '買不起就放回去！'], pa: ['手機放下，顧好你的小孩！', '這裡不是遊樂場！', '他是你的小孩還是我的？', '弄壞的你要賠嗎？', '你是來滑手機的嗎？', '自己的小孩自己管！', '看看地上！看看架上！', '帶他回家！現在！'],
   kid: ['不可以亂丟！', '坐好！', '那個不能碰！'], ok: ['看什麼看！', '不買就別摸！', '今天不想做生意！', '你很煩耶！', '站那麼近幹嘛！'] };
 const BACK = ['我是客人耶！', '你什麼態度！', '叫你們店長出來！', '我要給一顆星！', '客人最大好嗎！', '你敢罵我？！'], MEEK = ['呃…', '兇什麼兇…', '我、我只是…', '好啦好啦…'], SHAME = ['蛤？你在跟我講話？', '有必要這麼兇嗎…', '大家都在看…', '好啦，我收手機', '我沒注意到嘛…', '不要再罵了…', '我知道錯了…', '走、我們走！'];
@@ -21,7 +22,7 @@ function scold(c) {
 /* 旁邊的客人嚇一跳，少一點耐心 */
 function jolt(c) { custs.forEach(q => { if (q === c || q.out || q.role || !['queue', 'prob'].includes(q.st) || Math.hypot(q.x - c.x, q.z - c.z) > 1.7) return; q.a.hit = 0.3; q.pat = Math.max(q.max * 0.05, q.pat - q.max * 0.06); }); }
 function scoldBad(c) {
-  if (sass(c)) { say(c, any(BACK), 1.9); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 10); return; } Snd.play('huh', 0.7, 1.35); if (--c.hp <= 0) return beaten(c, 1); say(c, any(MEEK), 1.6);
+  if (c.ear) { say(c, any(['～♪', '嗯？', '（翻頁）']), 1.7); return toast(`${look(c)}戴著耳機，聽不到。先用膠帶丟他`, 2600); } if (sass(c)) { say(c, any(BACK), 1.9); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 10); return; } Snd.play('huh', 0.7, 1.35); if (--c.hp <= 0) return beaten(c, 1); say(c, any(MEEK), 1.6);
 }
 function scoldHag(c) {
   const a = c.a; if (sass(c)) { Snd.rude(); return payMsg(`「${any(BACK)}」他在頂嘴，再罵`); } Snd.play('huh', 0.8, 1.4); if (--pay.hp > 0) return payMsg('「兇、兇什麼…」再罵一下他就乖了'); S.aim = 0; S.yell = (S.yell || 0) + 1; D.yell++; rep(0.03); a.rage = 0; a.base = 'sad'; lulu.happy = 1; after(0.2, () => Snd.cheer()); payNext(); toast('「好啦，原價就原價…」他乖乖付錢了', 2400);

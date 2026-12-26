@@ -4,19 +4,20 @@
    膠帶隨時能丟，要自己點人：砸奧客 3 下就跑（殺價的 2 下），被砸到會跳開；砸到好客人，口碑會掉。 */
 const RUDE = { mess: { b: '亂丟東西', n: '在亂丟架上的東西', t: 21 }, cut: { b: '插隊', n: '在插隊', t: 24 }, rage: { b: '大吵大鬧', n: '等太久，氣到大吵大鬧', t: 17 } };
 let tapes = [];
-const rudes = () => custs.filter(c => c.st === 'rude'), noisy = () => custs.some(c => c.st === 'rude') ? 1.7 : kidOn() ? 1.3 : 1;
-const calmDown = a => { if (a.cap) { a.hd.remove(a.cap); a.cap = null; } a.rage = a.panic = a.hit = a.madT = 0; a.base = 'smile'; };
+const rudes = () => custs.filter(c => c.st === 'rude'), noisy = () => custs.some(c => c.st === 'rude' && !RUDE[c.rk].q) ? 1.7 : kidOn() ? 1.3 : 1;
+const calmDown = a => { if (a.cap) { a.hd.remove(a.cap); a.cap = null; } if (a.ear) { a.hd.remove(a.ear); a.ear = null; } a.sit = a.sitA = 0; a.rage = a.panic = a.hit = a.madT = 0; a.base = 'smile'; };
 
 /* ---- 今天有哪些奧客 ---- */
 function planRude(n) {
+  if (lv()) return planHard();
   const k = S.day === 1 ? ['mess'] : S.day === 2 ? ['mess'] : S.day === 3 ? ['cut', 'mess'] : [any(['mess', 'cut']), ...(n > 8 ? [any(['mess', 'cut'])] : []), ...(n > 11 && R2() < 0.5 ? ['cut'] : [])];
   return k.filter(() => !has('u_lights') || R2() < 0.5).map((rk, i) => ({ t: S.len * (S.day === 1 ? 0.6 : 0.24 + 0.56 * (i + R2() * 0.7) / k.length), i: 99, rk }));
 }
-const planHag = i => S.day === 2 ? i === 3 : S.day > 2 && i > 0 && R2() < (has('u_lights') ? 0.065 : 0.13);
+const planHag = i => S.day === 2 ? i === 3 : S.day > 2 && i > 0 && R2() < (has('u_lights') ? 0.065 : 0.13) * (lv() ? 1.5 : 1);
 
 /* ---- 生氣 ---- */
 function temper(c) {
-  const a = c.a; if (c.st === 'rude') { a.rage = 2; a.base = 'angry'; return; } if (c.st !== 'queue' && c.st !== 'prob') { if (!c.out && !(pay && pay.c === c)) { a.rage = 0; if (a.base === 'angry') a.base = 'smile'; } return; }
+  const a = c.a; if (c.st === 'rude') { const q = RUDE[c.rk].q; a.rage = q ? c.rk === 'pen' && c.hp < 3 ? 2 : 0 : 2; a.base = q && c.hp > 2 ? 'smile' : 'angry'; return; } if (c.st !== 'queue' && c.st !== 'prob') { if (!c.out && !(pay && pay.c === c)) { a.rage = 0; if (a.base === 'angry') a.base = 'smile'; } return; }
   const k = c.pat / c.max, l = k < 0.3 ? 2 : k < 0.55 ? 1 : 0; if (l > (a.rage || 0)) { burst(c.x, 1.25, c.z, '#ffffff', 8); Snd.growl(l); } a.rage = l; if (c.st === 'queue') c.face = l > 1 ? Math.atan2(P.x - c.x, P.z - c.z) : 0; a.base = l ? 'angry' : c.st === 'prob' ? 'sad' : 'smile';
 }
 /* 這位客人手上的事全部收掉 */
@@ -24,7 +25,7 @@ function ditch(c) { const p = c.prob; if (p && p.t === 'spill' && p.on) { rolls.
 function blowUp(c, why) { ditch(c); D.left++; rep(-0.2); Snd.play('huh', 0.9, 0.6); startRude(c, 'rage', why); }
 
 /* ---- 奧客 ---- */
-function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！丟他或罵他，趕他走` : `奧客來了！${look(c)}在${RUDE[k].b}。丟他或罵他，趕他走`, 4200); }
+function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); if (RUDE[k].q) return startNew(c); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！丟他或罵他，趕他走` : `奧客來了！${look(c)}在${RUDE[k].b}。丟他或罵他，趕他走`, 4200); }
 function cutIn(c) {
   let s = [0, 1, 2].find(s => !custs.some(q => q !== c && q.slot === s && (q.st === 'pay' || q.st === 'rude' || (stamp && stamp.c === q)))); if (s === undefined) return startRude(c, 'cut');
   for (const q of custs) if (q !== c && q.slot >= s) { if (q.slot === 2) { q.slot = -1; q.st = 'browse'; q.t = 1.5; q.wait = 1; q.list = []; } else stand(q, q.slot + 1); }
@@ -32,18 +33,18 @@ function cutIn(c) {
 }
 function rudeStep(dt) {
   for (const c of rudes()) {
-    c.rt += dt; if (c.rk === 'mess' && (c.nx -= dt) <= 0) { c.nx = 2.6; if (c.drop.length < 4) knock(c); } if (c.rk === 'cut' && c.slot === 1 && !custs.some(q => q !== c && q.slot === 0)) { c.slot = 0; c.x = lerp(c.x, QUE[0].x, 1); c.z = QUE[0].z; }
-    if (Math.floor(c.rt / 3.4) !== c.yell) { c.yell = Math.floor(c.rt / 3.4); Snd.growl(2); burst(c.x, 1.3, c.z, '#ffffff', 9); }
-    if (c.rt > RUDE[c.rk].t) { const n = c.drop.length; rep(-0.15); toast(`${look(c)}鬧夠才走，口碑掉了` + (n ? `，還弄壞 ${n} 件東西` : ''), 3400); clearDrop(c); Snd.sad(); leave(c, 0); c.a.base = 'smile'; }
+    c.rt += dt; if (RUDE[c.rk].q) newStep(c, dt); if (c.rk === 'mess' && (c.nx -= dt) <= 0) { c.nx = 2.6; if (c.drop.length < 4) knock(c); } if (c.rk === 'cut' && c.slot === 1 && !custs.some(q => q !== c && q.slot === 0)) { c.slot = 0; c.x = lerp(c.x, QUE[0].x, 1); c.z = QUE[0].z; }
+    if (!RUDE[c.rk].q && Math.floor(c.rt / 3.4) !== c.yell) { c.yell = Math.floor(c.rt / 3.4); Snd.growl(2); burst(c.x, 1.3, c.z, '#ffffff', 9); }
+    if (c.rt > RUDE[c.rk].t) { const n = c.drop.length; rep(-0.15); toast(c.rk === 'read' ? `${look(c)}坐到飽才走，口碑掉了` : c.rk === 'pen' ? `${look(c)}試完就走，一支也沒買，寫壞 ${n} 支筆，口碑掉了` : `${look(c)}鬧夠才走，口碑掉了` + (n ? `，還弄壞 ${n} 件東西` : ''), 3400); clearDrop(c); Snd.sad(); leave(c, 0); c.a.base = 'smile'; }
   }
 }
 function knock(c) { const z = c.list[0]; if (z === undefined || S.stock[z] < 1) return; let x, w; for (let i = 0; i < 60; i++) { x = c.x + rr2(-1.1, 1.1); w = c.z + rr2(-1.1, 1.1); if (free(x, w) && Math.hypot(x - c.x, w - c.z) > 0.45) break; } S.stock[z]--; chipsN(); const kd = R2() * 6 | 0, g = new T.Group(), m = makeItem(z, kd); m.position.y = -0.04; g.add(m); g.scale.setScalar(1.15); scene.add(g); c.drop.push({ g, s: z, k: kd, x, z: w, x0: c.x, z0: c.z, t: 0, r: rr2(-3, 3), flat: z !== 0 && z !== 2 }); Snd.paper(); Snd.knock(); c.a.thr = 0.34; }
 const rr2 = (a, b) => a + R2() * (b - a);
-function clearDrop(c) { (c.drop || []).forEach(d => scene.remove(d.g)); c.drop = []; }
+function clearDrop(c) { (c.drop || []).forEach(d => scene.remove(d.g)); c.drop = []; clearInk(c); }
 function beaten(c, y) {
-  const n = look(c), k = c.rk, d = c.drop.length, z = c.list[0]; if (y) { S.yell = (S.yell || 0) + 1; D.yell++; } else { S.tape = (S.tape || 0) + 1; D.tape++; capOn(c.a); } rep(0.07); Snd.flee(); lulu.happy = 1.2; ditch(c); clearDrop(c); leave(c, 0); c.sp = 3.3; if (!rudes().length) S.aim = 0; c.a.panic = 1; c.a.base = 'sad'; if (d) { S.stock[z] = Math.min(cap(), S.stock[z] + d); chipsN(); backIn(z); }
+  const n = look(c), k = c.rk, d = c.drop.length, z = c.list[0]; if (y) { S.yell = (S.yell || 0) + 1; D.yell++; } else { S.tape = (S.tape || 0) + 1; D.tape++; capOn(c.a); } rep(0.07); Snd.flee(); lulu.happy = 1.2; ditch(c); clearDrop(c); leave(c, 0); c.sp = 3.3; if (!rudes().length) S.aim = 0; c.a.panic = 1; c.a.base = 'sad'; if (d && k !== 'pen') { S.stock[z] = Math.min(cap(), S.stock[z] + d); chipsN(); backIn(z); }
   custs.forEach(q => { if (q === c || q.out || q.role || q.st === 'rude') return; q.a.happy = 0.9; q.pat = Math.min(q.max, q.pat + q.max * 0.25); }); after(0.25, () => Snd.cheer());
-  toast(`${n}被${y ? '罵' : '砸'}跑了！` + (d ? `亂丟的 ${d} 件都放回架上，` : '') + '其他客人拍手叫好', 3200);
+  toast(`${n}被${y ? '罵' : '砸'}跑了！` + (k === 'pen' ? d ? `寫壞的 ${d} 支筆不能賣了，` : '' : k === 'read' ? '架子空出來了，' : d ? `亂丟的 ${d} 件都放回架上，` : '') + '其他客人拍手叫好', 3200);
 }
 /* 膠帶卡在頭上跑出去 */
 function capOn(a) { if (a.cap) a.hd.remove(a.cap); const m = makeItem(0, R2() * 6 | 0), r = a.kind === 'rabbit'; m.scale.setScalar(r ? 1.15 : 1.7); m.position.set(r ? 0.066 : 0.02, r ? 1.05 : 0.985, r ? 0 : 0.02); m.rotation.set(0.12, 0, r ? -0.1 : -0.2); a.hd.add(m); a.cap = m; }
@@ -64,20 +65,20 @@ function aimTap(x, y, floor) {
   let b = null, n = touch ? 54 : 44; for (const c of custs) if (mark(c) || (c.role === 'kid' && !c.out)) { const [u, v, o] = chest(c), d = Math.hypot(u - x, v - y) + (c.role === 'kid' ? 14 : 0); if (!o && d < n) { n = d; b = c; } }
   if (S.aim === 2) return b && scold(b); if (b && b.role === 'kid') { S.aimT = 14; Snd.back(); return toast('小孩不懂事，不能砸。找家長算帳', 2200); } if (b) throwAt(b); else if (floor) throwAt(null, floor);
 }
-const chest = c => scr(c.x, S.st === 'pay' ? 0.92 : 0.62, c.z);
+const chest = c => scr(c.x, S.st === 'pay' ? 0.92 : c.a.sit ? 0.46 : 0.62, c.z);
 function throwAt(c, to) {
   if (c && c.role === 'kid') c = KD.p; if (c && c.role && !kidOn()) return;
-  if ((c ? !mark(c) : !to) || S.t < (S.thrT || 0) || (pay && ['end', 'wait'].includes(pay.stage))) return; S.thrT = S.t + 0.3; S.aimT = 14; const g = new T.Group(), m = makeItem(0, R2() * 6 | 0), py = S.st === 'pay', f = c ? 0.26 : 0, e = c ? [c.x, 0.92, c.z, Math.sin(c.ry) * f, Math.cos(c.ry) * f] : [to.x, 0.09, to.z, 0, 0], d = Math.hypot(e[0] - P.x, e[2] - P.z); m.position.y = -0.0425; g.add(m); g.scale.setScalar((py ? 1.05 : 1.7) * (has('u_bigtape') ? 1.6 : 1)); scene.add(g);
+  if ((c ? !mark(c) : !to) || S.t < (S.thrT || 0) || (pay && ['end', 'wait'].includes(pay.stage))) return; S.thrT = S.t + 0.3; S.aimT = 14; const g = new T.Group(), m = makeItem(0, R2() * 6 | 0), py = S.st === 'pay', f = c ? 0.26 : 0, e = c ? [c.x, c.a.sit ? 0.66 : 0.92, c.z, Math.sin(c.ry) * f, Math.cos(c.ry) * f] : [to.x, 0.09, to.z, 0, 0], d = Math.hypot(e[0] - P.x, e[2] - P.z); m.position.y = -0.0425; g.add(m); g.scale.setScalar((py ? 1.05 : 1.7) * (has('u_bigtape') ? 1.6 : 1)); scene.add(g);
   const s = Math.sin(CAM.yaw), o = Math.cos(CAM.yaw), a = py ? [4.86, 1.08, 6.05] : CAM.fp ? [P.x - s * 0.4 - o * 0.2, 1.12, P.z + o * 0.4 - s * 0.2] : [P.x, 1.0, P.z]; tapes.push({ g, c, a, e, t: 0, d: py ? 0.24 : clamp(0.24 + d * 0.06, 0.28, 0.56), h: py ? 0.07 : 0.22 + d * 0.09, air: 1, life: py ? 1.6 : 2.4 });
-  lulu.thr = 0.34; lulu.madT = 0.9; if (!P.go) P.face = Math.atan2(e[0] - P.x, e[2] - P.z); Snd.whoosh();
+  lulu.thr = 0.34; lulu.madT = 0.9; if (!P.go) P.face = Math.atan2(e[0] - P.x, e[2] - P.z); Snd.whoosh(); if (c && c.st === 'rude' && c.rk === 'pen' && !c.path && R2() < 0.6) after(0.05, () => { if (c.st === 'rude') dodge(c); });
 }
 /* 膠帶飛到丟出去那一刻的位置：人走開就會落空，旁邊剛好有人就砸到旁邊的人 */
 function landed(q) {
   const [x, , z] = q.e, far = c => Math.hypot(c.x - x, c.z - z), c = q.c && custs.includes(q.c) && !q.c.out && far(q.c) < 0.42 ? q.c : custs.filter(c => mark(c) && far(c) < 0.34).sort((a, b) => far(a) - far(b))[0]; if (c) return bonk(c, q.g.position);
-  Snd.step(0.9); if (q.c && !q.c.out) { S.miss = (S.miss || 0) + 1; pow(q.g.position, '落空'); if (S.miss < 4 || S.miss % 5 === 0) toast(q.c.st === 'rude' ? '被他閃掉了。等他站定再丟' : '他走開了，沒砸到', 1800); }
+  Snd.step(0.9); if (q.c && !q.c.out) { S.miss = (S.miss || 0) + 1; pow(q.g.position, '落空'); if (S.miss < 4 || S.miss % 5 === 0) toast(q.c.st === 'rude' && q.c.rk === 'pen' ? '他手腳很快，閃掉了。罵他比較有用' : q.c.st === 'rude' ? '被他閃掉了。等他站定再丟' : '他走開了，沒砸到', 1800); }
 }
 /* 奧客被砸到會跳開（排在隊伍裡的沒地方躲） */
-function dodge(c) { if (c.slot >= 0) return; for (let i = 0; i < 40; i++) { const a = R2() * TAU, r = rr2(0.8, 1.35), x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; if (free(x, z) && free(c.x + Math.sin(a) * r / 2, c.z + Math.cos(a) * r / 2) && Math.hypot(x - P.x, z - P.z) > 0.6 && !custs.some(q => q !== c && Math.hypot(q.x - x, q.z - z) < 0.55)) { c.path = [[x, z]]; return; } } }
+function dodge(c) { if (c.slot >= 0 || c.a.sit) return; for (let i = 0; i < 40; i++) { const a = R2() * TAU, r = rr2(0.8, 1.35), x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; if (free(x, z) && free(c.x + Math.sin(a) * r / 2, c.z + Math.cos(a) * r / 2) && Math.hypot(x - P.x, z - P.z) > 0.6 && !custs.some(q => q !== c && Math.hypot(q.x - x, q.z - z) < 0.55)) { c.path = [[x, z]]; return; } } }
 function tapeStep(dt) {
   if (S.aim && !S.vent && (S.aimT -= dt) <= 0) S.aim = 0;
   for (const q of tapes.slice()) { const p = q.g.position; if (q.air) { q.t += dt / q.d; const k = Math.min(1, q.t); p.set(lerp(q.a[0], q.e[0] + q.e[3], k), lerp(q.a[1], q.e[1], k) + Math.sin(k * Math.PI) * q.h, lerp(q.a[2], q.e[2] + q.e[4], k)); q.g.rotation.set(k * 9, 0, k * 13); if (k === 1) { q.air = 0; const dx = p.x - q.a[0], dz = p.z - q.a[2], l = Math.hypot(dx, dz) || 1; q.v = [-dx / l * 0.7 + rr2(-0.7, 0.7), 1.9, -dz / l * 0.7 + rr2(-0.4, 0.4)]; landed(q); } }
@@ -86,7 +87,7 @@ function tapeStep(dt) {
 }
 function bonk(c, p) {
   c.a.hit = 0.45; Snd.bonk(); burst(p.x, p.y, p.z, '#ffd36a', 14); pow(p); if (!custs.includes(c) || c.out) return; if (c.role) return bonkPa(c);
-  if (c.st === 'rude') { if ((c.hp -= hitP()) <= 0) beaten(c); else { Snd.play('huh', 0.7, 1.35); dodge(c); } } else if (pay && pay.c === c && pay.stage === 'haggle') { Snd.play('huh', 0.8, 1.4); if ((pay.hp -= hitP()) <= 0) scared(); else payMsg('「你、你幹嘛！」再砸一下他就乖了'); } else hurt(c);
+  if (c.st === 'rude') { if (c.ear) earOff(c); if ((c.hp -= hitP()) <= 0) beaten(c); else { Snd.play('huh', 0.7, 1.35); dodge(c); } } else if (pay && pay.c === c && pay.stage === 'haggle') { Snd.play('huh', 0.8, 1.4); if ((pay.hp -= hitP()) <= 0) scared(); else payMsg('「你、你幹嘛！」再砸一下他就乖了'); } else hurt(c);
 }
 function hurt(c) {
   const n = look(c); lulu.happy = 0.5; D.oops++; rep(-0.2); if (!c.hurt) { c.hurt = 1; c.a.happy = 0; c.a.sadT = 2; if (c.max > 1) c.pat = Math.max(c.max * 0.12, c.pat - c.max * 0.25); Snd.play('whine', 0.5, 1.2); return toast(c.a.rage ? `${n}只是等太久，還不是奧客。口碑掉了` : `${n}不是奧客，被砸得好委屈。口碑掉了`, 3000); }

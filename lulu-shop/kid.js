@@ -2,7 +2,7 @@
    怎麼處理由玩家選（ACTS）。膠帶只會砸到家長，小孩不會被打。
    「我要發洩」（S.vent）：一組接一組來，不扣口碑、不存檔，怒氣歸零就結束。 */
 let KD = null, says = [], tws = []; const KIDS = {}, PASPOT = [2.25, 1.15];
-const kidOn = () => !!KD && !KD.over && !KD.busy && KD.p.st === 'pa', planKid = () => S.day === 2 || (S.day > 2 && R2() < (has('u_notice') ? 0.25 : 0.5)) ? [{ t: S.len * rr2(0.28, 0.6), i: 99, kid: 1 }] : [];
+const kidOn = () => !!KD && !KD.over && !KD.busy && KD.p.st === 'pa', planKid = () => S.day === 2 || (S.day > 2 && R2() < (has('u_notice') ? 0.25 : 0.5) * (lv() ? 1.4 : 1)) ? [{ t: S.len * rr2(0.28, 0.6), i: 99, kid: 1 }] : [];
 const tw = (d, f, done) => tws.push({ t: 0, d, f, done }), aim2 = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 
 /* ---- 小模型 ---- */
@@ -57,7 +57,7 @@ function clearKid() {
 /* ---- 說話泡泡 ---- */
 function say(c, t, s = 2.4, sub) { says = says.filter(q => q.c !== c || (q.el.remove(), false)); const el = document.createElement('div'); el.className = 'say'; el.textContent = t; if (sub) { const m = document.createElement('small'); m.textContent = sub; el.appendChild(m); } $('bubs').appendChild(el); says.push({ c, el, t: S.t + s }); }
 function drawSays() { for (const q of says.slice()) { if (S.t > q.t || (!q.c.lu && !custs.includes(q.c))) { q.el.remove(); says = says.filter(o => o !== q); continue; } q.w = q.w || q.el.offsetWidth / 2 + 10; const c = q.c, side = c.role === 'kid' && KD && (KD.glue || KD.ride); let [x, y] = scr(c.x, headY(c), c.z); if (c.lu) { x = clamp(x, q.w, innerWidth - q.w); if (S.st === 'open' && says.some(o => o !== q && o.sx !== undefined && Math.abs(o.sx - x) < q.w + o.w && Math.abs(o.sy - y) < 70)) y = scr(c.x, 0, c.z)[1] + 96; } q.sx = x; q.sy = y; if (side) { x += q.w + 34; y += 34; } q.el.style.transform = `translate(${clamp(x, q.w, innerWidth - q.w).toFixed(1)}px,${clamp(y, 120, innerHeight - 90).toFixed(1)}px) translate(-50%,-100%)`; } }
-const headY = c => { if (c.lu) return S.st === 'pay' ? 0.86 : 1.45; const r = /white|brown/.test(LOOKS[c.ci].id); return c.role === 'kid' ? (r ? 1.06 : 0.95) + (KD && KD.ride ? 0.3 : 0) : (r ? 1.52 : 1.28) + (c.role ? Math.max(0, (KD.caps || 0) - 1) * 0.145 : 0); };
+const headY = c => { if (c.lu) return S.st === 'pay' ? 0.86 : 1.45; if (c.a.sit) return 1.0; const r = /white|brown/.test(LOOKS[c.ci].id); return c.role === 'kid' ? (r ? 1.06 : 0.95) + (KD && KD.ride ? 0.3 : 0) : (r ? 1.52 : 1.28) + (c.role ? Math.max(0, (KD.caps || 0) - 1) * 0.145 : 0); };
 
 /* ---- 怎麼處理 ---- */
 const EXCUSE = ['小孩子嘛，活潑一點很正常', '他還小，不懂事啦', '又沒有怎樣，幹嘛這麼兇', '你們店不就是開給人逛的嗎', '他平常很乖的啦', '等一下，我回個訊息'], HITS = ['欸！誰丟的！', '你怎麼可以這樣！', '我要給你們一顆星！', '小孩子就好玩嘛…', '不要再丟了啦！', '好好好，我知道了', '我錯了，我錯了！', '走、我們走！'], hitN = () => S.vent ? 8 : 3;
