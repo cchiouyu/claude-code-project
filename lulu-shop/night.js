@@ -6,7 +6,7 @@ const NTAB = { wear: 5, deco: 4, buy: 1, grow: 3 }, NTT = { 5: '衣櫃', 4: '佈
 const SEAT = { lulu: [3.2, 1.62], help: [2.36, 1.34], cash: [4.06, 1.34], clean: [2.0, 0.78], stock: [4.42, 0.8] };
 function seats(who) {
   for (const k in SEAT) {
-    const l = k === 'lulu', h = l ? null : crewOf(k), a = l ? lulu : h && h.a; if (!a) continue; const f = k === who, [x, z] = f ? [3.2, 1.3] : who && l ? SEAT[who] : SEAT[k], ry = f ? Math.PI : Math.atan2(3.2 - x, 0.2 - z) * 0.6 + Math.PI * (x > 3.2 ? 0.4 : x < 3.2 ? -0.4 : 1); a.sit = f ? 0 : 1; a.base = 'smile';
+    const l = k === 'lulu', h = l ? null : crewOf(k), a = l ? lulu : h && h.a; if (!a) continue; const f = k === who, [x, z] = f ? [3.2, 1.3] : who && l ? SEAT[who] : SEAT[k], ry = f ? Math.PI : Math.atan2(3.2 - x, -0.9 - z); a.sit = f ? 0 : 1; a.base = 'smile';
     if (l) Object.assign(P, { x, z, ry, face: ry, go: null }); else Object.assign(h, { x, z, ry, face: ry, path: null, job: null, work: null, t: 1 });
   }
 }
@@ -31,4 +31,4 @@ function nightTap(x, y) {
   if (!b) return; b[1].happy = 1.2; b[1].wave = 1; if (b[0] === 'lulu') Snd.play('bark', 0.6, 1.05); else Snd.pop(); say(b[2], any(NSAY[b[0]]), 2.2);
 }
 /* 睡覺：畫面暗下來，寫「晚安」，再亮就是早上 */
-function sleep() { if (S.st !== 'night') return; S.ngt = 0; S.st = 'wait'; ui('wait'); fade(1); Snd.pop(); save(); const e = $('zz'); e.innerHTML = '<b>晚安，嚕嚕</b>'; e.hidden = false; snd('sleep', () => Snd.play('whine', 0.25, 0.8)); const b = S.b0, d = calm ? 300 : 900; setTimeout(() => { e.innerHTML = `<b>第 ${S.day} 天，早上</b>`; }, d); setTimeout(() => { prep(); S.b0 = b; D.buy = b; e.hidden = true; fade(0); }, d * 2); }
+function sleep() { if (S.st !== 'night') return; S.ngt = 0; S.st = 'wait'; ui('wait'); fade(1); Snd.pop(); save(); const e = $('zz'); e.innerHTML = '<b>晚安，嚕嚕</b>'; e.hidden = false; snd('sleep', () => Snd.play('whine', 0.25, 0.8)); const b = S.b0, d = calm ? 300 : 900; setTimeout(() => { e.innerHTML = `<b>第 ${S.day} 天，早上</b>`; }, d); setTimeout(() => { faces(); prep(); S.b0 = b; D.buy = b; e.hidden = true; fade(0); }, d * 2); }

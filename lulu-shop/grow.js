@@ -22,6 +22,8 @@ function applyShelves() {
   BASE.p.length = BASE.c.length = n0; S.sh.forEach(s => { BASE.p.push(CATS[s.t].sell || 0); BASE.c.push(CATS[s.t].cost || 0); }); reprice();
 }
 function goodIcons(t) { if (GI[t]) return; const D = [[0.68, 0.12, 0.3, 0.08], [0.72, 0.105, 0.25, 0.05], [0.7, 0.1, 0.3, 0.08], [0.6, 0.05, 0.3, 0.25], [0.72, 0.105, 0.35, 0.06], [0.82, 0.12, 0.3, 0.06], [1.15, 0.2, 0.4, 0.05], [0.85, 0.12, 0.35, 0.08], [0.72, 0.1, 0.45, 0.15], [0.66, 0.1, 0.25, 0.05]][t]; GI[t] = [0, 1, 2, 3, 4, 5].map(k => shoot(makeGood(t, k), 132, 132, ...D)); size(); }
+/* 評價裡的商品照片：擴店的商品記成 g種類-款式，貨架賣掉了也還看得到 */
+const goodPic = z => { if (z[0] !== 'g') return icons[z]; const [t, k] = z.slice(1).split('-'); goodIcons(+t); return GI[t][k]; };
 function shelfIcon(t) { const id = 'sh' + t; if (!icons[id]) { icons[id] = shoot(shelfModel(t), 160, 160, [5.9, 5.0, 5.0, 5.4, 5.0, 5.4, 5.8, 5.2, 5.0, 5.0, 4.2][t], [0.95, 0.76, 0.74, 0.88, 0.8, 0.86, 0.9, 0.82, 0.76, 0.62, 0.76][t], 0.45, 0.22); size(); } return icons[id]; }
 /* 同一種商品有兩座架子：這座賣完了，換另一座 */
 const sib = z => z < 8 ? undefined : zs().find(q => q > 7 && q !== z && S.stock[q] > 0 && S.sh[q - 8].t === S.sh[z - 8].t);

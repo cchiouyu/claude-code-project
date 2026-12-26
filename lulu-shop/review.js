@@ -28,6 +28,7 @@ const RVT = {
   many: ['本來只要買一樣，最後提了一整袋回家。', '說好只看看的。我的錢包不同意，可是我很快樂。'],
   z0: ['紙膠帶多到我站在牆前面不會動。', '買了一卷紙膠帶，回家把整張桌子都貼了。'], z1: ['貼紙太可愛，每一張都想撕，每一張都捨不得撕。', '貼紙貼在水壺上，同事問了一整天。'], z2: ['印章蓋起來很清楚，邊邊也沒有糊。', '買了印章以後，家裡沒有一張紙是空白的。'], z3: ['明信片買了三張，有一張是寄給自己的。', '寄出去的明信片，朋友說捨不得收進抽屜。'],
   z4: ['筆記本的紙很好寫，不會透到後面。', '新筆記本的第一頁最難寫，我先寫了這家店的名字。'], z5: ['這支筆很順，我拿它寫了這則評價，寫完才想到要用手機。', '筆很好寫，字還是一樣醜。這不是筆的問題。'], z6: ['布包很耐裝，今天裝了三顆橘子和一本書。', '背著布包走在路上，有人問我在哪裡買的。'], z7: ['用新的馬克杯喝水，水變好喝了。', '馬克杯放在公司，大家都知道那是我的。'],
+/* 擴店以後的商品 */ g0: ['買了一瓶水，結果站在冰箱前面選了五分鐘。', '逛到口渴，剛好有飲料。這家店很懂我。'], g1: ['零食放在文具旁邊，太危險了，我每次都多拿一包。', '說好是買給小孩的。小孩說他沒有吃到。'], g2: ['色鉛筆削出來的木屑都捨不得丟。', '新的色鉛筆，第一枝用完的是藍色，因為一直畫天空。'], g3: ['鉛筆終於有家了，書包裡面安靜很多。', '鉛筆盒的拉鍊很順，上課一直拉，被老師看了一眼。'], g4: ['繪本買給孩子，結果我先看哭。', '睡前唸了三遍，唸的人先睡著。'], g5: ['玩偶買回家，床上又少一個位子。', '牠在架上看著我，我就知道今天要多帶一隻回家。'], g6: ['買了傘以後，連續五天都是好天氣。', '傘很好撐，風大也沒有開花。'], g7: ['新書包背起來，走路都比較快。', '書包很耐裝，連我的藉口都裝得下。'], g8: ['積木蓋了一整個下午，最後蓋出一家文具店。', '本來是買給小孩的，現在是我每天晚上在蓋。'], g9: ['鋼筆寫起來很順，連購物清單都寫得像情書。', '存了三個月買的鋼筆，每天都想找東西來寫。'],
   back: ['昨天的評價我改掉了。今天店長看到我，尾巴搖到我看不清楚。', '店長請我再來，我就來了。這次完全不一樣，改成五顆星。', '本來還在生氣，進門三秒就不氣了。更新評價。', '會道歉的店，值得五顆星。', '我原諒牠了。牠用眼睛跟我說對不起，很難不原諒。', '上次不算，重新打分數。這次什麼都好。', '再去了一次，才知道上次只是牠太忙了。', '把舊的評價刪掉了。誰沒有手忙腳亂的時候呢。'],
   xmess: ['翻幾下東西而已，就被膠帶追著跑。', '東西掉到地上，是地板的問題。', '我在幫忙整理架子，只是整理的方向不一樣。', '一家文具店，膠帶怎麼可以用飛的？'], xcut: ['我只是站在前面看風景，就被趕出來。', '隊伍前面空空的，我才站過去的。後面有人？沒注意。', '我趕時間。大家也趕時間？那不一樣，我的時間是我的。', '排隊好麻煩，建議店家以後只排我一個。'], xhag: ['不能殺價，一塊錢也不行。店長還是一隻狗。', '我說了三次「算便宜一點」，牠歪頭看我三次。', '我出一半的價錢，牠汪了一聲。我覺得牠是同意的意思。', '別家都有送袋子、送筆、送貼紙。別家在哪裡？我忘了。'], xread: ['站著看完一本也不行？我才看到第九頁。', '椅子不舒服，看書的時候一直有人看我。', '書很好看，還沒看到結局就被請出去了，請告訴我兇手是誰。', '這裡沒有冷飲，也沒有靠枕，當圖書館不太及格。'], xpen: ['試寫了四十支筆，每一支都能寫。扣一顆星。', '紙上寫滿了，才跟我說要買。', '我只是在試寫，寫的剛好是我的小說第一章。', '筆都很好寫，所以我不用買，記得就好。']
 };
@@ -40,13 +41,13 @@ const RVW = ['汪！', '汪汪！（謝謝你，尾巴在搖了）', '汪。（�
 function noteRv(c, ok) {
   if (S.vent || c.role || c.out || !S.rv) return; const L = D.rv = D.rv || [], it = c.cart[0], o = { i: c.ci, s: 5 };
   if (!c.fan || (c.hag && ok)) { const k = c.fan ? 'hag' : c.rk; if (RVT['x' + k]) L.push({ i: { mess: 5, cut: 4, hag: 3, read: 2, pen: 7 }[k], s: 1, x: 1, k: 'x' + k }); return; }
-  if (it) o.z = it.z + '-' + it.k; const help = c.did && RVT[c.did] ? c.did : '';
+  const zk = z => z > 7 ? 'g' + S.sh[z - 8].t : 'z' + z; if (it) o.z = (it.z > 7 ? zk(it.z) : it.z) + '-' + it.k; const help = c.did && RVT[c.did] ? c.did : '';
   if (!ok) Object.assign(o, c.hurt ? { s: 1, k: 'hurt' } : c.rk === 'rage' ? { s: 1, k: c.warn ? 'rage' : 'short' } : { s: 2, k: c.slip ? 'slip' : 'gone' });
   else {
     const B = [c.hurt && ['hurt', 3], c.slip && ['slip', 2], c.sh && ['short', 2], c.warn && ['warn', 1], c.yuck && ['yuck', 1]].filter(Boolean);
     const lose = B.reduce((a, b) => a + b[1], 0), nice = help ? 'help' : c.jig ? 'dance' : ''; // 小毛病遇到幫忙或跳舞，就不扣了
     if (lose > (nice ? 1 : 0)) { o.k = B[0][0]; if (nice) o.o = nice; o.s = clamp(5 - lose + (nice ? 1 : 0), 1, 4); }
-    else o.k = any([help, help, c.jig && 'dance', c.lostm && 'rich', c.fast && R2() < 0.4 && 'fast', c.cart.length > 2 && 'many', flv(c.ci) && c.cart.some(i => i.z === FANS[c.ci]?.z) && 'fan', it && 'z' + it.z].filter(Boolean)) || 'fast';
+    else o.k = any([help, help, c.jig && 'dance', c.lostm && 'rich', c.fast && R2() < 0.4 && 'fast', c.cart.length > 2 && 'many', flv(c.ci) && c.cart.some(i => i.z === FANS[c.ci]?.z) && 'fan', it && zk(it.z)].filter(Boolean)) || 'fast';
   }
   L.push(o);
 }
@@ -58,7 +59,7 @@ function rvHello(c) { const b = c.fan && !S.vent && S.rv && S.rv.back.find(b => 
 /* ---- 打烊：挑幾位寫評價。在 S.day 已經加一之後呼叫 ---- */
 const rvAll = () => S.rv.n.reduce((a, b) => a + b, 0), rvAvg = () => S.rv.n.reduce((a, b, i) => a + b * (i + 1), 0) / Math.max(1, rvAll());
 /* 沒用過的先用；都用過了，就用最久以前的那一句 */
-function rvText(k, i, z) { const age = t => { const n = S.rv.tx.indexOf(t.slice(0, 8)); return n < 0 ? 99 : n; }; if (k === 'fan' && age(RVF[i]) < 99) k = z ? 'z' + z[0] : 'many'; const L = k === 'fan' ? [RVF[i]] : RVT[k], old = Math.max(...L.map(age)), t = any(L.filter(t => age(t) === old)); S.rv.tx = [t.slice(0, 8), ...S.rv.tx].slice(0, 44); return t; }
+function rvText(k, i, z) { const age = t => { const n = S.rv.tx.indexOf(t.slice(0, 8)); return n < 0 ? 99 : n; }; if (k === 'fan' && age(RVF[i]) < 99) k = z ? (z[0] === 'g' ? '' : 'z') + z.split('-')[0] : 'many'; const L = k === 'fan' ? [RVF[i]] : RVT[k], old = Math.max(...L.map(age)), t = any(L.filter(t => age(t) === old)); S.rv.tx = [t.slice(0, 8), ...S.rv.tx].slice(0, 44); return t; }
 function rvNight() {
   const V = S.rv, P = shuffle((D.rv || []).slice()), used = new Set(), tags = new Set(), out = []; rvFile();
   const add = o => { if (used.has(o.i) && !o.x) return; if (!o.x) used.add(o.i); tags.add(o.k); const r = { id: ++V.id, d: S.day - 1, i: o.i, s: o.s, t: rvText(o.k, o.i, o.z) + (o.o ? RVO[o.o] : '') }; if (o.z) r.z = o.z; if (o.x) r.x = o.k.slice(1); if (o.k === 'back') { r.ed = 1; r.s = 5; } V.n[r.s - 1]++; V.day.push(r); out.push(r); };
@@ -77,7 +78,7 @@ function drawRv() {
   const V = S.rv, a = rvAvg(), all = rvAll(), m = Math.max(...V.n, 1), k = RANK[V.lv], L = rvOn ? V.day : V.day.concat(V.log).filter(r => !r.g), ago = d => { const n = S.day - d - (rvOn && !rvThen ? 1 : 0); return n < 1 ? '今天' : n < 2 ? '昨天' : `${n} 天前`; };
   $('rva').textContent = star(a); $('rvs').innerHTML = str(a.toFixed(2)); $('rvc').textContent = `${all} 則評價`; $('rvb').innerHTML = [5, 4, 3, 2, 1].map(n => `<li><span>${n}</span><i style="--w:${(V.n[n - 1] / m * 100).toFixed(1)}%"></i></li>`).join('');
   $('rvk').textContent = V.lv ? RANK[V.lv - 1].t : '剛換店長的文具店'; if (!$('rvr').classList.contains('up')) $('rvr').textContent = k ? '下一個稱號：' + [all < k.n && `再 ${k.n - all} 則評價`, a < k.r && `評分到 ${k.r.toFixed(1)}`].filter(Boolean).join('，') : '最高的稱號，你做到了！';
-  $('rvl').innerHTML = L.map((r, j) => { const l = r.x ? 0 : flv(r.i), who = r.x ? LOOKS[r.i].n : fanName(r.i); return `<li class="${r.g ? 'off' : ''}"><img src="${icons[r.x ? 'b-' + r.x : 'fan-' + r.i]}" alt=""><div><b>${who}</b><small>${[r.x ? '第一次來' : l ? `熟客，${l} 顆心` : '客人', ago(r.d), r.ed && '已更新'].filter(Boolean).join('・')}</small></div>${r.z ? `<img class="ph" src="${icons[r.z]}" alt="">` : ''}<p>${str(r.s)} ${r.t}</p>${r.r ? `<q>${r.r}</q>` : rvOn ? `<button data-j="${j}">${r.x ? '檢舉' : r.s < 4 ? '道歉，請他再來' : '回覆'}</button>` : ''}</li>`; }).join('') || '<li><p>還沒有新的評價。打烊之後再來看。</p></li>';
+  $('rvl').innerHTML = L.map((r, j) => { const l = r.x ? 0 : flv(r.i), who = r.x ? LOOKS[r.i].n : fanName(r.i); return `<li class="${r.g ? 'off' : ''}"><img src="${icons[r.x ? 'b-' + r.x : 'fan-' + r.i]}" alt=""><div><b>${who}</b><small>${[r.x ? '第一次來' : l ? `熟客，${l} 顆心` : '客人', ago(r.d), r.ed && '已更新'].filter(Boolean).join('・')}</small></div>${r.z ? `<img class="ph" src="${goodPic(r.z)}" alt="">` : ''}<p>${str(r.s)} ${r.t}</p>${r.r ? `<q>${r.r}</q>` : rvOn ? `<button data-j="${j}">${r.x ? '檢舉' : r.s < 4 ? '道歉，請他再來' : '回覆'}</button>` : ''}</li>`; }).join('') || '<li><p>還沒有新的評價。打烊之後再來看。</p></li>';
   $('rvgo').hidden = !rvOn; $('rvx').hidden = !!rvOn; $('rvgo').disabled = !!rvRun; $('rvgo').textContent = rvLeft() ? '全部回覆' : rvThen ? '準備開店' : S.mail.length ? '看今天收到的信' : S.packs && !S.keep ? '拆貼紙包' : '準備明天';
 }
 function rvReply(j) {

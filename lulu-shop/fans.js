@@ -17,7 +17,7 @@ const flv = i => (S.flv || {})[i] || 0, chum = i => flv(i) > 1, fanName = i => L
 const skipFan = i => chum(i) && LOOKS.some((_, j) => !chum(j) && j !== S.kci && !hired(j) && !custs.some(c => c.ci === j));
 /* 熟了之後，有時會多買自己喜歡的 */
 function favor(i, q, rk) { const f = FANS[i], l = flv(i); if (!rk && f && l && !q.list.includes(f.z) && S.stock[f.z] > 0 && q.list.length < 4 && R2() < (l > 3 ? 0.4 : 0.2)) q.list.push(f.z); return q; }
-function likeBy(i, n) { const v = S.fans[i] = (S.fans[i] || 0) + n, l = flv(i); if (l > 4 || v < LVUP[l]) return 0; S.flv[i] = l + 1; S.mail.push(['f', i, l + 1]); if (l > 3 && pageDone(FANP)) S.mail.push(['p', FANP]); return l + 1; }
+function likeBy(i, n) { if (!FANS[i]) return 0; const v = S.fans[i] = (S.fans[i] || 0) + n, l = flv(i); if (l > 4 || v < LVUP[l]) return 0; S.flv[i] = l + 1; S.mail.push(['f', i, l + 1]); if (l > 3 && pageDone(FANP)) S.mail.push(['p', FANP]); return l + 1; }
 function like(c, n) {
   if (S.vent || !c.fan || !FANS[c.ci]) return; burst(c.x, 1.25, c.z, '#ff8fa0', 6); const was = fanName(c.ci), l = likeBy(c.ci, n * lk('love', 1) * fes('love', 1)); if (!l) return;
   after(1.7, () => { snd('heart', () => Snd.find()); toast(l < 2 ? `跟${was}變熟了，原來名字叫${FANS[c.ci].n}。晚上會收到信` : `${fanName(c.ci)}的心意滿了一格，晚上會收到信`, 3200); });

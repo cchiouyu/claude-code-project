@@ -37,11 +37,11 @@ function caught(k) {
 }
 
 /* ---- 大頭照：第一次要用的時候才拍。只能在店裡沒有客人的時候呼叫 ---- */
-let faced = false;
+let faced = 0;
 function faces() {
-  if (faced) return; faced = true; const F = (a, pose, big, undo) => { const r = a.root, v = r.visible, y = r.rotation.y, p = r.position.clone(); r.visible = true; r.position.set(0, 0, 0); r.rotation.y = 0; pose(a); for (let i = 0; i < 14; i++) animate(a, 0.05, 0, 1); const s = shoot(r, 208, 208, ...(big ? [3.5, big, 0.3, 0.08] : [1.95, 0.86, 0.25, 0.05])); undo && undo(a); a.base = 'smile'; a.dance = a.sit = a.rage = a.dA = a.sitA = 0; a.hold = a.holdT = 0; for (let i = 0; i < 14; i++) animate(a, 0.05, 0, 1); r.visible = v; r.rotation.y = y; r.position.copy(p); scene.add(r); return s; };
+  if (faced === cast.length) return; const was = faced; faced = cast.length; const F = (a, pose, big, undo) => { const r = a.root, v = r.visible, y = r.rotation.y, p = r.position.clone(); r.visible = true; r.position.set(0, 0, 0); r.rotation.y = 0; pose(a); for (let i = 0; i < 14; i++) animate(a, 0.05, 0, 1); const s = shoot(r, 208, 208, ...(big ? [3.5, big, 0.3, 0.08] : [1.95, 0.86, 0.25, 0.05])); undo && undo(a); a.base = 'smile'; a.dance = a.sit = a.rage = a.dA = a.sitA = 0; a.hold = a.holdT = 0; for (let i = 0; i < 14; i++) animate(a, 0.05, 0, 1); r.visible = v; r.rotation.y = y; r.position.copy(p); scene.add(r); return s; };
   const bad = (i, pose, big) => F(cast[i], a => { a.base = 'angry'; pose && pose(a); }, big, a => { calmDown(a); setHand(a, null); });
-  cast.slice(0, FANS.length).forEach((a, i) => { icons['fan-' + i] = F(a, () => { }); }); icons['l-sad'] = F(lulu, a => { a.base = 'sad'; }); icons['l-wave'] = F(lulu, a => { a.base = 'joy'; a.dance = 2; a.beat = 0.5; }, 0.72); icons['l-sit'] = F(lulu, a => { a.sit = 1; }, 0.5); icons['l-boss'] = F(lulu, a => { a.base = 'joy'; a.dance = 1; a.beat = 0.5; }, 0.72);
+  cast.forEach((a, i) => { if (i >= was) icons['fan-' + i] = F(a, () => { }); }); if (was) return; /* 擴店後多出來的客人，只補他們的 */ icons['l-sad'] = F(lulu, a => { a.base = 'sad'; }); icons['l-wave'] = F(lulu, a => { a.base = 'joy'; a.dance = 2; a.beat = 0.5; }, 0.72); icons['l-sit'] = F(lulu, a => { a.sit = 1; }, 0.5); icons['l-boss'] = F(lulu, a => { a.base = 'joy'; a.dance = 1; a.beat = 0.5; }, 0.72);
   icons['b-mess'] = bad(5, a => { a.base = 'joy'; a.panic = 1; }); icons['b-cut'] = bad(4); icons['b-hag'] = bad(3, a => { a.rage = 1; }); icons['b-rage'] = bad(0, a => { a.rage = 2; }, 0.72); icons['b-read'] = bad(2, a => { a.base = 'smile'; a.sit = 1; a.ear = earModel(a); a.hd.add(a.ear); setHand(a, bookModel()); a.hold = 1; }, 0.5); icons['b-pen'] = bad(7, a => { a.base = 'smile'; setHand(a, makeItem(5, 2)); a.hold = 1; }, 0.72); size();
 }
 
