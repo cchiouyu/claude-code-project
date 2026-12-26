@@ -6,7 +6,7 @@
    貼紙包和收集冊在 album.js，熟客在 fans.js。三個檔案的紀錄都在 joy0()。 */
 /* 新的聲音在 audio.js；還沒有的話先用舊的（f） */
 const snd = (n, f, ...a) => Snd[n] ? Snd[n](...a) : f && f();
-const joy0 = () => ({ combo: 0, cbest: 0, luck: '', luckDay: 0, lk3: [], lkDay: 0, evDay: 0, packs: 0, first: 0, alb: {}, dust: 0, bad6: {}, fans: {}, flv: {}, mail: [] });
+const joy0 = () => ({ combo: 0, cbest: 0, luck: '', luckDay: 0, lk3: [], lkDay: 0, evDay: 0, packs: 0, first: 0, alb: {}, dust: 0, bad6: {}, fans: {}, flv: {}, mail: [], fansD: 0 });
 KEEP.push(...Object.keys(joy0()));
 function joyNew() { Object.assign(S, joy0()); joyCount(); reprice(); }
 /* 舊紀錄沒有這些欄位，補上去 */
@@ -40,7 +40,7 @@ function reprice() { const l = luckOf(), up = { 0: page('washi') ? 20 : 0, 2: pa
 /* 開店前：先選今天的主意，選好才進貨。go：接著要做的事 */
 let luckGo = null;
 function morning(go) {
-  joyFix(); faces(); joyBtns(); if (S.day < 2 || S.luckDay === S.day) return go(); luckGo = go;
+  joyFix(); faces(); joyBtns(); chipsN(); if (S.day < 2 || S.luckDay === S.day) return go(); luckGo = go;
   if (S.lkDay !== S.day) { S.lk3 = shuffle(LUCK.filter(l => !S.lk3.includes(l.id))).slice(0, 3).map(l => l.id); S.lkDay = S.day; save(); }
   $('luckh').textContent = `第 ${S.day} 天，今天要做什麼？`; $('luckt').textContent = [EVS[S.ev]?.t, '選一個，只有今天有效。'].filter(Boolean).join(' ');
   $('luckg').innerHTML = S.lk3.map(i => LUCK.find(l => l.id === i)).map(l => `<button data-l="${l.id}"><img src="${icons[l.ic]}" alt=""><span><b>${l.n}</b><em>${l.g}</em>${l.b ? `<small>${l.b}</small>` : ''}</span></button>`).join('');
@@ -54,7 +54,7 @@ function joyOpen() {
   const l = luckOf(); D.lk = l.id; D.tip = 0; D.pk = 0; seen = { D, left: 0, jig: 0, mop: 0 };
   for (let i = 0; i < (l.rude || 0); i++) arr.push({ t: S.len * (0.22 + 0.36 * i + R2() * 0.14), i: 99, rk: any(['mess', 'cut']) }); arr.sort((a, b) => a.t - b.t);
   shuffle(Array.from({ length: D.n }, (_, i) => i).filter(i => i && !D.plan[i])).slice(0, l.dirt || 0).forEach(i => { D.plan[i] = any(['mud', 'drink', 'paper']); });
-  if (page('fans')) { earn(300); D.tip += 300; }
+  if (page('fans') && S.fansD !== S.day) { S.fansD = S.day; earn(300); D.tip += 300; }
 }
 const tipIn = (v, at) => { earn(v); D.tip = (D.tip || 0) + v; at && pow({ x: at.x, y: 1.3, z: at.z }, '+' + cash(v)); };
 
@@ -71,7 +71,8 @@ function comboUI() {
 }
 /* 每一格：有人氣走就斷掉；跳舞和打掃的獎金 */
 function joyStep() {
-  if (!S.vent && D === seen.D) { if (D.left > seen.left) { seen.left = D.left; comboOff(); } if (D.jig > seen.jig) { const v = (D.jig - seen.jig) * lk('jig'); seen.jig = D.jig; if (v) { tipIn(v, P); Snd.coin(); } } if (D.mop > seen.mop) { const v = (D.mop - seen.mop) * lk('mop'); seen.mop = D.mop; if (v) { tipIn(v, P); Snd.coin(); } } }
+  if (D !== seen.D) { seen = { D, left: D.left || 0, jig: D.jig || 0, mop: D.mop || 0 }; joyCount(); reprice(); } // 換了一天，或是從營業到一半接著玩
+  if (!S.vent) { if (D.left > seen.left) { seen.left = D.left; comboOff(); } if (D.jig > seen.jig) { const v = (D.jig - seen.jig) * lk('jig'); seen.jig = D.jig; if (v) { tipIn(v, P); Snd.coin(); } } if (D.mop > seen.mop) { const v = (D.mop - seen.mop) * lk('mop'); seen.mop = D.mop; if (v) { tipIn(v, P); Snd.coin(); } } }
   comboUI();
 }
 
@@ -80,7 +81,8 @@ const TMR = { no: '是平常的一天', rain: '會下雨，客人少，地板容
 /* 在 S.day 已經加一之後呼叫 */
 function joyNight() {
   const l = LUCK.find(l => l.id === D.lk) || {}, nice = !D.left && D.served >= 5, n = 1 + (nice ? 1 : 0) + (l.pack || 0); S.packs += n; S.mailN = 0; S.keep = 0; fansNight(); S.ev = any(['no', 'rain', 'exam', 'mail', 'fair']); S.evDay = S.day;
-  $('daylist').insertAdjacentHTML('beforeend', rows([...(D.cmax ? [['連續好評', `${S.combo} 位` + (S.combo < S.cbest ? `，最高 ${S.cbest} 位` : '，新紀錄')]] : []), ...(D.tip ? [['其中小費和獎金', cash(D.tip)]] : []), ['拿到的貼紙包', `${n + (D.pk || 0)} 包` + (nice ? '（沒人氣走 +1）' : '')]]));
+  const L = $('daylist'); if (D.tip) L.firstElementChild.insertAdjacentHTML('afterend', rows([['其中小費和獎金', cash(D.tip)]]));
+  L.insertAdjacentHTML('afterbegin', rows([...(D.cmax ? [['連續好評', `${S.combo} 位` + (S.combo < S.cbest ? `，最高 ${S.cbest} 位` : '，新紀錄')]] : []), ['拿到的貼紙包', `${n + (D.pk || 0)} 包` + (nice ? '（沒人氣走 +1）' : '')]]));
   const nw = UPS.filter(u => u.dy === S.day && !has(u.id)).map(u => u.n), near = fanNear(); $('dayn3').textContent = [`明天${TMR[S.ev]}。`, nw.length ? `會進新東西：${nw.join('、')}。` : '', near].filter(Boolean).join(''); if (!S.fin) $('daygo').textContent = S.mail.length ? '看今天收到的信' : '拆貼紙包'; setTimeout(() => S.st === 'day' && snd('tomorrow'), 1100);
 }
 /* 按「準備明天」之前，先看信、拆貼紙包。還有東西要看就回傳 true */
