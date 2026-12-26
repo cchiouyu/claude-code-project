@@ -43,7 +43,7 @@ function yuck(c, d) { c.yuck = 1; c.a.sadT = 1.4; if (d.n++ < 4) rep(-0.03); say
 const dirtNear = () => { const f = d => Math.hypot(d.x - P.x, d.z - P.z); return P.go && dirt.includes(P.go.d) ? P.go.d : dirt.slice().sort((a, b) => f(a) - f(b))[0]; }, atDirt = d => Math.hypot(d.x - P.x, d.z - P.z) < 0.85;
 function dirtAct(d) { const k = DIRT[d.k], end = !arr.length && !custs.length, at = atDirt(d) && !P.go; return { why: at ? `${k.v}掉${k.n}，再按 ${d.hp} 下就乾淨` : end ? `要打烊了，把地板弄乾淨（剩 ${dirt.length} 處）` : `地上有${k.n}，去${k.v}乾淨`, label: at ? k.v + '一下' : `去${k.v}地`, f: () => mop(d), at: d }; }
 /* 站在髒的地方旁邊，不要踩在上面 */
-function standBy(d) { let b = null; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, x = d.x + Math.sin(a) * 0.52, z = d.z + Math.cos(a) * 0.52, l = Math.hypot(x - P.x, z - P.z); if (free(x, z) && (!b || l < b.l) && path(P.x, P.z, x, z)) b = { x, z, l }; } return b || d; }
+function standBy(d) { return nearBy(P, d, 0.52) || d; }
 function mop(d) {
   if (S.st !== 'open' || S.aim || !dirt.includes(d)) return; if (!atDirt(d)) return task(() => { const s = standBy(d); if (goTo(s.x, s.z, () => mop(d))) P.go.d = d; }); if (P.box) return toast('先把手上這箱放好', 1500);
   if (S.t < (S.mopT || 0)) return; S.mopT = S.t + 0.24; P.go = null; danceOff(); holdMop(d.k === 'paper'); P.face = aim2(P, d); if (CAM.fp) P.ry = P.face; lulu.mop = 0.4; if (swipe(d)) { rep(0.03); lulu.happy = 0.7; }

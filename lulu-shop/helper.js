@@ -8,10 +8,7 @@ const aideTool = { mop: once(() => mopModel()), broom: once(() => broomModel()) 
 const aided = k => { D[k] = (D[k] || 0) + 1; };
 
 /* 站到旁邊：不擋到嚕嚕，也走得到 */
-function aideBy(h, o, r = 0.62) {
-  const l = []; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, x = o.x + Math.sin(a) * r, z = o.z + Math.cos(a) * r; if (free(x, z) && Math.hypot(P.x - x, P.z - z) > 0.45) l.push([x, z, Math.hypot(x - h.x, z - h.z)]); }
-  return l.sort((a, b) => a[2] - b[2]).find(q => path(h.x, h.z, q[0], q[1]));
-}
+function aideBy(h, o, r = 0.62) { const b = nearBy(h, o, r, (x, z) => Math.hypot(P.x - x, P.z - z) > 0.45); return b && [b.x, b.z]; }
 const aideShelf = z => { const p = ZP[z]; return [[LAT[z][0] * 0.42, LAT[z][1] * 0.42], [-LAT[z][0] * 0.42, -LAT[z][1] * 0.42], [0, 0]].map(o => [p.x + o[0], p.z + o[1]]).find(q => free(q[0], q[1])) || [p.x, p.z]; };
 const aideDone = (h, t = 0.7) => { h.work = null; h.t = t; if (!h.box) setHand(h.a, null); };
 
@@ -27,7 +24,7 @@ function aideJob(h, go) {
   if (bd) return go(bd[0], bd[1], () => { h.face = aim2(h, d); h.t = 0.1; h.work = () => aideMop(h, d); }), true;
   const hi = custs.find(c => !c.hi && !c.out && !c.role && !c.rk && c.z < 1.6 && Math.hypot(c.x - h.x, c.z - h.z) < 3.4);
   if (hi) { hi.hi = 1; h.face = aim2(h, hi); h.a.happy = 0.6; h.t = 1.1; say(h, any(AIDHI), 1.6); return true; }
-  const sell = zs().filter(z => S.stock[z] > 2), q = (D.aR || 0) < 3 && sell.length && custs.find(c => c.st === 'browse' && !c.rk && !c.role && !c.wait && !c.prob?.on && !c.rec && c.list.length && c.list.length + c.cart.length < 3), bq = q && aideBy(h, q, 0.7);
+  const sell = zs().filter(z => S.stock[z] > 2), q = (D.aR || 0) < 3 && sell.length && custs.find(c => c.st === 'browse' && !c.rk && !c.role && !c.wait && !c.prob?.on && !c.rec && c.list.length && c.list.length + c.cart.length < 4), bq = q && aideBy(h, q, 0.7);
   if (bq) { q.rec = 1; return go(bq[0], bq[1], () => { h.face = aim2(h, q); h.t = 1.2; const z = any(sell.filter(z => S.stock[z] > 1 && !q.list.includes(z) && !q.cart.some(i => i.z === z))); if (!custs.includes(q) || q.st !== 'browse' || q.prob?.on || !q.list.length || z === undefined) return; q.list.push(z); q.t += 1; aided('aR'); h.a.nodT = 0.4; say(h, `${ZONES[z][1]}${any(AIDREC)}`, 2); after(1, () => custs.includes(q) && q.st === 'browse' && (q.a.happy = 0.6, say(q, any(['好，也買一個！', '真的耶，我要！']), 1.6))); }), true; }
   const more = arr.length + custs.length > 3 ? lowZ(cap() / 2, 3) : undefined; if (more !== undefined && S.money - 3 * COST[more] > 300) return aideFill(h, go, more);
   const t = shuffle(zs().filter(z => z !== h.last && Math.hypot(ZP[z].x - P.x, ZP[z].z - P.z) > 0.9 && custs.every(c => Math.hypot(ZP[z].x - c.x, ZP[z].z - c.z) > 0.7))).find(z => { const s = aideShelf(z); return path(h.x, h.z, s[0], s[1]); });
