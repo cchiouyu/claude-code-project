@@ -21,10 +21,12 @@ function writeSave(o) {
 const inDay = () => { if (!window.game) return false; const st = S.st === 'how' || S.st === 'goals' ? (paused === 'menu' ? S.was : paused) : S.st === 'menu' ? S.was : S.st; return !S.vent && S.clock > 0 && ['open', 'scene', 'bill', ...MODAL].includes(st); };
 function saveMid() {
   if (!inDay()) return; const s = {}; KEEP.forEach(k => s[k] = S[k]); s.stock = S.stock.slice(); let back = 0;
-  // 客人手上還沒結帳的、嚕嚕正在搬的，都先放回架上；店裡的客人等一下重新進來
+  // 客人手上還沒結帳的、嚕嚕和工讀生正在搬的，都先放回架上；店裡的客人等一下重新進來
   for (const c of custs) { if (c.out || (pay && pay.c === c && pay.stage === 'end')) continue; if (!c.role && c.st !== 'rude' && !c.rk) back++; for (const i of [...(c.cart || []), ...(c.drop || []).map(d => ({ z: d.s }))]) if (s.stock[i.z] >= 0) s.stock[i.z]++; }
-  if (P.box) s.stock[P.box.z] += P.box.n; s.stock = s.stock.map(v => Math.min(v, cap()));
-  store.set('mid', { day: S.day, clock: S.clock, len: S.len, back, d: D, s });
+  for (const b of [P.box, aide && aide.box]) if (b) s.stock[b.z] += b.n;
+  // 架上放不下的，照進貨價退錢，跟補貨時一樣
+  let v = 0; s.stock = s.stock.map((n, z) => { const m = Math.min(n, cap()); v += (n - m) * COST[z]; return m; }); s.money += v;
+  store.set('mid', { day: S.day, clock: S.clock, len: S.len, back, d: v ? { ...D, out: D.out - v } : D, s });
 }
 function dropMid() { store.set('mid', null); }
 function readMid(s) { const m = s && store.get('mid', null); return m && m.day === s.day && m.clock > 0 && m.d && fixSave(m.s) ? m : null; }
