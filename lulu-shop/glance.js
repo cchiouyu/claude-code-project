@@ -9,7 +9,7 @@ const glanceOn = () => !!gl && S.st === 'open', glBusy = () => S.st !== 'open' |
 function glance(c, k, p, len) {
   if (S.vent || gl) return false; if (glBusy()) { if (['rude', 'kid', 'thief'].includes(k)) glWait = { c, k, p, len, t: S.t }; return false; } if (k === 'dirt' && S.t < glDirt) return false;
   glWait = null; if (k === 'dirt') glDirt = S.t + 25; const [x, z, y] = glEye(c); gl = { c, k, t: 0, x, y, z, face: c.face, len: len || GLT[k] }; if (k === 'rude' && !RUDE[c.rk].q) c.face = Math.atan2(x - c.x, z - c.z);
-  $('gln').textContent = GLN[k]; $('glp').hidden = !p; $('glp').innerHTML = p ? p.map(s => `<i>${s}</i>`).join('') : ''; $('gl').hidden = false; document.body.classList.add('glance'); return true;
+  $('gln').textContent = GLN[k]; $('glp').hidden = !p; $('glp').innerHTML = p ? p.map(s => `<i>${s}</i>`).join('') : ''; $('gl').hidden = false; document.body.classList.add('glance'); if (p) $('toast').classList.remove('on'); /* 忙的時候已經先用提示說過一次，不要重複 */ return true;
 }
 /* 眼睛的位置：站在嚕嚕那裡看。中間有架子或牆擋住，就沿著同一個方向往前移到擋住的東西前面；離太遠也往前移，才看得清楚 */
 function glEye(c) {
