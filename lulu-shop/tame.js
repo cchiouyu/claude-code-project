@@ -50,8 +50,8 @@ function softYes(c, k) {
   const a = c.a, n = look(c), d = c.drop.length, z = c.list[0]; softWin(c, k); caught(k, 1); rep(k === 'rage' ? 0.2 : 0.12); if (k === 'rage') { D.left = Math.max(0, D.left - 1); seen.left = D.left; } /* 沒有被氣走，不算 */
   clearDrop(c); if (a.ear) { a.hd.remove(a.ear); a.ear = null; } c.ear = 0; a.sit = 0; if (k === 'read' || k === 'pen') setHand(a, null); if (d && k !== 'pen') { S.stock[z] = Math.min(cap(), S.stock[z] + d); chipsN(); backIn(z); }
   Object.assign(c, { rk: 0, warn: 0, path: null, hold: 0.9 }); say(c, any(YESL[k]), 2); if (!rudes().length) S.aim = 0;
-  if (k === 'rage' && c.slot >= 0) { c.st = 'queue'; c.face = 0; c.pat = c.max * 0.6; c.lo = 0.6; } else { c.slot = -1; if (k === 'cut') toQueue(c); else { c.list = c.list.filter(z => S.stock[z] > 0); visit(c); } }
-  const go = c.out; if (go) a.base = 'smile'; toast(`${n}聽進去了，` + (k === 'rage' ? '願意再等一下' : k === 'cut' ? '自己去後面排隊' : (d ? k === 'pen' ? `寫壞的 ${d} 支筆不能賣了，` : `亂丟的 ${d} 件都放回架上，` : '') + (go ? '乖乖走了' : '買完東西才走')) + '。口碑變好了', 3200);
+  if (k === 'rage' && c.slot >= 0) { c.st = 'queue'; c.face = 0; c.pat = c.max * 0.6; c.lo = 0.6; } else { c.slot = -1; c.list = c.list.filter(z => S.stock[z] > 0); visit(c); } /* 手上有東西就去排隊，空手的直接走 */
+  const go = c.out; if (go) a.base = 'smile'; toast(`${n}聽進去了，` + (k === 'rage' ? '願意再等一下' : k === 'cut' && !go ? '自己去後面排隊' : (d ? k === 'pen' ? `寫壞的 ${d} 支筆不能賣了，` : `亂丟的 ${d} 件都放回架上，` : '') + (go ? '乖乖走了' : '買完東西才走')) + '。口碑變好了', 3200);
 }
 function softNo(c) { lulu.tiltT = 0.8; say(c, any(NOL), 1.9); snd('softNo', () => Snd.growl(2)); burst(c.x, 1.25, c.z, '#ff6a4a', 10); toast(`${look(c)}勸不聽，改用「教訓客人」`, 2600); }
 /* 殺價的：在結帳畫面勸。聽了照原價付，走的時候心情也好 */
