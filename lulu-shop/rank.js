@@ -1,7 +1,7 @@
 /* 城裡的排行榜。主畫面上面那顆「第 N 名」隨時可以點；營業中打開，時間會停。
    四種排法，對手各有各的強項（數字在 grow.js 的 RIV）。S.ppl 是一天最多接待幾位客人，S.tops 是領過第一名禮物的排法。
    收入第一名可以開分店（round2.js 發證書），其他三種送貼紙包。 */
-const TOPN = 5, asset = () => S.money + sumP(LOTP.slice(0, lots())) + sumP(S.sh.map(s => CATS[s.t].p)) + sumP(UPS.filter(u => has(u.id)).map(u => u.p)) + sumP((S.dc || []).map(s => KNICK[s.t].p)) + sumP((S.wr || []).map(w => (wearOf(w) || { p: 0 }).p)) + sumP((S.br || []).map((b, i) => brP(i)));
+const TOPN = 5, asset = () => S.money + sumP(LOTP.slice(0, lots())) + sumP(S.sh.map(s => CATS[s.t].p)) + sumP(UPS.filter(u => has(u.id)).map(u => u.p)) + sumP((S.dc || []).map(s => KNICK[s.t].p)) + sumP((S.bx || []).map(q => (q.k ? KNICK : CATS)[q.t].p)) + sumP((S.wr || []).map(w => (wearOf(w) || { p: 0 }).p)) + sumP((S.br || []).map((b, i) => brP(i)));
 function sumP(l) { return l.reduce((a, b) => a + b, 0); }
 const RKS = [
   { k: 'in', n: '收入', c: 1, v: () => S.best, f: cash, up: 10, d: '比一天最多收進多少錢。', to: v => `一天收進 ${v}` },

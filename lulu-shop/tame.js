@@ -1,5 +1,5 @@
 /* 右下的兩顆按鈕：教訓客人、勸導客人。
-   教訓：按一下，手上先拿好上次用的那一招，旁邊跳出半透明的四招可以換；再點要教訓誰。選好一招、點了人或點旁邊，四招就收起來。
+   教訓：按一下，手上先拿好上次用的那一招，旁邊跳出半透明的四招可以換；再點要教訓誰。選好一招、點了人或點旁邊，四招就收起來。結帳的時候不用點人。
          四招怎麼打在 rude.js、yell.js、mark.js，這裡只管按鈕。馬上有用，趕走有獎金，旁邊的客人會拍手；可是他什麼都不買，弄錯人會掉口碑。
    勸導：嚕嚕走過去好好講，每個人只能勸一次，弄錯人也沒關係。會不會聽，先寫在他頭上的綠色牌子：
          等得不耐煩、還沒變奧客的：一定聽，耐心補回 40%。
@@ -70,13 +70,15 @@ function tameBtn() {
   S.aim = 0; grab(bestTrick()); if (!S.aim) return; trayOn = 1; tipOnce('tame', `${WAY[S.aim].n}拿好了，點要教訓誰。也可以換另外三招`);
 }
 /* 選一招（也是鍵盤 F、R、G、H）。記住，下次先拿這一招 */
-function trick(k) { const t = trayOff(); if (S.aim === k && !t) return grab(k); if (S.aim) { aimOn(k); Snd.pop(); if (pay) payUI(); } else grab(k); if (S.aim === k) store.set('trk', k); }
-/* 結帳的時候：四招放在帳單裡 */
-function payTame() { const p = pay; if (!p || ['end', 'wait'].includes(p.stage)) return; if (p.tm) { S.aim = 0; Snd.back(); return payUI(); } S.aim = 0; grab(bestTrick()); if (S.aim) { p.tm = 1; payUI(); } }
-const payTricks = () => [1, 2, 3, 4].map(k => `<button class="btn${S.aim === k ? '' : ' pl'}" data-h="${k + 1}" aria-pressed="${S.aim === k}">${WAY[k].n}</button>`).join('') + '<button class="btn pl" data-h="8">不教訓了</button>';
+function trick(k) { if (S.st === 'pay') return pay && pay.tm ? payHit(k) : payTame(); const t = trayOff(); if (S.aim === k && !t) return grab(k); if (S.aim) { aimOn(k); Snd.pop(); } else grab(k); if (S.aim === k) store.set('trk', k); }
+/* 結帳的時候不用選人：按「教訓」、選一招，就直接對眼前這位客人用。p.tm 記住是在哪一步打開的，換到下一步就自己收起來。
+   只有殺價的該教訓；其他人先寫清楚口碑會掉，「不教訓了」放在最明顯的地方 */
+function payTame() { const p = pay; if (!p || ['end', 'wait'].includes(p.stage)) return; p.tm = p.tm ? 0 : p.stage; p.tm ? Snd.pop() : Snd.back(); payUI(); }
+function payHit(k) { const p = pay; if (!p || !p.tm || ['end', 'wait'].includes(p.stage)) return; store.set('trk', k); S.aim = k; aimAt(p.c); S.aim = 0; }
+const payTricks = () => { const bad = pay.stage === 'haggle'; return [1, 2, 3, 4].map(k => `<button class="btn${bad ? '' : ' pl'}" data-h="${k + 1}">${WAY[k].n}</button>`).join('') + `<button class="btn${bad ? ' pl' : ''}" data-h="8">不教訓了</button>`; };
 /* 每一格：按鈕上的字、要不要亮。字沒變就不動 */
 function duo() {
-  const a = S.aim > 0 && S.aim < 5 ? S.aim : 0; if (!a) { trayOn = 0; if (pay && pay.tm) payUI(); } if (S.st !== 'open') { if (duoK) { duoK = ''; trayOn = 0; $('tray').hidden = true; } return; }
+  const a = S.aim > 0 && S.aim < 5 ? S.aim : 0; if (!a) trayOn = 0; if (S.st !== 'open') { if (duoK) { duoK = ''; trayOn = 0; $('tray').hidden = true; } return; }
   const l = softL().filter(softOk), hot = l.some(c => softK(c) !== 'calm' || c.a.rage > 1) ? 1 : 0, t = l.length > 1 ? `${l.length} 位可以勸` : l.length ? softT(l[0]) : '走過去講', bad = rudes().length ? 1 : 0, k = [a, S.aim, trayOn, bad, hot, t, lastTrick()].join(); if (k === duoK) return; duoK = k;
   const e = $('tame'), o = $('soft'), w = WAY[a || lastTrick()]; $('tray').hidden = !trayOn; for (const b of $('tray').children) b.setAttribute('aria-pressed', +b.dataset.t === a);
   $('tamel').textContent = trayOn ? '收起來' : a ? '換一招' : '教訓客人'; $('tames').textContent = w.n; $('tamei').src = icons[a ? w.ic : 'roar']; e.classList.toggle('aim', !!a); e.classList.toggle('hot', !!bad && !a); e.setAttribute('aria-expanded', !!trayOn);

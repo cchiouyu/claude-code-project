@@ -57,8 +57,8 @@ const tapeBtn = () => trick(1), can = c => S.aim === 5 ? mark(c) && !!softK(c) :
 /* 點到客人的泡泡或準心 */
 const aimEl = (e, c) => e.detail && S.aim < 5 ? aimTap(e.clientX, e.clientY) : aimAt(c);
 function grab(k) {
-  if (S.st === 'kid') closeKid(); if (S.st !== 'open' && S.st !== 'pay') return; if (S.aim === k) { S.aim = 0; Snd.back(); return; } if (pay && ['end', 'wait'].includes(pay.stage)) return;
-  if (!mob().some(mark)) { lulu.tiltT = 0.8; Snd.play('huh', 0.6); return toast(S.vent ? '下一組馬上來，先瞄準門口' : `店裡沒有客人可以${WAY[k].v}`, 1600); } aimOn(k); Snd.pop(); if (pay) toast(`點一下要${WAY[k].v}誰`, 2200);
+  if (S.st === 'kid') closeKid(); if (S.st !== 'open') return; if (S.aim === k) { S.aim = 0; Snd.back(); return; }
+  if (!mob().some(mark)) { lulu.tiltT = 0.8; Snd.play('huh', 0.6); return toast(S.vent ? '下一組馬上來，先瞄準門口' : `店裡沒有客人可以${WAY[k].v}`, 1600); } aimOn(k); Snd.pop();
 }
 function aimOn(k = 1) { $('toast').classList.remove('on'); S.aim = k; S.aimT = 14; custs.concat(crew).forEach(c => { c.no = 0; }); }
 /* 直接點奧客：先把上次那一招拿好，再點一下就出手 */
@@ -90,7 +90,7 @@ function tapeStep(dt) {
 }
 function bonk(c, p, w = 1) {
   const n = powOf(w); c.a.hit = w > 3 ? 0.25 : 0.45; if (w > 3) { stuck(c, p); snd('sticker', () => Snd.paper()); } else if (w < 3) { Snd.bonk(); burst(p.x, p.y, p.z, '#ffd36a', 14); } pow(w > 2 ? { x: p.x, y: p.y + 0.55, z: p.z } : p, ['啪！', '', '蓋！', '貼！'][w - 1]); if (c.aid) return pokeCrew(c, w); if (!custs.includes(c) || c.out) return; if (c.role) return bonkPa(c, w);
-  if (c.st === 'rude') { if (c.ear) earOff(c); if ((c.hp -= n) <= 0) beaten(c, w); else { Snd.play('huh', 0.7, 1.35); if (w < 2) dodge(c); } } else if (pay && pay.c === c && pay.stage === 'haggle') { Snd.play('huh', 0.8, 1.4); if ((pay.hp -= n) <= 0) scared(w); else payMsg(`「你、你幹嘛！」再${w > 3 ? '貼' : '砸'}一下他就乖了`); } else hurt(c, w);
+  if (c.st === 'rude') { if (c.ear) earOff(c); if ((c.hp -= n) <= 0) beaten(c, w); else { Snd.play('huh', 0.7, 1.35); if (w < 2) dodge(c); } } else if (pay && pay.c === c && pay.stage === 'haggle') { Snd.play('huh', 0.8, 1.4); if ((pay.hp -= n) <= 0) scared(w); else payMsg(`「你、你幹嘛！」再${['砸', '罵', '蓋', '貼'][w - 1]}一下他就乖了`); } else hurt(c, w);
 }
 function hurt(c, w = 1) {
   const n = look(c); lulu.happy = 0.5; D.oops++; rep(-0.2); if (!c.hurt) { c.hurt = 1; c.a.happy = 0; c.a.sadT = 2; if (c.max > 1) c.pat = Math.max(c.max * 0.12, c.pat - c.max * 0.25); Snd.play('whine', 0.5, 1.2); return toast(c.a.rage ? `${n}只是等太久，還不是奧客。口碑掉了` : `${n}不是奧客，${['被砸得', '', '被亂蓋章，', '被亂貼貼紙，'][w - 1]}好委屈。口碑掉了`, 3000); }

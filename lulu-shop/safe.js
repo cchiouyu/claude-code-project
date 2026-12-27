@@ -2,7 +2,7 @@
 
 /* ================= 存檔 ================= */
 /* 讀檔時補齊壞掉或缺少的欄位；主檔讀不到就用前一天的備份（shop-bak） */
-const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0, combo: 0, cbest: 0, packs: 0, dust: 0, albY: 0, albT: 0, lots: 0, top: 0, all: 0, xseen: 0, ngt: 0, eve: 0, nseen: 0, pzseen: 0, ppl: 0 }, SAVE_ARR = ['ups', 'signs', 'gold', 'lk3', 'mail', 'sh', 'br', 'wr', 'dc', 'tops'], SAVE_OBJ = ['staff', 'ads', 'fit', 'pz', 'web', 'inc'];
+const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0, combo: 0, cbest: 0, packs: 0, dust: 0, albY: 0, albT: 0, lots: 0, top: 0, all: 0, xseen: 0, ngt: 0, eve: 0, nseen: 0, pzseen: 0, ppl: 0 }, SAVE_ARR = ['ups', 'signs', 'gold', 'lk3', 'mail', 'sh', 'br', 'wr', 'dc', 'tops', 'bx'], SAVE_OBJ = ['staff', 'ads', 'fit', 'pz', 'web', 'inc'];
 function fixSave(s) {
   if (!s || typeof s !== 'object' || !Array.isArray(s.stock) || !(s.day >= 1)) return null;
   if (!Number.isFinite(s.ppl)) s.ppl = Math.round((s.served || 0) / Math.max(1, s.day - 1)); /* 舊紀錄沒記一天最多幾位客人，先用平均 */
