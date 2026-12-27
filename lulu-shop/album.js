@@ -30,8 +30,9 @@ const albGot = () => PAGES.reduce((a, p) => a + p.s.filter(owns).length, 0), ALL
 function pageDone(a) { joyCount(); reprice(); return PAGES[a].s.every(owns); }
 
 /* ---- 趕走奧客 ---- */
-function caught(k) {
-  if (S.vent) return; const b = boon('bad'), h = k === 'kid' ? 0 : lk('hunt'); if (b + h) after(0.5, () => { tipIn(b + h, P); albGain('bad', b, P); D.lkE = (D.lkE || 0) + h; Snd.coin(); });
+/* soft：用勸的，圖鑑一樣算一次，但沒有趕走奧客的獎金 */
+function caught(k, soft) {
+  if (S.vent) return; const b = soft ? 0 : boon('bad'), h = soft || k === 'kid' ? 0 : lk('hunt'); if (b + h) after(0.5, () => { tipIn(b + h, P); albGain('bad', b, P); D.lkE = (D.lkE || 0) + h; Snd.coin(); });
   const i = PAGES[BAD].s.findIndex(s => s.k === k); if (i < 0) return; S.bad6[k] = badN(k) + 1; if (S.bad6[k] === PAGES[BAD].s[i].c) { S.mail.push(['b', i]); pageDone(BAD); }
 }
 
@@ -89,7 +90,7 @@ function drawAlbum() {
   const p = PAGES[bookP], s = p.s[bookS]; $('albh').textContent = '收集冊'; $('albk').hidden = $('albt').hidden = $('albd').hidden = false; $('albt').innerHTML = PAGES.map((q, i) => `<button role="tab" data-p="${i}" aria-selected="${i === bookP}" aria-label="${q.n}"${q.s.every(owns) ? ' class="ok"' : ''}><img src="${icons[q.ic]}" alt=""><small>${TABN[q.id] || q.n}</small></button>`).join('');
   $('albr').innerHTML = perkPage(p);
   $('albg').className = p.s.length > 6 ? 'w' : 'cds'; $('albg').innerHTML = p.s.map((q, i) => { const o = owns(q); return `<button data-s="${i}" class="st${i === bookS ? ' sel' : ''}" aria-label="${o || q.k ? q.n : '還沒有的貼紙'}">${cardFace(q, o, q.k && !o ? `${badN(q.k)}／${q.c}` : '')}</button>`; }).join('');
-  let t = '點一張卡，看它有什麼用', b = ''; if (s) { const o = owns(s), c = PRICE_[s.r]; if (s.k) t = o ? s.q : `趕走 ${s.c} 次就會有，現在 ${badN(s.k)} 次。` + (['read', 'pen'].includes(s.k) ? '第二輪才會來。' : ''); else if (s.r === undefined) t = o ? '一輩子的熟客。' : '五顆心都滿了就會有。'; else if (o) t = `${['普通', '閃卡', '隱藏版'][s.r]}，已經收進來了。`; else { t = '拆貼紙包會拿到，也可以用貼紙點換。'; b = `<button class="btn sm" id="albswap"${S.dust >= c ? '' : ' disabled'}>${S.dust >= c ? `用 ${c} 點換` : `還差 ${c - S.dust} 點`}</button>`; } }
+  let t = '點一張卡，看它有什麼用', b = ''; if (s) { const o = owns(s), c = PRICE_[s.r]; if (s.k) t = o ? s.q : `趕走或勸好 ${s.c} 次就會有，現在 ${badN(s.k)} 次。` + (['read', 'pen'].includes(s.k) ? '第二輪才會來。' : ''); else if (s.r === undefined) t = o ? '一輩子的熟客。' : '五顆心都滿了就會有。'; else if (o) t = `${['普通', '閃卡', '隱藏版'][s.r]}，已經收進來了。`; else { t = '拆貼紙包會拿到，也可以用貼紙點換。'; b = `<button class="btn sm" id="albswap"${S.dust >= c ? '' : ' disabled'}>${S.dust >= c ? `用 ${c} 點換` : `還差 ${c - S.dust} 點`}</button>`; } }
   $('albd').innerHTML = `<p>${s ? `<b class="${owns(s) ? 'on' : ''}">${owns(s) ? '有效中' : '收到就有'}：${cardNote(s)}</b>` : ''}${t}</p>${b}`; $('albm').textContent = `貼紙點 ${S.dust}。拆到重複的卡會變成點數`;
 }
 function swap() { const s = PAGES[bookP].s[bookS]; if (!s || s.r === undefined || owns(s) || S.dust < PRICE_[s.r]) return; const q = PAGES[s.p], a = boon(q.id); S.dust -= PRICE_[s.r]; S.alb[s.id] = 1; const f = pageDone(s.p); if (bookB !== 'menu') save(); /* 開店開到一半不要存 */ snd('sticker', () => Snd.find(), s.r); drawAlbum(); if (f) snd('page', () => Snd.cheer()); toast((f ? `「${q.n}」集滿了！` : '') + perkStep(q, a, boon(q.id)), 3600); }

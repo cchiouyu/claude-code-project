@@ -1,7 +1,6 @@
-/* 每天的雜事：打掃地板，還有跳舞。
+/* 每天的雜事：打掃地板。
    地板：客人會踩泥腳印（下雨天最多）、灑出珍珠奶茶、掉紙屑。走過去按三下弄乾淨，口碑加一點。
-   放著不管：踩過去的客人會嫌髒，奶茶還會讓人滑倒，口碑都會掉。打烊前會停下來等你弄乾淨。
-   跳舞：隨時能按，再按換一招，一走路就停。在逛的客人會跟著跳，每個人第一次跳口碑加一點點。 */
+   放著不管：踩過去的客人會嫌髒，奶茶還會讓人滑倒，口碑都會掉。打烊前會停下來等你弄乾淨。 */
 const DIRT = { mud: { b: '腳印', v: '拖', n: '泥腳印', t: '踩了一地泥腳印' }, drink: { b: '奶茶灑了', v: '拖', n: '打翻的奶茶', t: '把珍珠奶茶灑在地上' }, paper: { b: '紙屑', v: '掃', n: '紙屑', t: '掉了一地紙屑' } };
 let dirt = [], wiped = [], mopG = null, mopB = null;
 
@@ -51,7 +50,7 @@ function dirtAct(d) { const k = DIRT[d.k], end = !arr.length && !custs.length, a
 function standBy(d) { return nearBy(P, d, 0.52) || d; }
 function mop(d) {
   if (S.st !== 'open' || S.aim || !dirt.includes(d)) return; if (!atDirt(d)) return task(() => { const s = standBy(d); if (goTo(s.x, s.z, () => mop(d))) P.go.d = d; }); if (P.box) return toast('先把手上這箱放好', 1500);
-  if (S.t < (S.mopT || 0)) return; S.mopT = S.t + 0.24; P.go = null; danceOff(); holdMop(d.k === 'paper'); P.face = aim2(P, d); if (CAM.fp) P.ry = P.face; lulu.mop = 0.4; if (swipe(d)) { rep(0.03); lulu.happy = 0.7; }
+  if (S.t < (S.mopT || 0)) return; S.mopT = S.t + 0.24; P.go = null; holdMop(d.k === 'paper'); P.face = aim2(P, d); if (CAM.fp) P.ry = P.face; lulu.mop = 0.4; if (swipe(d)) { rep(0.03); lulu.happy = 0.7; }
 }
 /* 掃一下。掃乾淨了就回傳 true（工讀生也用這個） */
 function swipe(d) {
@@ -63,27 +62,14 @@ function dropMop() { if (!mopG) return; if (lulu.hand.children[0] === mopG) setH
 /* 打烊前等你掃地。站著不動 15 秒就直接關門 */
 function closing(dt) { if (!dirt.length && !webLeft()) return true; if (!P.go && lulu.amp < 0.2 && S.t > Math.max(S.mopT || 0, S.pkT || 0) + 0.8) S.shutW += dt; return S.shutW > 15; }
 function dropDirt(d) { scene.remove(d.g); d.el.remove(); if (d.m) { d.m.geometry.dispose(); d.m.material.dispose(); } if (d.bits) d.bits.children.forEach(m => m.geometry.dispose()); }
-function clearDirt() { dirt.concat(wiped).forEach(dropDirt); dirt = []; wiped = []; if (lulu) { dropMop(); danceOff(); } }
+function clearDirt() { dirt.concat(wiped).forEach(dropDirt); dirt = []; wiped = []; if (lulu) dropMop(); }
 function chorePost(dt) {
   for (const d of dirt.concat(wiped)) { d.a = lerp(d.a, [0, 0.36, 0.68, 1][d.hp], 1 - Math.exp(-dt * 8)); if (d.m) d.m.material.opacity = d.a * 0.94; if (d.bits) d.bits.children.forEach((m, i) => { const v = clamp(d.a * 3.1 - i, 0, 1); m.visible = v > 0.05; m.scale.setScalar(Math.max(0.01, v)); }); if (d.cup) d.cup.scale.setScalar(Math.max(0.01, d.hp > 1 ? Math.min(1, d.a * 1.5) : d.a * 1.5)); } for (const d of wiped.slice()) if (d.a < 0.02) { dropDirt(d); wiped = wiped.filter(q => q !== d); }
   if (mopG) { if (lulu.mop > 0) lulu.hand.rotation.y = Math.sin(lulu.mop / 0.4 * TAU) * 0.55; else lulu.hand.rotation.y = 0; if (S.t > S.mopOff || S.st !== 'open' || lulu.hand.children[0] !== mopG) dropMop(); }
 }
 
-/* ---- 跳舞 ---- */
-const MOVES = ['扭屁股', '揮揮手', '轉圈圈', '跳跳跳'];
-function danceBtn() {
-  if (S.st !== 'open') return; if (P.box) return toast('先把手上這箱放好', 1500); dropMop(); if (lulu.holdT) return toast('手上有東西，先拿去還給客人', 1800); S.aim = 0; P.go = null; if (CAM.fp) view(); const f = !S.dance; S.dance = (S.dance || S.dlast || 0) % 4 + 1; S.dlast = S.dance; S.dt = S.t; if (f) lulu.beat = 0; Snd.dance = true; Snd.pop(); lulu.base = 'joy'; lulu.madT = 0; unspin(lulu); pow({ x: P.x, y: 1.5, z: P.z }, MOVES[S.dance - 1] + '！');
-  if (f) { $('toast').classList.remove('on'); const c = custs.filter(hot).sort((a, b) => a.pat - b.pat)[0]; if (c && !c.prob?.found) after(0.9, () => { if (S.dance && custs.includes(c) && hot(c)) say(c, any(c.a.rage ? ['還有心情跳舞？！', '先過來幫我啦！'] : ['好可愛，可是先幫我啦', '哈哈，輪到我了嗎？']), 2.2); }); }
-}
-const unspin = a => { if (a === lulu && a.spin) P.ry += a.spin; a.spin = 0; };
-function danceOff() { if (!S.dance) return; S.dance = 0; Snd.dance = false; unspin(lulu); lulu.dance = 0; if (lulu.base === 'joy') lulu.base = 'smile'; custs.forEach(c => stopJig(c.a)); }
-const stopJig = a => { if (!a.dance) return; a.dance = 0; a.spin = 0; if (a.base === 'joy') a.base = 'smile'; };
-function danceStep(dt, sp) {
-  if (!S.dance) return; if (sp || S.st !== 'open' || S.aim || P.box) return danceOff(); lulu.beat = Snd.live ? Snd.beat : lulu.beat + dt * 92 / 60; if (S.t - S.dt > 8) { S.dance = S.dlast = S.dance % 4 + 1; S.dt = S.t; unspin(lulu); }
-  P.face = Math.atan2(Math.sin(CAM.yaw), -Math.cos(CAM.yaw)); jig(lulu, S.dance, lulu.beat); if (S.t - S.dt > 0.5 && Math.floor(lulu.beat) !== S.dbt) { S.dbt = Math.floor(lulu.beat); if (S.dbt % 2) burst(P.x, 0.15, P.z, '#ffd36a', 4); }
-  for (const c of custs) { const on = c.st === 'browse' && !c.rk && !c.role && !c.wait && (c.jt || 0) < 4 && Math.hypot(c.x - P.x, c.z - P.z) < 3.6; if (!on) { stopJig(c.a); continue; } c.jt = (c.jt || 0) + dt; c.t += dt; c.face = aim2(c, P); c.a.base = 'joy'; jig(c.a, S.dance, lulu.beat); if (!c.jig) { c.jig = 1; D.jig = (D.jig || 0) + 1; like(c, 1); rep(0.02); say(c, any(['一起跳！', '好可愛！', '我也會！']), 1.6); } }
-}
-function jig(a, m, b) { a.dance = m; a.beat = b; a.spin = m === 3 ? ss(0, 2, b % 4) * TAU : 0; }
+/* ---- 擺姿勢 ----
+   跳舞拿掉了，這些動作只剩拍照用：收集冊的「跳跳嚕嚕」那幾張卡（album.js、play.js）。a.dance 是第幾個姿勢，models.js 會叫這裡。 */
 /* 接在 animate 最後面。b：骨架，k：跳得多投入（0～1），H：手上有沒有東西 */
 function danceMove(a, b, k, H) {
   const p = a.beat * Math.PI, s = Math.sin(p), q = Math.abs(s), A_ = k * (1 - H), R = (o, x, y, z, w = k) => { o.rotation.x = lerp(o.rotation.x, x, w); o.rotation.y = lerp(o.rotation.y, y, w); o.rotation.z = lerp(o.rotation.z, z, w); }, hx = v => { b.hips.position.x = b.hips.userData.r.x + v * k; }, legs = (x, y, z = 0) => { R(b.legL, x, 0, -z); R(b.legR, y, 0, z); }; b.tail1.rotation.y = lerp(b.tail1.rotation.y, Math.sin(p * 2) * 0.7, k);

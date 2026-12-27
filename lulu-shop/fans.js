@@ -1,5 +1,5 @@
 /* 讓人想再開一天的事，二：熟客。
-   每種動物有名字、喜歡的東西（z 是 ZONES 的編號）和五封信。結帳、幫忙、一起跳舞都會加心意（S.fans），
+   每種動物有名字、喜歡的東西（z 是 ZONES 的編號）和五封信。結帳、幫忙、等久了去安撫都會加心意（S.fans），
    滿了就升一級（S.flv），當天晚上收到一封信和禮物。S.mail 是還沒看的信。
    來亂的奧客就算長得一樣，也是別人（c.fan 是 0），不加心意，也不會叫出名字。 */
 const LVUP = [5, 18, 45, 90, 160], PERK = ['知道名字和喜好', '不插隊、不殺價', '願意多等 30% 時間', '有時多買一件喜歡的', '每天早上送你 $100'], GIFT = ['送你 $50', '送你 $100', '送你 1 包貼紙', '送你 $300', '送你自己的貼紙'];
@@ -40,7 +40,7 @@ function closeMail() { if (S.st !== 'mail') return; mailNow = null; const f = ma
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.4 2.5 12 2.5 8.4 2.5 5.5 4.7 3.5 7.2 3.5c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 2 4.7 4.9 0 3.6-2.5 7-9.5 12.6z"/></svg>';
 let fanSel = -1;
 function drawFans() {
-  const i = fanSel, one = i >= 0; $('fanh').textContent = one ? fanName(i) : '熟客'; $('fanback').hidden = !one; $('fant').textContent = one ? '收到的信' : '結帳、幫忙、一起跳舞，心意就會增加。買到喜歡的東西，加更多。';
+  const i = fanSel, one = i >= 0; $('fanh').textContent = one ? fanName(i) : '熟客'; $('fanback').hidden = !one; $('fant').textContent = one ? '收到的信' : '結帳、幫忙、等久了去安撫，心意就會增加。買到喜歡的東西，加更多。';
   $('fanl').innerHTML = one ? FANS[i].l.slice(0, flv(i)).map((t, k) => S.mail.some(m => m[0] === 'f' && m[1] === i && m[2] === k + 1) ? '' : `<li class="ltr"><p>${t}</p><small>第 ${k + 1} 封。${PERK[k]}</small></li>`).join('') || '<li class="ltr"><p>還沒有收到信。</p></li>'
     : FANS.map((f, i) => { const l = flv(i), v = S.fans[i] || 0, a = l ? LVUP[l - 1] : 0, k = l > 4 ? 0 : clamp((v - a) / (LVUP[l] - a), 0, 1); return `<li><button data-f="${i}"><img src="${icons['fan-' + i]}" alt=""><span><b>${fanName(i)}${hired(i) ? '（來上班了）' : ''}</b><u aria-label="${l} 顆心">${LVUP.map((_, n) => `<i style="--k:${n < l ? 1 : n === l ? k.toFixed(2) : 0}">${HEART}${HEART}</i>`).join('')}</u><small>${l ? `喜歡${ZONES[f.z][1]}。` : '還不熟。'}${l > 4 ? '一輩子的熟客' : `下一顆心：${PERK[l]}`}</small></span></button></li>`; }).join(''); $('fanl').scrollTop = 0;
 }

@@ -1,7 +1,7 @@
 /* 客人的脾氣、奧客，和丟膠帶。
    等到一半：擺臭臉。快沒耐心：冒青筋、跺腳。等完了：變奧客，大吵大鬧。
    天生的奧客：亂丟架上的東西（mess）、插隊（cut）、結帳時亂殺價（c.hag）。
-   對付他有四招：丟膠帶、罵人（yell.js）、蓋印章和貼貼紙（mark.js）。膠帶隨時能丟，要自己點人：砸奧客 3 下就跑（殺價的 2 下），被砸到會跳開；砸到好客人，口碑會掉。 */
+   教訓他有四招：丟膠帶、罵人（yell.js）、蓋印章和貼貼紙（mark.js），也可以走過去勸導；右下那兩顆按鈕在 tame.js。膠帶隨時能丟，要自己點人：砸奧客 3 下就跑（殺價的 2 下），被砸到會跳開；砸到好客人，口碑會掉。 */
 const RUDE = { mess: { b: '亂丟東西', n: '在亂丟架上的東西', t: 21 }, cut: { b: '插隊', n: '在插隊', t: 24 }, rage: { b: '大吵大鬧', n: '等太久，氣到大吵大鬧', t: 17 } };
 let tapes = [];
 const rudes = () => custs.filter(c => c.st === 'rude'), noisy = () => custs.some(c => c.st === 'rude' && !RUDE[c.rk].q) ? 1.7 : kidOn() ? 1.3 : 1;
@@ -25,7 +25,7 @@ function ditch(c) { const p = c.prob; if (p && p.t === 'spill' && p.on) { rolls.
 function blowUp(c, why) { ditch(c); D.left++; rep(-0.2); Snd.play('huh', 0.9, 0.6); startRude(c, 'rage', why); }
 
 /* ---- 奧客 ---- */
-function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); if (k === 'thief') return startThief(c); if (RUDE[k].q) { startNew(c); glance(c, 'rude'); return; } Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！快把他趕走` : `奧客來了！${look(c)}在${RUDE[k].b}。快把他趕走`, 4200); glance(c, 'rude'); }
+function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); if (k === 'thief') return startThief(c); if (RUDE[k].q) { startNew(c); glance(c, 'rude'); return; } Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！右下可以勸他，或教訓他` : `奧客來了！${look(c)}在${RUDE[k].b}。右下可以勸他，或教訓他`, 4200); glance(c, 'rude'); }
 function cutIn(c) {
   let s = [0, 1, 2, 3, 4].find(s => !custs.some(q => q !== c && q.slot === s && (q.st === 'pay' || q.st === 'auto' || q.st === 'rude' || (stamp && stamp.c === q)))); if (s === undefined) return startRude(c, 'cut');
   for (const q of custs) if (q !== c && q.slot >= s) { if (q.slot === QUE.length - 1) { q.slot = -1; q.st = 'browse'; q.t = 1.5; q.wait = 1; q.list = []; } else stand(q, q.slot + 1); }
@@ -51,19 +51,22 @@ function capOn(a) { if (a.cap) a.hd.remove(a.cap); const m = makeItem(0, R2() * 
 
 /* ---- 丟膠帶 ---- */
 const mark = c => c && there(c) && !c.out && c.z > -0.4 && c.role !== 'kid' && c.st !== 'show' && (S.st !== 'pay' || !pay || c === pay.c || c.slot >= 0);
-/* 按「丟膠帶」只是把膠帶拿在手上，要自己點一個人才會丟（「罵人」也一樣）。每個人身上的準心都長一樣，誰是奧客要自己認。
-   S.aim：1 膠帶，2 罵人，3 印章，4 貼紙 */
-const tapeBtn = () => grab(1), can = c => mark(c) || (S.aim === 2 && c.role === 'kid' && kidOn()), aimAt = c => S.aim === 2 ? scold(c) : S.aim === 3 ? stampHim(c) : throwAt(c);
+/* 選好一招只是拿在手上，要自己點一個人才會出手。每個人身上的準心都長一樣，誰是奧客要自己認。
+   S.aim：1 膠帶，2 罵人，3 印章，4 貼紙，5 勸導（tame.js，只有勸得動的人頭上有牌子） */
+const tapeBtn = () => trick(1), can = c => S.aim === 5 ? mark(c) && !!softK(c) : mark(c) || (S.aim === 2 && c.role === 'kid' && kidOn()), aimAt = c => { trayOff(); S.aim === 5 ? softTo(c) : S.aim === 2 ? scold(c) : S.aim === 3 ? stampHim(c) : throwAt(c); };
+/* 點到客人的泡泡或準心 */
+const aimEl = (e, c) => e.detail && S.aim < 5 ? aimTap(e.clientX, e.clientY) : aimAt(c);
 function grab(k) {
   if (S.st === 'kid') closeKid(); if (S.st !== 'open' && S.st !== 'pay') return; if (S.aim === k) { S.aim = 0; Snd.back(); return; } if (pay && ['end', 'wait'].includes(pay.stage)) return;
   if (!mob().some(mark)) { lulu.tiltT = 0.8; Snd.play('huh', 0.6); return toast(S.vent ? '下一組馬上來，先瞄準門口' : `店裡沒有客人可以${WAY[k].v}`, 1600); } aimOn(k); Snd.pop(); if (pay) toast(`點一下要${WAY[k].v}誰`, 2200);
 }
 function aimOn(k = 1) { $('toast').classList.remove('on'); S.aim = k; S.aimT = 14; custs.concat(crew).forEach(c => { c.no = 0; }); }
-const needTape = () => { if (S.aim) return; Snd.pop(); toast('先按右下角選一招，再點他', 2200); };
-/* 點畫面：離手指最近的人；沒點到人就丟到地上 */
+/* 直接點奧客：先把上次那一招拿好，再點一下就出手 */
+const needTape = () => { if (S.aim) return; tameBtn(); if (S.aim) toast(`${WAY[S.aim].n}拿好了，再點他一下。也可以換一招，或按「勸導客人」`, 2800); };
+/* 點畫面：離手指最近的人；沒點到人就丟到地上（四招還開著的話，先收起來） */
 function aimTap(x, y, floor) {
-  let b = null, n = touch ? 54 : 44; for (const c of mob()) if (mark(c) || (c.role === 'kid' && !c.out)) { const [u, v, o] = chest(c), d = Math.hypot(u - x, v - y) + (c.role === 'kid' ? 14 : 0); if (!o && d < n) { n = d; b = c; } }
-  if (S.aim === 2) return b && scold(b); if (S.aim === 3) return b && stampHim(b); if (b && b.role === 'kid') { S.aimT = 14; Snd.back(); return toast(`小孩不懂事，不能${S.aim > 3 ? '貼' : '砸'}。找家長算帳`, 2200); } if (b) throwAt(b); else if (floor) throwAt(null, floor);
+  const t = trayOff(), so = S.aim === 5; let b = null, n = touch ? 54 : 44; for (const c of mob()) if (so ? can(c) : mark(c) || (c.role === 'kid' && !c.out)) { const [u, v, o] = chest(c), d = Math.hypot(u - x, v - y) + (c.role === 'kid' ? 14 : 0); if (!o && d < n) { n = d; b = c; } }
+  if (so && b) return softTo(b); if (!b && (so || t)) { S.aim = 0; return Snd.back(); } if (S.aim === 2) return b && scold(b); if (S.aim === 3) return b && stampHim(b); if (b && b.role === 'kid') { S.aimT = 14; Snd.back(); return toast(`小孩不懂事，不能${S.aim > 3 ? '貼' : '砸'}。找家長算帳`, 2200); } if (b) throwAt(b); else if (floor) throwAt(null, floor);
 }
 const chest = c => scr(c.x, S.st === 'pay' ? 0.92 : c.a.sit ? 0.46 : 0.62, c.z);
 function throwAt(c, to) {

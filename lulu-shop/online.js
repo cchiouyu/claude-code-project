@@ -31,7 +31,7 @@ function webAct() {
 }
 function webGo() { if (S.st !== 'open' || S.aim) return; if (atWeb() && !P.go) return webTap(); task(() => { const t = webAt(); goTo(t.x, t.z, () => { P.face = webFace(); webTap(); }); }); }
 function webTap() {
-  if (S.st !== 'open' || S.t < (S.pkT || 0)) return; if (P.box) return toast('先把手上這箱放好', 1500); const o = webMine().sort((a, b) => (b.p || 0) - (a.p || 0) || (webZ(b.k, b.n) !== undefined) - (webZ(a.k, a.n) !== undefined))[0]; if (!o) return; S.pkT = S.t + 0.26; danceOff(); P.face = webFace();
+  if (S.st !== 'open' || S.t < (S.pkT || 0)) return; if (P.box) return toast('先把手上這箱放好', 1500); const o = webMine().sort((a, b) => (b.p || 0) - (a.p || 0) || (webZ(b.k, b.n) !== undefined) - (webZ(a.k, a.n) !== undefined))[0]; if (!o) return; S.pkT = S.t + 0.26; P.face = webFace();
   if (!o.s) { const z = webZ(o.k, o.n); if (z === undefined) return toast(`${goodName(o.k)}不夠了，先補貨才能寄`, 2200); S.stock[z] -= o.n; o.s = 1; o.z = z; chipsN(); }
   o.p = (o.p || 0) + 1; lulu.nodT = 0.3; snd('wrap', () => Snd.paper(), o.p); const t = webAt(); burst(t.x + Math.sin(webFace()) * 0.45, 0.95, t.z + Math.cos(webFace()) * 0.45, '#e8c48a', 6); if (o.p > 2) webShip(o, lulu);
 }

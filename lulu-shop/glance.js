@@ -1,10 +1,10 @@
 /* 突發狀況：奧客來了、小孩搗亂、有人滑倒或踩到髒東西，畫面換成嚕嚕的眼睛，看著那個人幾秒，再回到原本的角度。
    看的時候客人的耐心、時間都先停住，不會吃虧；點一下畫面（或按任何鍵）就跳過。
-   GLT：看幾秒。看完 6 秒內不再切；踩到髒東西常常有，至少隔 25 秒。正在忙（結帳、回答、拿著膠帶、跳舞……）就不切，
+   GLT：看幾秒。看完 6 秒內不再切；踩到髒東西常常有，至少隔 25 秒。正在忙（結帳、回答、拿著膠帶……）就不切，
    奧客、小孩和小偷會等嚕嚕忙完再看，超過 8 秒就算了。小偷和停電的標題、秒數、說明文字在 alarm.js。 */
 const GLT = { rude: 2.8, kid: 3, slip: 3, dirt: 2 }, GLN = { rude: '奧客來了', kid: '小孩在搗亂', slip: '有人滑倒了', dirt: '有人踩到髒東西' };
 let gl = null, glWait = null, glNext = 0, glDirt = 0;
-const glanceOn = () => !!gl && S.st === 'open', glBusy = () => S.st !== 'open' || S.vent || S.aim || S.dance || CAM.fp || mkShow || press || S.t < glNext;
+const glanceOn = () => !!gl && S.st === 'open', glBusy = () => S.st !== 'open' || S.vent || S.aim || CAM.fp || mkShow || press || S.t < glNext;
 /* 開始看 c；有真的切過去才回傳 true。p 是要寫在畫面上的幾行字，len 是看幾秒（不給就照 GLT） */
 function glance(c, k, p, len) {
   if (S.vent || gl) return false; if (glBusy()) { if (['rude', 'kid', 'thief'].includes(k)) glWait = { c, k, p, len, t: S.t }; return false; } if (k === 'dirt' && S.t < glDirt) return false;

@@ -1,6 +1,6 @@
 /* 突發事件：小偷和停電。一天最多一件，隔一天以上才會再有，點燈節不會有；有事件的那天少一個奧客，所以不會更忙。
    小偷（第 5 天起）：挑貴的東西一件一件塞進綠色布袋，拿夠了就往門口跑。打中三下就抓到，東西全部拿回來，還有獎金；跑出門就拿不回來。
-     他是奧客的一種（rk 是 'thief'），所以四招都能用。偷到的東西放在 c.cart，抓到時 leave() 會自己放回架上。
+     他是奧客的一種（rk 是 'thief'），所以四招都能用，勸導沒用。偷到的東西放在 c.cart，抓到時 leave() 會自己放回架上。
    停電（第 7 天起）：全店停下來等，客人不再進門，也不會更不耐煩。去倉庫門旁邊拉總開關就好；拖太久，客人會一位一位走掉。
      有請貓熊的話，等一下他會自己去拉。
    S.inc：{ d: 上一次是第幾天, l: 上一次是哪一種, th: 小偷來過幾次, dk: 停電過幾次 }。
@@ -15,7 +15,7 @@ RVT.dark = ['逛到一半停電，什麼都看不到，我就先走了。', '停
 /* ---- 今天會不會有事 ---- */
 /* 第一次遇到的，早上先說一聲 */
 const incDue = () => { const i = S.inc || {}; return S.ev === 'lamp' || S.day - (i.d || 0) < 2 ? '' : S.day >= THF.day && !i.th ? 'thief' : S.day >= DKT.day && !i.dk ? 'dark' : ''; };
-const incNews = () => ({ thief: '聽說附近有小偷。看到有人把東西塞進綠色布袋，就丟膠帶或罵他，跑出門就追不回來了。', dark: '附近在修電線，今天可能會停電。停電的時候，去倉庫門旁邊拉總開關。' }[incDue()] || '');
+const incNews = () => ({ thief: '聽說附近有小偷。看到有人把東西塞進綠色布袋，就按「教訓客人」，小偷勸不聽。跑出門就追不回來了。', dark: '附近在修電線，今天可能會停電。停電的時候，去倉庫門旁邊拉總開關。' }[incDue()] || '');
 function incToday() { const d = incDue(); if (d || S.day < THF.day || S.ev === 'lamp' || S.day - (S.inc.d || 0) < 2 || R2() > 0.4) return d; return S.day >= DKT.day && R2() < (S.inc.l === 'thief' ? 0.65 : 0.35) ? 'dark' : 'thief'; }
 /* 開店時決定。l 是今天的奧客，有事件就少來一個 */
 function incPlan(l) { if (S.day >= DKT.day - 1) swBox(); INC = { k: incToday(), t: S.len * rr2(0.3, 0.55) }; if (INC.k) { const i = l.map(o => o.rk !== 'read').lastIndexOf(true); if (i >= 0) l.splice(i, 1); } return l; }
@@ -39,7 +39,7 @@ function sackModel() { const b = new Batch(), g = col('#4f8a5b'), w = col('#f3ec
 function startThief(c) {
   const z = c.list[0], m = Math.min(thfMax(), S.stock[z] - 1); if (m < 1) { const q = thfPick(); c.list = q === undefined ? [] : [q]; return visit(c); } /* 這一架剛好被買光，換一架 */
   c.sz = z; c.nx = 1; c.bag = sackModel(); setHand(c.a, c.bag); snd('thief', () => Snd.rude()); burst(c.x, 1.25, c.z, '#ff6a4a', 14);
-  incTell(c, 'thief', [`${look(c)}在偷${ZONES[c.sz][1]}。丟膠帶或罵他，打中 3 下就抓到，獎金 ${cash(thfPay())}。`, `讓他跑出門，偷走的東西就拿不回來，最多 ${m} 件，值 ${cash(m * PRICE[z])}。`], S.inc.th || 1);
+  incTell(c, 'thief', [`${look(c)}在偷${ZONES[c.sz][1]}。勸導沒用，直接教訓他，打中 3 下就抓到，獎金 ${cash(thfPay())}。`, `讓他跑出門，偷走的東西就拿不回來，最多 ${m} 件，值 ${cash(m * PRICE[z])}。`], S.inc.th || 1);
 }
 function stealOne(c) { const z = c.sz; if (S.stock[z] < 2 || c.cart.length >= thfMax()) return false; S.stock[z]--; c.cart.push({ z, k: R2() * 6 | 0 }); chipsN(); c.a.thr = 0.34; c.bag.scale.setScalar(1 + c.cart.length * 0.13); Snd.paper(); if (!glanceOn()) pow({ x: c.x, y: 1.0, z: c.z }, '偷走 ' + cash(PRICE[z])); return true; }
 function thiefStep(c, dt) {
@@ -58,7 +58,7 @@ const darkOn = () => !!dark, staying = () => custs.filter(c => !c.out && !c.role
 /* 牆上的電箱。拉桿往上是有電 */
 const swBox = once(() => { const g = new T.Group(), b = new Batch(), m = new Batch(); b.box(0, -0.24, 0.05, 0.36, 0.48, 0.1, col('#8e9896'), { r: 0.012 }); b.box(0, -0.21, 0.102, 0.31, 0.42, 0.008, col('#dfe4e0'), { r: 0.003 }); b.box(0, 0.11, 0.108, 0.22, 0.07, 0.006, col('#f3c25e'), { r: 0.002 }); b.box(0, -0.18, 0.108, 0.06, 0.25, 0.006, col('#3b3f42'), { r: 0.002 }); m.box(0, -0.025, 0.035, 0.17, 0.05, 0.07, col('#c8302a'), { r: 0.012 }); g.lv = solo(m, MAT.itemG); g.lv.position.set(0, 0.03, 0.11); g.add(solo(b, MAT.itemP), g.lv); g.position.set(SWB.x, SWB.y, RD); g.rotation.y = Math.PI; GR.b.add(g); return g; });
 function startDark() {
-  const l = staying(), c = l.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0], n = incSeen('dark'), v = Math.max(10, Math.round(l.reduce((s, c) => s + wantV(c), 0) / l.length / 10) * 10); P.go = null; danceOff(); dark = { t: 0, s: S.t, nx: DKT.first, mx: DKT.first, n: 0, v: 0 }; D.dk = 1; swBox().lv.position.y = -0.12; snd('powerOff', () => Snd.slide());
+  const l = staying(), c = l.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0], n = incSeen('dark'), v = Math.max(10, Math.round(l.reduce((s, c) => s + wantV(c), 0) / l.length / 10) * 10); P.go = null; dark = { t: 0, s: S.t, nx: DKT.first, mx: DKT.first, n: 0, v: 0 }; D.dk = 1; swBox().lv.position.y = -0.12; snd('powerOff', () => Snd.slide());
   incTell(c, 'dark', [`收銀機不能用，客人都在等。去倉庫門旁邊拉「總開關」${has('u_helper') ? '，不去的話貓熊等一下也會去' : ''}。`, `${DKT.first} 秒後開始有客人走掉，每 ${DKT.next} 秒走一位，一位大約少收 ${cash(v)}。`], n); after((gl ? gl.len : 0) + 0.6, () => l.slice(0, 3).forEach((c, i) => after(i * 0.5, () => darkOn() && custs.includes(c) && say(c, any(['停電了？', '好暗喔…', '咦，燈呢？']), 1.8))));
 }
 /* 每一步。回傳 true＝還在停電，店裡的時間先停 */

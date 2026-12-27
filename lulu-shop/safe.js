@@ -9,6 +9,7 @@ function fixSave(s) {
   for (const k in SAVE_NUM) if (!Number.isFinite(s[k])) s[k] = SAVE_NUM[k];
   for (const k of SAVE_ARR) if (!Array.isArray(s[k])) s[k] = [];
   for (const k of SAVE_OBJ) if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
+  /* 「跳舞日」換成「好好說」了 */ s.lk3 = s.lk3.map(i => i === 'dance' ? 'talk' : i); if (s.luck === 'dance') s.luck = 'talk';
   s.stock = s.stock.map(v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0); return s;
 }
 const readSave = () => fixSave(store.get('shop', null)) || fixSave(store.get('shop-bak', null));
@@ -37,7 +38,7 @@ function resumeDay(m) {
   faces(); // 收集冊的大頭照要在客人進來之前拍好
   Object.assign(S, m.s, { pb: m.s.stock.map(() => 0), d0: 0, b0: 0, evDay: S.day }); lulu.marks = []; lulu.redraw(); staffIn(); applyUps(); goldUI(); discs.forEach((d, i) => d.on = S.signs.includes(i) ? 1 : 0);
   Object.assign(CAM, { fp: 0, yaw: 0, pitch: cam.aspect < 0.8 ? 1.02 : 0.86, dist: 6.6 }); openShop();
-  const now = D; D = { ...now, ...m.d, plan: now.plan, n: now.n }; S.clock = m.clock; arr = Array.from({ length: m.back || 0 }, (_, i) => ({ t: S.clock + 0.6 + i * 2.5, i: 90 + i })).concat(arr.filter(a => a.t > S.clock)).sort((a, b) => a.t - b.t); hud(); toast(`接著剛剛的 ${midClock(m)} 繼續顧店`, 3200);
+  const now = D; D = { ...now, ...m.d, plan: now.plan, n: now.n }; if (D.lk === 'dance') D.lk = 'talk'; S.clock = m.clock; arr = Array.from({ length: m.back || 0 }, (_, i) => ({ t: S.clock + 0.6 + i * 2.5, i: 90 + i })).concat(arr.filter(a => a.t > S.clock)).sort((a, b) => a.t - b.t); hud(); toast(`接著剛剛的 ${midClock(m)} 繼續顧店`, 3200);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveMid(); }); addEventListener('pagehide', saveMid); setInterval(() => { if (!document.hidden) saveMid(); }, 10000);
 /* 請手機不要自己清掉紀錄 */
