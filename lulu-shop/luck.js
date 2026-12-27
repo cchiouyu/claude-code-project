@@ -16,16 +16,16 @@ function joyFix() { const d = joy0(); for (const k in d) if (S[k] == null) S[k] 
    卡片上寫的：h 選了會怎樣（大字），g 好處再說清楚一點，b 代價（紅字），s 營業時掛在旁邊的提醒，k 是哪一類。
    g 和 b 拿到的 e 是 luckEst 估的錢，用今天會來幾位客人、架上賣多少算出來的。no() 是 true 就不會出現。
    效果：add 客人多幾位，w 耐心乘幾倍，z 哪幾種賣得好，price 每件多賣多少，zp 某一種多賣多少，cost 進貨打幾折，
-   rep 口碑漲幾倍，rude 多幾個奧客，hunt 趕走奧客的賞金，tip 又快又準的小費，jig 一起跳舞給多少，mop 清一處給多少，dirt 多髒幾處，love 心意幾倍，pack 多幾包貼紙 */
+   rep 口碑漲幾倍，rude 多幾個奧客，hunt 趕走奧客的賞金，tip 又快又準的小費，odds 勸導成功多幾 %，talk 勸好一位給多少，mop 清一處給多少，dirt 多髒幾處，love 心意幾倍，pack 多幾包貼紙 */
 const HURRY = '客人等不久就會生氣，手腳要快';
 const LUCK = [
   { id: 'flyer', n: '發傳單', ic: '3-3', k: '賺錢', h: '今天多 3 位客人', g: e => `大約多賺 ${e}`, b: () => HURRY, s: '多 3 位客人', add: 3, w: 0.8 },
   { id: 'slow', n: '慢慢逛', ic: 'u_fan', k: '輕鬆', h: '客人很有耐心，不容易生氣', g: () => '等的時間多 50%，可以慢慢來', b: e => `少 2 位客人，大約少賺 ${e}`, s: '客人不急', add: -2, w: 1.5 },
   { id: 'wrap', n: '漂亮包裝', ic: '4-4', k: '賺錢', h: '每樣東西都多賣 $10', g: e => `大約多賺 ${e}`, b: () => HURRY, s: '每件多 $10', price: 10, w: 0.8 },
   { id: 'whole', n: '批發日', ic: 'u_ladder', k: '省錢', h: '今天進貨便宜 30%', g: e => `把架上補滿，大約省 ${e}`, s: '進貨便宜 30%', cost: 0.7 },
-  { id: 'hunt', n: '抓奧客', ic: 'roar', k: '賺錢', h: '趕走一個奧客，拿 $120', g: e => `全部趕走，大約拿 ${e}`, b: () => '奧客會多來 2 個', s: '奧客一個 $120', rude: 2, hunt: 120 },
+  { id: 'hunt', n: '抓奧客', ic: 'roar', k: '賺錢', h: '趕走一個奧客，拿 $120', g: e => `全部趕走，大約拿 ${e}`, b: () => '奧客會多來 2 個。用勸的沒有獎金', s: '奧客一個 $120', rude: 2, hunt: 120 },
   { id: 'tip', n: '小費罐', ic: 'u_maneki', k: '賺錢', h: '快又沒找錯，多拿 $30', g: e => `手腳快的話，大約拿 ${e}`, s: '快又準 +$30', tip: 30 },
-  { id: 'dance', n: '跳舞日', ic: 'dance', k: '賺錢', h: '跳舞可以賺錢', g: () => '按「跳舞」，旁邊的客人跟著跳，一位給 $30', s: '跟著跳一位 $30', jig: 30 },
+  { id: 'talk', n: '好好說', ic: 'soft', k: '口碑', h: '勸導客人，成功多 20%', g: () => '勸好一位，再多拿 $60', s: '勸好一位 +$60', odds: 20, talk: 60 },
   { id: 'clean', n: '大掃除', ic: 'mop', k: '賺錢', h: '掃地可以賺錢', g: e => `掃乾淨一處拿 $40，大約拿 ${e}`, b: () => '地板會多髒 3 處', s: '掃一處 $40', mop: 40, dirt: 3 },
   { id: 'love', n: '熟客日', ic: 'fan-0', k: '熟客', h: '跟客人變熟的速度加倍', g: () => '愛心滿一格，就會收到信和禮物', no: () => FANS.every((_, i) => flv(i) > 4), s: '愛心加倍', love: 2 },
   { id: 'pack', n: '貼紙日', ic: '1-0', k: '貼紙', h: '打烊多拿 1 包貼紙', g: () => '一包三張，每張都讓店變強', b: e => `少 2 位客人，大約少賺 ${e}`, s: '多 1 包貼紙', add: -2, pack: 1 },
@@ -62,7 +62,7 @@ function pickLuck(id) { if (S.st !== 'luck') return; const l = LUCK.find(l => l.
 /* ---- 開店：多的奧客、多的髒地板 ---- */
 let seen = {};
 function joyOpen() {
-  const l = luckOf(); D.lk = l.id; D.tip = 0; D.pk = 0; seen = { D, left: 0, jig: 0, mop: 0 };
+  const l = luckOf(); D.lk = l.id; D.tip = 0; D.pk = 0; seen = { D, left: 0, talk: 0, mop: 0 };
   for (let i = 0; i < (l.rude || 0); i++) arr.push({ t: S.len * (0.22 + 0.36 * i + R2() * 0.14), i: 99, rk: any(['mess', 'cut']) }); arr.sort((a, b) => a.t - b.t);
   shuffle(Array.from({ length: D.n }, (_, i) => i).filter(i => i && !D.plan[i])).slice(0, l.dirt || 0).forEach(i => { D.plan[i] = any(['mud', 'drink', 'paper']); });
   const f = boon('fans'); if (f && S.fansD !== S.day) { S.fansD = S.day; earn(f); D.tip += f; albGain('fans', f); after(1.6, () => goldPop(P, f, '熟客送來')); }
@@ -85,10 +85,10 @@ function comboUI() {
   const on = !S.vent && S.st === 'open' && (S.combo > 0 || D.cmax > 0 || D.alb > 0 || !!luckOf().n), k = on ? S.combo + '|' + S.luck + S.day + '|' + (D.alb || 0) : ''; if (comboUI.k === k) return; const up = on && S.combo > (comboUI.n || 0) && comboUI.k; comboUI.k = k; comboUI.n = S.combo; $('combo').hidden = !on; if (!on) return;
   $('combob').textContent = S.combo; $('combop').innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="${i < S.combo % 5 || (S.combo && S.combo % 5 === 0) ? 'on' : ''}"></i>`).join(''); $('combol').textContent = luckOf().s || ''; perkHud(); $('combo').setAttribute('aria-label', `連續好評 ${S.combo} 位，每 5 位有小費`); if (up) { const e = $('combo'); e.classList.remove('up', 'off'); void e.offsetWidth; e.classList.add('up'); }
 }
-/* 每一格：有人氣走就斷掉；跳舞和打掃的獎金 */
+/* 每一格：有人氣走就斷掉；勸導和打掃的獎金 */
 function joyStep() {
-  if (D !== seen.D) { seen = { D, left: D.left || 0, jig: D.jig || 0, mop: D.mop || 0 }; joyCount(); reprice(); rvAgain(); } // 換了一天，或是從營業到一半接著玩
-  if (!S.vent) { if (D.left > seen.left) { seen.left = D.left; comboOff(); } if (D.jig > seen.jig) { const v = (D.jig - seen.jig) * lk('jig'); seen.jig = D.jig; if (v) { tipIn(v, P); D.lkE = (D.lkE || 0) + v; Snd.coin(); } } if (D.mop > seen.mop) { const v = (D.mop - seen.mop) * lk('mop'); seen.mop = D.mop; if (v) { tipIn(v, P); D.lkE = (D.lkE || 0) + v; Snd.coin(); } } }
+  if (D !== seen.D) { seen = { D, left: D.left || 0, talk: D.talk || 0, mop: D.mop || 0 }; joyCount(); reprice(); rvAgain(); } // 換了一天，或是從營業到一半接著玩
+  if (!S.vent) { if (D.left > seen.left) { seen.left = D.left; comboOff(); } if (D.talk > seen.talk) { const v = (D.talk - seen.talk) * lk('talk'); seen.talk = D.talk; if (v) { tipIn(v, P); D.lkE = (D.lkE || 0) + v; Snd.coin(); } } if (D.mop > seen.mop) { const v = (D.mop - seen.mop) * lk('mop'); seen.mop = D.mop; if (v) { tipIn(v, P); D.lkE = (D.lkE || 0) + v; Snd.coin(); } } }
   comboUI(); fesStep();
 }
 

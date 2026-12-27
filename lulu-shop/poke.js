@@ -15,7 +15,7 @@ function pokeCrew(h, w) {
 function pokeStep(dt) { for (const h of crew) { if (h.zip > 0) h.zip = Math.max(0, h.zip - dt); if (h.sulk > 0 && (h.sulk -= dt) <= 0) { h.sulk = 0; h.a.sit = 0; h.a.base = 'smile'; say(h, '好啦，繼續。', 1.6); } } }
 function pokeHome(h) { h.pk = h.zip = h.sulk = 0; h.a.sit = 0; h.a.base = 'smile'; h.a.hit = 0; wipe(h.a); }
 /* 店員頭上的準心和小牌子 */
-function crewEl(h) { if (h.el) return h.el; const e = h.el = document.createElement('button'); e.className = 'bub'; e.hidden = true; e.innerHTML = BUB; e.onclick = ev => { if (S.aim) ev.detail ? aimTap(ev.clientX, ev.clientY) : aimAt(h); }; $('bubs').appendChild(e); return e; }
+function crewEl(h) { if (h.el) return h.el; const e = h.el = document.createElement('button'); e.className = 'bub'; e.hidden = true; e.innerHTML = BUB; e.onclick = ev => { if (S.aim) aimEl(ev, h); }; $('bubs').appendChild(e); return e; }
 function crewOver() {
   for (const h of crew) {
     const e = crewEl(h), on = crewOn(h) && !h.a.root.userData.off; if (on && S.aim && can(h)) { if (!h.no) h.no = [1, 2, 3, 4, 5, 6, 7, 8, 9].find(i => !mob().some(q => q.no === i)) || 10; const t = touch || h.no > 9 ? '' : String(h.no), [x, y, o] = chest(h); if (e.tx !== '@' + S.aim + t) { e.tx = '@' + S.aim + t; e.firstChild.textContent = t; e.className = 'bub aim'; e.setAttribute('aria-label', WAY[S.aim].v + crewName(h)); } place(e, !o, x, y); continue; }

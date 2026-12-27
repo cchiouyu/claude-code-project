@@ -25,7 +25,7 @@ const RVT = {
   gift: ['不知道該送什麼，問店長就對了。朋友打開的時候一直笑。', '幫我挑的禮物，對方說「你怎麼知道」。我不知道，是狗知道。'],
   stamp: ['店長示範蓋印章，一次就蓋正。我回家練了二十次。', '看牠蓋印章，比看比賽還緊張。'],
   good: ['我很在意封面，店長陪我挑到一本完全沒有傷痕的。', '挑筆記本挑了很久，店長都沒有催我。'],
-  dance: ['去買紙膠帶，結果跳了一首舞。', '店長忽然開始跳舞，我也跟著跳。東西忘了拿，又回去一趟。', '這裡是文具店還是舞廳？都好，我會再來。'],
+  talk: ['今天我不太乖。店長沒有兇我，只是坐在旁邊看著我，我就不好意思了。', '本來很生氣，店長走過來先搖尾巴。我就忘了在氣什麼。', '別家店會趕人，這家店會先跟你講道理。用汪的。', '牠汪了兩聲，我聽懂了：慢慢來，大家都會輪到。', '店長好好跟我說，我就好好買東西了。原來這麼簡單。'],
   rich: ['店長好大方，還多找錢給我。（應該是算錯了）', '回家發現零錢變多了。我會再來花掉的，店長別難過。'],
   fast: ['結帳好快，我的皮夾都還沒收好。', '算錢又快又準，比我家的計算機可靠。', '從排隊到走出門，一首歌都還沒唱完。'],
   many: ['本來只要買一樣，最後提了一整袋回家。', '說好只看看的。我的錢包不同意，可是我很快樂。'],
@@ -37,20 +37,21 @@ const RVT = {
 };
 /* 熟客買到喜歡的東西 */
 const RVF = ['我的日記又多了一卷新的紙膠帶。店長記得我喜歡哪一種。', '面試用的筆在這裡買的。會不會上不知道，字很漂亮。', '這禮拜的明信片買好了，阿嬤應該會貼在冰箱最上面。', '麵包袋的封口又有新貼紙了。今天的麵包特別好賣。', '買了筆記本，第三章有地方寫了。店長有看懂，牠點頭了。', '紙膠帶當顏料用，這家的顏色最吵，我最喜歡。', '又蓋了一頁。我的本子裡，這家店已經比車站還多了。', '我用自己的零用錢買的！老師說筆記本不可以畫畫，我畫在封面裡面。'];
-const RVO = { help: '不過店長有幫我的忙，多給一顆星。', dance: '不過牠陪我跳了一首舞，多給一顆星。', fast: '不過結帳很快，多給一顆星。' };
+const RVO = { help: '不過店長有幫我的忙，多給一顆星。', talk: '不過店長有過來安撫我，多給一顆星。', fast: '不過結帳很快，多給一顆星。' };
 const RVW = ['汪！', '汪汪！（謝謝你，尾巴在搖了）', '汪。（下次再來，幫你留好位子）', '嗚汪！（看到了，好開心）', '汪？汪！（有你真好）'], RVS = '嗚…（對不起，請再給我們一次機會）';
 
 /* ---- 客人離開時記一筆 ---- */
 function noteRv(c, ok) {
   if (S.vent || c.role || c.out || !S.rv) return; const L = D.rv = D.rv || [], it = c.cart[0], o = { i: c.ci, s: 5 };
+  if (c.nice && ok && (!c.fan || c.hag)) { L.push({ i: c.ci, s: 5, k: 'talk', ...(c.fc >= 0 ? { m: c.fc } : {}) }); return; } // 奧客被勸好，付了錢才走
   if (!c.fan || (c.hag && ok)) { const k = c.fan ? 'hag' : c.rk; if (RVT['x' + k]) L.push({ i: { mess: 5, cut: 4, hag: 3, read: 2, pen: 7 }[k], s: 1, x: 1, k: 'x' + k }); return; }
   const zk = z => z > 7 ? 'g' + S.sh[z - 8].t : 'z' + z; if (it) o.z = (it.z > 7 ? zk(it.z) : it.z) + '-' + it.k; const help = c.did && RVT[c.did] ? c.did : '';
   if (!ok) Object.assign(o, c.dark ? { s: 2, k: 'dark' } : c.hurt ? { s: 1, k: 'hurt' } : c.rk === 'rage' ? { s: 1, k: c.warn ? 'rage' : 'short' } : c.dear && !c.slip ? { s: 3, k: 'dear' } : { s: 2, k: c.slip ? 'slip' : 'gone' });
   else {
     const B = [c.hurt && ['hurt', 3], c.slip && ['slip', 2], c.sh && ['short', 2], c.wt > 2 && ['slow', 2], c.wt === 2 && ['warn', 1], c.yuck && ['yuck', 1]].filter(Boolean);
-    const lose = B.reduce((a, b) => a + b[1], 0), nice = help ? 'help' : c.jig ? 'dance' : c.fc === 0 ? 'fast' : ''; if (c.fc >= 0) o.m = c.fc; // 小毛病遇到幫忙、跳舞或結帳很快，就不扣了。結完帳的表情也記著
+    const lose = B.reduce((a, b) => a + b[1], 0), nice = help ? 'help' : c.nice ? 'talk' : c.fc === 0 ? 'fast' : ''; if (c.fc >= 0) o.m = c.fc; // 小毛病遇到幫忙、安撫或結帳很快，就不扣了。結完帳的表情也記著
     if (lose > (nice ? 1 : 0)) { o.k = B[0][0]; if (nice) o.o = nice; o.s = clamp(5 - lose + (nice ? 1 : 0), 1, 4); }
-    else o.k = any([help, help, c.jig && 'dance', c.lostm && 'rich', c.wt === 0 && R2() < 0.5 && 'fast', c.sale && 'cheap', c.cart.length > 2 && 'many', flv(c.ci) && c.cart.some(i => i.z === FANS[c.ci]?.z) && 'fan', it && zk(it.z)].filter(Boolean)) || 'fast';
+    else o.k = any([help, help, c.nice && 'talk', c.lostm && 'rich', c.wt === 0 && R2() < 0.5 && 'fast', c.sale && 'cheap', c.cart.length > 2 && 'many', flv(c.ci) && c.cart.some(i => i.z === FANS[c.ci]?.z) && 'fan', it && zk(it.z)].filter(Boolean)) || 'fast';
   }
   L.push(o);
 }
@@ -62,10 +63,10 @@ function rvHello(c) { const b = c.fan && !S.vent && S.rv && S.rv.back.find(b => 
 /* ---- 打烊：挑幾位寫評價。在 S.day 已經加一之後呼叫 ---- */
 const rvAll = () => S.rv.n.reduce((a, b) => a + b, 0), rvAvg = () => S.rv.n.reduce((a, b, i) => a + b * (i + 1), 0) / Math.max(1, rvAll());
 /* 沒用過的先用；都用過了，就用最久以前的那一句 */
-function rvText(k, i, z) { const age = t => { const n = S.rv.tx.indexOf(t.slice(0, 8)); return n < 0 ? 99 : n; }; if (k === 'fan' && age(RVF[i]) < 99) k = z ? (z[0] === 'g' ? '' : 'z') + z.split('-')[0] : 'many'; const L = k === 'fan' ? [RVF[i]] : RVT[k], old = Math.max(...L.map(age)), t = any(L.filter(t => age(t) === old)); S.rv.tx = [t.slice(0, 8), ...S.rv.tx].slice(0, 44); return t; }
+function rvText(k, i, z) { const age = t => { const n = S.rv.tx.indexOf(t.slice(0, 8)); return n < 0 ? 99 : n; }; if (k === 'fan' && age(RVF[i]) < 99) k = z ? (z[0] === 'g' ? '' : 'z') + z.split('-')[0] : 'many'; const L = k === 'fan' ? [RVF[i]] : RVT[k] || RVT.fast, /* 舊紀錄裡可能有已經拿掉的（跳舞） */ old = Math.max(...L.map(age)), t = any(L.filter(t => age(t) === old)); S.rv.tx = [t.slice(0, 8), ...S.rv.tx].slice(0, 44); return t; }
 function rvNight() {
   const V = S.rv, P = shuffle((D.rv || []).slice()), used = new Set(), tags = new Set(), out = []; rvFile();
-  const add = o => { if (used.has(o.i) && !o.x) return; if (!o.x) used.add(o.i); tags.add(o.k); const r = { id: ++V.id, d: S.day - 1, i: o.i, s: o.s, t: rvText(o.k, o.i, o.z) + (o.o ? RVO[o.o] : '') }; if (o.z) r.z = o.z; if (o.m >= 0) r.m = o.m; if (o.x) r.x = o.k.slice(1); if (o.k === 'back') { r.ed = 1; r.s = 5; } V.n[r.s - 1]++; V.day.push(r); out.push(r); };
+  const add = o => { if (used.has(o.i) && !o.x) return; if (!o.x) used.add(o.i); tags.add(o.k); const r = { id: ++V.id, d: S.day - 1, i: o.i, s: o.s, t: rvText(o.k, o.i, o.z) + (RVO[o.o] || '') }; if (o.z) r.z = o.z; if (o.m >= 0) r.m = o.m; if (o.x) r.x = o.k.slice(1); if (o.k === 'back') { r.ed = 1; r.s = 5; } V.n[r.s - 1]++; V.day.push(r); out.push(r); };
   V.back = V.back.filter(b => { const got = P.filter(o => o.i === b.i && !o.x); if (!got.length) return S.day - b.t < 4; if (got.every(o => o.s > 3)) { if (V.n[b.s - 1] > 0) V.n[b.s - 1]--; const old = V.log.find(r => r.id === b.id); if (old) old.g = 2; add({ i: b.i, k: 'back', z: got[0].z }); } return false; });
   const max = clamp(Math.round(P.length / 3), 2, 6), low = P.filter(o => !o.x && o.s < 4).sort((a, b) => a.s - b.s), bad = low.slice(0, low.length > 3 ? 2 : 1), troll = R2() < 0.6 ? P.filter(o => o.x).slice(0, 1) : [];
   bad.forEach(add); troll.forEach(add); const good = P.filter(o => !o.x && o.s > 3); good.sort((a, b) => tags.has(a.k) - tags.has(b.k)); for (const o of good) if (out.length < max && !tags.has(o.k)) add(o); for (const o of good) if (out.length < Math.min(max, 3)) add(o);

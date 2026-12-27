@@ -1,4 +1,4 @@
-/* 罵人：跟丟膠帶一樣，先按「罵人」再自己點要罵誰。
+/* 罵人：跟丟膠帶一樣，先選「罵人」再自己點要罵誰。
    一定罵得到、不會被閃掉，但奧客和家長可能頂嘴（不會連續頂兩次），旁邊的客人也會嚇到。
    嚕嚕只會汪汪叫，括號裡是牠的意思。 */
 const SCOLD = {
@@ -9,7 +9,7 @@ const SCOLD = {
 const BACK = ['我是客人耶！', '你什麼態度！', '叫你們店長出來！', '我要給一顆星！', '客人最大好嗎！', '你敢罵我？！'], MEEK = ['呃…', '兇什麼兇…', '我、我只是…', '好啦好啦…'], SHAME = ['蛤？你在跟我講話？', '有必要這麼兇嗎…', '大家都在看…', '好啦，我收手機', '我沒注意到嘛…', '不要再罵了…', '我知道錯了…', '走、我們走！'];
 const LU = { lu: 1, get x() { return S.st === 'pay' ? 4.83 : P.x; }, get z() { return S.st === 'pay' ? 5.74 : P.z; } };
 let lastLine = ''; const line = k => { let t; do t = any(SCOLD[k]); while (t === lastLine); return lastLine = t; };
-const yellBtn = () => grab(2);
+const yellBtn = () => trick(2);
 /* 頂嘴：三次大概一次，不會連續兩次 */
 const sass = o => { if (!o.sass && R2() < 0.34) return o.sass = 1; o.sass = 0; return 0; };
 

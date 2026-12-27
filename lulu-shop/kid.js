@@ -22,7 +22,7 @@ function shootKid() {
 }
 
 /* ---- 進門、搗亂 ---- */
-function actor(ci, a, o) { const el = document.createElement('button'), c = { id: ++uid, ci, a, x: 3.2, z: -1.3, ry: 0, list: [], cart: [], drop: [], slot: -1, pat: 1, max: 1, t: 0, sp: 1.3, el, face: Math.PI, ...o }; calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, nod: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = e => { if (S.aim) return e.detail ? aimTap(e.clientX, e.clientY) : aimAt(c); Snd.pop(); openKid(); }; $('bubs').appendChild(el); custs.push(c); return c; }
+function actor(ci, a, o) { const el = document.createElement('button'), c = { id: ++uid, ci, a, x: 3.2, z: -1.3, ry: 0, list: [], cart: [], drop: [], slot: -1, pat: 1, max: 1, t: 0, sp: 1.3, el, face: Math.PI, ...o }; calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, nod: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = e => { if (S.aim) return aimEl(e, c); Snd.pop(); openKid(); }; $('bubs').appendChild(el); custs.push(c); return c; }
 function kidCome(ci) {
   const p = actor(ci, cast[ci], { role: 'pa', x: 3.08 }), k = actor(ci, kidOf(ci), { role: 'kid', x: 3.42, z: -1.1, sp: 2.9, t: 1e9 }); KD = { p, k, hits: 0, talk: 0, n: 0, left: 48, art: [], junk: [], bands: null, ph: null }; Snd.bell(); after(0.5, () => Snd.giggle()); k.a.base = 'joy';
   p.path = [[3.08, -0.5], [3.08, 0.62]]; p.st = 'go'; p.next = () => walk(p, ...PASPOT, () => { p.at = null; p.st = 'pa'; p.face = Math.PI; p.lx = 0.42; KD.ph = phoneModel(); setHand(p.a, KD.ph); p.tag = '滑手機'; k.tag = '搗亂'; toast(S.vent ? '家長在滑手機，小孩在搗亂。想怎麼處理都可以' : `${look(p)}帶小孩來了。家長只顧著滑手機，小孩開始搗亂`, 3800); glance(k, 'kid'); });
@@ -65,7 +65,7 @@ const topOf = c => { const m = MOD[c.role === 'kid' ? 'mouse' : LOOKS[c.ci].id];
 /* ---- 怎麼處理 ---- */
 const EXCUSE = ['小孩子嘛，活潑一點很正常', '他還小，不懂事啦', '又沒有怎樣，幹嘛這麼兇', '你們店不就是開給人逛的嗎', '他平常很乖的啦', '等一下，我回個訊息'], HITS = ['欸！誰丟的！', '你怎麼可以這樣！', '我要給你們一顆星！', '小孩子就好玩嘛…', '不要再丟了啦！', '好好好，我知道了', '我錯了，我錯了！', '走、我們走！'], hitN = () => S.vent ? 8 : 3;
 const ACTS = [
-  { ic: 'lulu', n: '好好跟家長講', d: () => KD.talk ? '剛剛講過了，沒用' : '講一次可能沒用', f: doTalk }, { ic: 'bill', n: '帳單拿給他', d: () => '弄壞的都要賠', f: doBill },
+  { ic: 'lulu', n: '好好跟家長講', d: () => KD.talk ? '剛剛講過了，沒用' : S.vent ? '講一次可能沒用' : `勸導，${oddsOf('pa')}% 會聽`, f: doTalk }, { ic: 'bill', n: '帳單拿給他', d: () => '弄壞的都要賠', f: doBill },
   { ic: '0-0', n: '膠帶砸家長', d: () => `砸 ${Math.ceil((hitN() - KD.hits) / hitP())} 下就跑`, f: () => { closeKid(); aimOn(); throwAt(KD.p); } }, { ic: 'glue', n: '黏在一起', d: () => '這下就顧得住了', f: doGlue },
   { ic: 'roar', n: '大吼一聲', d: () => '全店都會安靜', f: doRoar }, { ic: 'whistle', n: '送小孩哨子', d: () => '帶回家慢慢吹', f: doWhistle },
   { ic: 'broom', n: '掃地出門', d: () => '用掃把，真的掃', f: doSweep }, { ic: 'kid', n: '請小孩收拾', d: () => '收完送一張貼紙', f: doTidy }];
@@ -87,8 +87,10 @@ function kidDone(t, r, pts, lost) {
 }
 
 /* 1 好好講 */
+/* 也是「勸導客人」用在家長身上的時候（tame.js）。照機會，只能勸一次；發洩的時候第一次一定沒用 */
 function doTalk() {
-  const { p, k } = scene_(); Snd.play('bark2', 0.55, 0.9); lulu.nodT = 0.9; k.a.happy = 3; const sg = has('u_notice') && !S.vent; if (KD.talk || sg) { after(0.9, () => { say(p, sg ? '喔…門口有寫，抱歉抱歉' : '好啦好啦，走就走。服務態度有夠差', 2.6); p.a.base = sg ? 'sad' : 'angry'; if (!sg) Snd.growl(1); }); after(3.1, () => { kidDone(`${sg ? `${look(p)}看到告示牌，講一次就走了` : `講了兩次，${look(p)}才肯走`}。東西都收回架上了`, 0.03, 12); kidLeave(1.6, 2.2); p.a.base = sg ? 'sad' : 'angry'; }); return; }
+  if (KD.talk && !S.vent) { Snd.back(); $('kidt').textContent = '勸過了，他不聽。換一個辦法吧。'; return; }
+  const { p, k } = scene_(); Snd.play('bark2', 0.55, 0.9); lulu.nodT = 0.9; k.a.happy = 3; const sg = has('u_notice') && !S.vent, ok = S.vent ? KD.talk : R2() * 100 < oddsOf('pa'); if (ok) { const v = S.vent; after(0.9, () => { say(p, sg ? '喔…門口有寫，抱歉抱歉' : v ? '好啦好啦，走就走。服務態度有夠差' : '啊，對不起，我帶他去收東西', 2.6); p.a.base = v ? 'angry' : 'sad'; if (v) Snd.growl(1); }); after(3.1, () => { if (!v) { D.talk = (D.talk || 0) + 1; D.tkr = (D.tkr || 0) + 1; } kidDone(`${sg ? `${look(p)}看到告示牌，講一次就聽了` : v ? `講了兩次，${look(p)}才肯走` : `${look(p)}聽進去了，道歉以後帶小孩走了`}。東西都收回架上了`, v ? 0.03 : 0.12, 12); kidLeave(1.6, 2.2); p.a.base = v ? 'angry' : 'smile'; }); return; }
   after(0.9, () => { say(p, any(EXCUSE), 2.9); Snd.play('huh', 0.5, 0.8); }); after(1.9, () => { lulu.madT = 1.9; lulu.rage = 2; Snd.growl(2); if (S.vent) ease(-5); }); after(3.6, () => { lulu.rage = 0; KD.talk = 1; showKid('講了沒用，他繼續滑手機。換一個辦法？'); });
 }
 /* 2 帳單 */
@@ -142,7 +144,7 @@ function doTidy() {
 /* ---- 我要發洩 ---- */
 function ease(n) { const v = S.anger; S.anger = clamp(S.anger - n, 0, 100); $('angerb').style.transform = `scaleX(${S.anger / 100})`; if (n < 0 || v !== S.anger) { $('anger').classList.remove('up'); void $('anger').offsetWidth; $('anger').classList.add('up'); } }
 function openVent() {
-  clearShop(); S.vent = 1; document.body.classList.add('vent'); Object.assign(S, { stock: [8, 8, 8, 8, 8, 8, 0, 0], money: 0, clock: 40, len: 150, vn: 0, vt: 0.6, vtape: 0, vyell: 0, anger: 100, vk: 0 }); D = { mop: 0, slip: 0, jig: 0, in: 0, out: 0, buy: 0, served: 0, solved: 0, left: 0, tape: 0, yell: 0, oops: 0, kids: 0, loss: 0, rep0: S.rep, got: null }; ease(0); Object.assign(P, { x: 3.3, z: 1.75, ry: Math.PI, go: null, box: null, next: null, face: Math.PI }); CAM.fp = 0; Object.assign(CAM, { yaw: 0, pitch: cam.aspect < 0.8 ? 0.95 : 0.74, dist: cam.aspect < 0.8 ? 5.6 : 4.7 }); setTod(0.35);
+  clearShop(); S.vent = 1; document.body.classList.add('vent'); Object.assign(S, { stock: [8, 8, 8, 8, 8, 8, 0, 0], money: 0, clock: 40, len: 150, vn: 0, vt: 0.6, vtape: 0, vyell: 0, anger: 100, vk: 0 }); D = { mop: 0, slip: 0, talk: 0, tkr: 0, in: 0, out: 0, buy: 0, served: 0, solved: 0, left: 0, tape: 0, yell: 0, oops: 0, kids: 0, loss: 0, rep0: S.rep, got: null }; ease(0); Object.assign(P, { x: 3.3, z: 1.75, ry: Math.PI, go: null, box: null, next: null, face: Math.PI }); CAM.fp = 0; Object.assign(CAM, { yaw: 0, pitch: cam.aspect < 0.8 ? 0.95 : 0.74, dist: cam.aspect < 0.8 ? 5.6 : 4.7 }); setTod(0.35);
   [[0, 4.25, 1.55, -1.7], [6, 1.15, 1.75, 1.9]].forEach(([ci, x, z, r]) => { const c = actor(ci, cast[ci], { x, z, ry: r, face: r, st: 'show' }); c.el.onclick = null; }); S.st = 'open'; ui('open'); Snd.play('bark', 0.7); toast('這裡不扣口碑、不花錢，也不會存檔', 2600);
 }
 function calmDay() { S.st = 'calm'; P.go = null; Snd.find(); lulu.happy = 3; custs.forEach(c => c.a.happy = 3); $('calml').innerHTML = rows([['處理掉的家長', `${S.vn} 組`], ...(S.vtape ? [['砸中的膠帶', `${S.vtape} 卷`]] : []), ...(S.vyell ? [['罵了', `${S.vyell} 句`]] : []), ...(S.money ? [['要回來的錢', cash(S.money)]] : [])]); ui('calm'); $('calmgo').focus({ preventScroll: true }); }
