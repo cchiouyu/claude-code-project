@@ -29,14 +29,14 @@ function shelfIcon(t) { const id = 'sh' + t; if (!icons[id]) { icons[id] = shoot
 const sib = z => z < 8 ? undefined : zs().find(q => q > 7 && q !== z && S.stock[q] > 0 && S.sh[q - 8].t === S.sh[z - 8].t);
 
 /* ================= 擺放 ================= */
-const CLEAR = [[HX, 3.6, 7.5, 7.0], [DX - 0.75, 0, DX + 0.75, 1.15]]; // 門口和走道不能擋
+const CLEAR = [[HX, 3.6, 7.5, 7.0]]; // 走道不能擋
 const cross = (a, b, m = 0) => a.x0 < b.x1 - m && a.x1 > b.x0 + m && a.z0 < b.z1 - m && a.z1 > b.z0 + m;
 /* 能不能放：回傳不能放的理由，沒問題就回傳空字串 */
 function badSpot(s, skip) {
   const q = placed(s); for (const x of [q.x0 - 0.02, (q.x0 + q.x1) / 2, q.x1 + 0.02]) for (const z of [q.z0 - 0.02, (q.z0 + q.z1) / 2, q.z1 + 0.02]) if (!onLot(x, z)) return '超出店面了'; for (const b of hallSolids(S.lots)) if (cross(q, b, 0.01)) return '會撞到牆或盆栽'; for (const [x0, z0, x1, z1] of CLEAR) if (cross(q, { x0, z0, x1, z1 }, 0.01)) return '會擋住門口'; const o = S.sh.filter((p, i) => i !== skip).map(placed); for (const p of o) if (cross(q, p, 0.01)) return '跟別的貨架疊在一起'; if ((S.dc || []).some(d => !KNICK[d.t].rug && cross(q, kplaced(d), 0.01))) return '跟擺著的小東西疊在一起';
   if (o.some(p => cross(facing(p), q, 0.02))) return '會擋住別座貨架前面'; const f = facing(q); if ([...o, ...hallSolids(S.lots)].some(b => cross(f, b, 0.02))) return '架子前面要留地方站';
-  const w = skip === undefined ? null : placed(S.sh[skip]), rest = SOL.filter(b => !(w && b.x0 === w.x0 && b.z0 === w.z0 && b.x1 === w.x1 && b.z1 === w.z1)), at = p => ({ x: p.sx, z: p.sz }), [was, now] = navTry(rest, [{ x0: q.x0, z0: q.z0, x1: q.x1, z1: q.z1 }], [at(q), { x: DOOR3.x + 0.2, z: DOOR3.z }, { x: DX, z: 0.7 }, { x: 7.1, z: 4.4 }, ...o.map(at)]), k = now.findIndex((ok, i) => !ok && (!i || was[i]));
-  return !k ? '架子前面要留地方站' : k > 3 ? '別座貨架會走不到' : k > 0 ? '會把路堵住' : '';
+  const w = skip === undefined ? null : placed(S.sh[skip]), rest = SOL.filter(b => !(w && b.x0 === w.x0 && b.z0 === w.z0 && b.x1 === w.x1 && b.z1 === w.z1)), at = p => ({ x: p.sx, z: p.sz }), [was, now] = navTry(rest, [{ x0: q.x0, z0: q.z0, x1: q.x1, z1: q.z1 }], [at(q), { x: DOOR3.x + 0.2, z: DOOR3.z }, { x: 7.1, z: 4.4 }, ...o.map(at)]), k = now.findIndex((ok, i) => !ok && (!i || was[i]));
+  return !k ? '架子前面要留地方站' : k > 2 ? '別座貨架會走不到' : k > 0 ? '會把路堵住' : '';
 }
 /* 貨架正面要空出來給人站的那一塊 */
 const facing = p => { const e = 0.6, m = 0.08; return p.sn ? { x0: p.sn > 0 ? p.x1 : p.x0 - e, x1: p.sn > 0 ? p.x1 + e : p.x0, z0: p.z0 + m, z1: p.z1 - m } : { x0: p.x0 + m, x1: p.x1 - m, z0: p.cs > 0 ? p.z1 : p.z0 - e, z1: p.cs > 0 ? p.z1 + e : p.z0 }; };
@@ -127,7 +127,7 @@ function cashJob(h, dt) {
   h.t -= dt; const n = Math.floor((1 - h.t / h.t0) * (h.c.cart.length + 0.5)); if (n > h.n && n <= h.c.cart.length) { h.n = n; Snd.beep(); h.a.nodT = 0.3; } if (h.t <= 0) { const c = h.c; h.c = null; h.a.happy = 0.6; autoPaid(c); }
 }
 /* 不經過玩家的結帳 */
-function autoPaid(c) { const v0 = c.cart.reduce((s, i) => s + PRICE[i.z], 0) + (has('u_gacha') ? 30 : 0), v = Math.round(v0 * (c.off || 1) / 10) * 10; earn(v); S.served++; S.ppl = Math.max(S.ppl, ++D.served); D.auto = (D.auto || 0) + 1; D.chg++; /* 收銀員和機器找的也算沒找錯，熟客拜託的事才做得到 */ rep(c.warn ? 0.01 : 0.035); Snd.drawer(); pow({ x: c.x, y: 1.1, z: c.z }, '+' + cash(v)); goldPop(c, saleUp(c)); const b = bagModel(); b.scale.setScalar(0.85); b.position.y = -0.1; setHand(c.a, b); c.a.happy = 1; c.a.wave = 1.2; leave(c, 1); c.hold = 0.8; goals(); }
+function autoPaid(c) { const v0 = c.cart.reduce((s, i) => s + PRICE[i.z], 0) + (has('u_gacha') ? 30 : 0), v = Math.round(v0 * (c.off || 1) / 10) * 10; earn(v); S.served++; S.ppl = Math.max(S.ppl, ++D.served); D.auto = (D.auto || 0) + 1; D.chg++; /* 收銀員和機器找的也算沒找錯，熟客拜託的事才做得到 */ rep(c.warn ? 0.01 : 0.035); Snd.drawer(); goldPop(c, v); saleUp(c); const b = bagModel(); b.scale.setScalar(0.85); b.position.y = -0.1; setHand(c.a, b); c.a.happy = 1; c.a.wave = 1.2; leave(c, 1); c.hold = 0.8; goals(); }
 /* 自助結帳機 */
 const freeKiosk = () => S.sh ? S.sh.findIndex((s, i) => CATS[s.t].kiosk && !CATS[s.t].pack && !custs.some(c => c.kz === i)) : -1;
 function selfPay(c, i) { c.kz = i; const p = ZP[8 + i]; walk(c, p.x, p.z, () => { c.st = 'self'; c.face = FACE[8 + i]; c.t = 5 + c.cart.length * 1.4; }); }

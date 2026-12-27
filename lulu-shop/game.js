@@ -28,7 +28,7 @@ c=tone(c);float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,1.1);vec2 q=v-.5;c*=1.
 }
 function size() { const d = Math.min(devicePixelRatio || 1, 1.8) * scale, w = innerWidth, h = innerHeight; ren.setPixelRatio(d); ren.setSize(w, h, false); post.size(Math.max(8, w * d | 0), Math.max(8, h * d | 0)); cam.aspect = w / h; cam.fov = cam.aspect < 0.8 ? 48 : 42; CAM.k = Math.max(1.33, 6.5 / (2 * Math.tan(cam.fov * 0.00873) * cam.aspect) / 6.6); if (scene.fog) { scene.fog.near = 7.5 + 6.6 * CAM.k; scene.fog.far = 28 + 6.6 * CAM.k; } cam.updateProjectionMatrix(); }
 
-/* 兩片木拉門；新賣場的正門也用這個 */
+/* 兩片木拉門 */
 function leafs(x0, to) {
   for (const s of [-1, 1]) { const w = new Batch(0.95), p = new Batch(), g = new T.Group(), M = A.misc; w.box(0, 0.04, 0, 1.085, 2.07, 0.045, col('#a99276'), { r: 0.006, g: 1 }); for (const z of [-0.045, 0.045]) p.box(-s * 0.47, 0.98, z, 0.028, 0.34, 0.04, K.blk); push(0, 0, -0.024, Math.PI); if (s < 0) { p.quad(-0.02, 1.0, 0, 0.34, 0.18, M.arL); p.quad(-0.05, 1.62, 0, 0.52, 0.4, M.decal1); p.quad(-0.1, 1.08, 0.001, 0.0, 0.0, M.rich); p.quad(-0.26, 1.02, 0.001, 0.17, 0.34, M.rich); } else { p.quad(0.02, 1.0, 0, 0.34, 0.18, M.arR); p.quad(0.1, 1.45, 0, 0.2, 0.2, M.fu); } pop(); if (s < 0) { p.quad(-0.1, 1.45, 0.024, 0.26, 0.37, M.winter); p.quad(0.28, 1.2, 0.024, 0.26, 0.37, M.winter); } else { p.quad(0.05, 0.92, 0.024, 0.38, 0.52, M.market); p.quad(-0.28, 1.4, 0.024, 0.28, 0.17, M.hi); p.quad(0.2, 1.52, 0.024, 0.18, 0.18, M.ji); } for (const [b, m] of [[w, MAT.itemW], [p, MAT.itemP]]) { const q = new T.Mesh(b.geo(), m); q.receiveShadow = true; g.add(q); } g.position.set(x0 + s * 0.5425, 0, -0.08); to.add(g); doors.push({ g, s, o: 0, x: x0 }); }
 }
@@ -95,7 +95,7 @@ function shootAll() { for (let z = 0; z < 8; z++) for (let k = 0; k < 6; k++) ic
 /* 走路用的格子。g：1 是牆。n：格子中心站不下、但格子裡有地方擠得過去的窄路，px/pz 是要踩的點。e：窄路兩格之間走不走得通，算過就記著 */
 const NV = { s: 0.2, w: 54, h: 41, x0: -4.4, z0: -0.8, g: null, n: null, px: null, pz: null, e: null };
 /* 不在店裡的地方。左邊是打通的房間，x > RW 是新賣場（中間隔一道門洞） */
-const inDoor = x => (x > 2.7 && x < 3.7) || (S.lots > 0 && Math.abs(x - DX) < 0.5), shut0 = (x, z) => x > RW - 0.24 ? !S.lots || !((z > DW.a + 0.2 && z < DW.b - 0.2 && x < HX + 0.4) || onLot(x, z) || (z < 0.3 && Math.abs(x - DX) < 0.45)) : x > 0 ? (x < 0.24 && !(has('u_room') && z > XR.a + 0.2 && z < XR.b - 0.2)) || z > RD - 0.24 || (z < 0.22 && (x < 2.7 || x > 3.7)) : !has('u_room') || x < XR.x0 + 0.24 || z < XR.z0 + 0.24 || z > RD - 0.24;
+const inDoor = x => x > 2.7 && x < 3.7, shut0 = (x, z) => x > RW - 0.24 ? !S.lots || !((z > DW.a + 0.2 && z < DW.b - 0.2 && x < HX + 0.4) || onLot(x, z)) : x > 0 ? (x < 0.24 && !(has('u_room') && z > XR.a + 0.2 && z < XR.b - 0.2)) || z > RD - 0.24 || (z < 0.22 && (x < 2.7 || x > 3.7)) : !has('u_room') || x < XR.x0 + 0.24 || z < XR.z0 + 0.24 || z > RD - 0.24;
 const inSol = (x, z, r, L = SOL) => { for (const o of L) if (x > o.x0 - r && x < o.x1 + r && z > o.z0 - r && z < o.z1 + r) return true; return false; };
 /* extra：還沒擺下去的東西也算進去，試試看會不會擋路 */
 function nav(extra) {
