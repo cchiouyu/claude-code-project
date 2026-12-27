@@ -39,7 +39,7 @@ function arUI() {
   else { arText(n ? '有黃框的都能搬：按住就能拖，點一下可以轉向或收起來。拖空的地方看別處' : S.bx.length ? '東西都收起來了，點下面的擺回去' : '店裡還沒有能搬的東西，先按「買新的」'); $('arb').innerHTML = S.bx.map((q, j) => `<button data-j="${j}"><img src="${q.k ? knickIcon(q.t) : shelfIcon(q.t)}" alt=""><span>擺出${(q.k ? KNICK : CATS)[q.t].n}</span></button>`).join(''); }
 }
 /* 拖的時候每動一格就會叫（moveGhost、moveKnick） */
-const arSay = why => { arText(why ? `這裡不行：${why}` : S.lots ? '綠色就放得下。拖到畫面邊邊會往旁邊移' : '綠色就放得下', why); $('arz').disabled = !why && !AR.hist.length; };
+const arSay = (why, say) => { arText(why ? `這裡不行：${why}` : say || (S.lots ? '綠色就放得下。拖到畫面邊邊會往旁邊移' : '綠色就放得下'), why); $('arz').disabled = !why && !AR.hist.length; };
 
 /* ---- 選、拖、放 ---- */
 function arSel(q) {

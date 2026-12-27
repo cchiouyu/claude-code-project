@@ -113,14 +113,20 @@ function navWalk(A_) {
   while (st.length) { const c = st.pop(); for (let d = 0; d < 9; d++) { const k = step1(c, d, A_); if (k >= 0 && !seen[k]) { seen[k] = 1; st.push(k); } } } for (let c = 0; c < N; c++) if (!seen[c]) { NV.g[c] = 1; NV.n[c] = 0; }
 }
 /* 試擺東西用：店裡原本有 rest，再多放 ex，看 pts 這些地方還走不走得到，然後恢復原狀。回傳 [放之前, 放之後]。
-   rest 的路只算一次記著，每試一個位置只重算那附近的格子，所以很快 */
+   rest 的路只算一次記著，每試一個位置只重算那附近的格子，所以很快。
+   far 有寫的話，再多回傳一個：放了以後，從門口走到 pts，最多會多走幾公尺 */
 let navT = null;
+/* 從門口走到每一格要走幾公尺（走法跟 path 一樣，窄路算遠一點） */
+function navFar() {
+  const { s, w, h } = NV, d = new Float32Array(w * h).fill(1e9), q = [cell(3.2, 1.35)], on = new Uint8Array(w * h); d[q[0]] = 0;
+  for (let i = 0; i < q.length; i++) { const c = q[i]; on[c] = 0; for (let e = 0; e < 9; e++) { const k = step1(c, e); if (k < 0) continue; const g = d[c] + ((e % 2 ? 1 : Math.SQRT2) + (NV.n[k] ? 0.8 : 0)) * s; if (g < d[k] - 1e-4) { d[k] = g; if (!on[k]) { on[k] = 1; q.push(k); } } } } return d;
+}
 const nearFree = p => free(p.x, p.z) || [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]].some(([a, b]) => free(p.x + a, p.z + b));
-function navTry(rest, ex, pts) {
+function navTry(rest, ex, pts, far) {
   const S0 = SOL.slice(), N0 = { ...NV }, key = [S.lots || 0, has('u_room'), ...rest.map(b => [b.x0, b.z0, b.x1, b.z1])].join('|'); SOL.splice(0, SOL.length, ...rest);
-  if (!navT || navT.key !== key) { nav(); navT = { key, nv: { ...NV } }; } const B = navT.nv; Object.assign(NV, B); const was = pts.map(nearFree); for (const k of ['g', 'n', 'px', 'pz', 'e']) NV[k] = B[k].slice();
+  if (!navT || navT.key !== key) { nav(); navT = { key, nv: { ...NV } }; } const B = navT.nv; Object.assign(NV, B); const was = pts.map(nearFree), at = d => pts.map(p => d[cell(p.x, p.z)] ?? 1e9), d0 = far && at(navT.d || (navT.d = navFar())); for (const k of ['g', 'n', 'px', 'pz', 'e']) NV[k] = B[k].slice();
   const { s, w, h, z0, x0: X } = NV, A_ = [...rest, ...ex]; for (const q of ex) for (let j = Math.max(0, Math.floor((q.z0 - 0.6 - z0) / s)); j < Math.min(h, (q.z1 + 0.6 - z0) / s); j++) for (let i = Math.max(0, Math.floor((q.x0 - 0.6 - X) / s)); i < Math.min(w, (q.x1 + 0.6 - X) / s); i++) { const c = j * w + i; navCell(c, A_); NV.e.fill(0, c * 9, c * 9 + 9); }
-  navWalk(A_); const now = pts.map(nearFree); SOL.splice(0, SOL.length, ...S0); Object.assign(NV, N0); return [was, now];
+  navWalk(A_); const now = pts.map(nearFree); SOL.splice(0, SOL.length, ...A_); const d1 = far && at(navFar()); SOL.splice(0, SOL.length, ...S0); Object.assign(NV, N0); return [was, now, far && Math.max(0, ...d1.map((d, i) => d < 1e8 && d0[i] < 1e8 ? d - d0[i] : 0))];
 }
 /* 從 c 往 d 方向（0-8，4 是原地）走一格，走不通回傳 -1 */
 function step1(c, d, L = SOL) {

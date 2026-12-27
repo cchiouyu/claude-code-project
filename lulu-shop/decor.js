@@ -43,13 +43,15 @@ function knickBad(s, skip) {
   const own = skip === undefined ? null : kplaced(S.dc[skip]), rest = SOL.filter(b => !(own && b.kn && b.x0 === own.x0 && b.z0 === own.z0)); const hit = rest.find(b => cross(q, b, 0.01)); if (hit) return !hit.hall ? '跟別的東西疊在一起' : q.x0 < HX && q.x1 > RW - 0.24 ? '這裡是中間的牆，再拖過去一點就好' : '碰到牆、柱子或盆栽了'; if (cross(q, { x0: KDOOR[0], z0: KDOOR[1], x1: KDOOR[2], z1: KDOOR[3] }, 0.01)) return '會擋住門口';
   const [was, now] = navTry(rest, [q], mustGo()); return now.some((ok, i) => !ok && was[i]) ? '會把路擋住' : '';
 }
+/* 擺了這些小東西，客人從門口走到商品前面，最多比什麼都沒擺多走幾公尺。s：想再擺的那一件（可以不寫）；skip：正在挪的是第幾個 */
+function knickFar(s, skip) { const l = S.dc.filter((d, i) => i !== skip && !KNICK[d.t].rug); if (s) l.push(s); return navTry(SOL.filter(b => !b.kn), l.map(kplaced), zs().map(z => ZP[z]), 1)[2]; }
 const kLim = () => [has('u_room') ? XR.x0 : 0, 0, S.lots ? hallX() : RW, S.lots > 3 ? HD : RD];
-/* 先幫你找一個放得下的位置：靠牆、靠家具的角落，離門口不遠、不擋路。at：從這裡往外找；skip：正在挪的是第幾個。
+/* 先幫你找一個放得下的位置：靠牆、靠家具的角落，離門口不遠、不擋路，也不要讓客人繞遠路（多走不到 1 公尺）。at：從這裡往外找；skip：正在挪的是第幾個。
    side：1 只找新賣場、0 只找本店；沒寫的話，買了地就先找新賣場，擺不下才找本店 */
 function findKnick(t, at, skip, side) {
   const [x0, z0, x1, z1] = kLim(), c = KNICK[t], hall = side ?? S.lots, mx = hall ? HX + 2.2 : 3.2, mz = hall ? 3.4 : 2, far = hall ? 1.1 : 0.5, r0 = Math.max(c.w, c.d) / 2 + 0.3, l = [], wall = (x, z) => { let n = 0; if (!c.rug) for (let i = 0; i < 8; i++) if (!free(x + Math.sin(i / 8 * TAU) * r0, z + Math.cos(i / 8 * TAU) * r0)) n++; return n; };
   for (let x = Math.ceil(x0 * 4) / 4 + 0.25; x < x1; x += 0.25) for (let z = z0 + 0.25; z < z1; z += 0.25) if (side === undefined || x > RW === !!side) l.push([x, z, at ? Math.hypot(x - at.x, z - at.z) : Math.hypot(x - mx, z - mz) * far - wall(x, z) * 0.3 + (x > RW === !!hall ? 0 : 99)]);
-  l.sort((a, b) => a[2] - b[2]); for (const [x, z] of l) for (const r of at ? [at.r, at.r + 1 & 3] : [2, 1]) if (!knickBad({ t, x, z, r }, skip)) return { x, z, r }; return null;
+  l.sort((a, b) => a[2] - b[2]); let best = null, bd = 1e9, n = 0; for (const [x, z] of l) for (const r of at ? [at.r, at.r + 1 & 3] : [2, 1]) { const p = { x, z, r }; if (knickBad({ t, ...p }, skip)) continue; const d = c.rug ? 0 : knickFar({ t, ...p }, skip); if (d < 1) return p; if (d < bd) { bd = d; best = p; } if (++n > 30) return best; } return best;
 }
 /* 後來才買的設備、柱子可能蓋到擺好的小東西，或是把路擋住：挪到旁邊；真的沒地方放就全額退錢 */
 function knickFix() {
@@ -70,8 +72,8 @@ function knickGhost(s, i) {
 }
 function openKnick(t, at) { knickGhost({ t, ...at }); S.st = 'place'; $('plc').classList.toggle('two', S.lots > 0); $('plh').textContent = '擺' + KNICK[t].n; $('plgo').dataset.p = KNICK[t].p; ui('place'); moveKnick(at.x, at.z); $('plgo').focus({ preventScroll: true }); }
 function moveKnick(x, z) {
-  const s = GH.s, c = KNICK[s.t], [x0, z0, x1, z1] = kLim(), o = s.r % 2, hw = (o ? c.d : c.w) / 2, hd = (o ? c.w : c.d) / 2, m = c.rug ? 0.2 : 0.25, g = v => Math.round(v * 8) / 8; s.x = clamp(g(x), x0 + hw + m, x1 - hw - m); s.z = clamp(g(z), z0 + hd + 0.04, z1 - hd - m); const why = GH.bad = knickBad(s, GH.i); GH.g.position.set(s.x, 0, s.z); GH.g.rotation.y = s.r * HP; probeAt(s.x, s.z, GH.m.uP.value); GH.mat[0].material.color.copy(col(why ? '#e2402f' : '#4fb06a')); sideUI(); if (AR) return arSay(why);
-  $('plt').textContent = why ? `這裡不行：${why}` : (c.rug ? '綠色就能放。地毯可以踩，不會擋路' : '綠色就能放') + (S.lots ? '。買下的地都能擺，拖到畫面邊邊會往旁邊移' : ''); $('plt').classList.toggle('no', !!why); $('plgo').disabled = !!why; const p = +$('plgo').dataset.p; $('plgo').textContent = p ? `放這裡　−${cash(p)}` : '放這裡';
+  const s = GH.s, c = KNICK[s.t], [x0, z0, x1, z1] = kLim(), o = s.r % 2, hw = (o ? c.d : c.w) / 2, hd = (o ? c.w : c.d) / 2, m = c.rug ? 0.2 : 0.25, g = v => Math.round(v * 8) / 8; s.x = clamp(g(x), x0 + hw + m, x1 - hw - m); s.z = clamp(g(z), z0 + hd + 0.04, z1 - hd - m); const why = GH.bad = knickBad(s, GH.i), slow = !why && !c.rug && knickFar(s, GH.i) - (GH.far ??= knickFar(0, GH.i)) > 3 ? '能放，但客人會繞遠路' : ''; GH.g.position.set(s.x, 0, s.z); GH.g.rotation.y = s.r * HP; probeAt(s.x, s.z, GH.m.uP.value); GH.mat[0].material.color.copy(col(why ? '#e2402f' : '#4fb06a')); sideUI(); if (AR) return arSay(why, slow);
+  $('plt').textContent = why ? `這裡不行：${why}` : slow || (c.rug ? '綠色就能放。地毯可以踩，不會擋路' : '綠色就能放') + (S.lots ? '。買下的地都能擺，拖到畫面邊邊會往旁邊移' : ''); $('plt').classList.toggle('no', !!why); $('plgo').disabled = !!why; const p = +$('plgo').dataset.p; $('plgo').textContent = p ? `放這裡　−${cash(p)}` : '放這裡';
 }
 /* 買了地以後，店分成本店和新賣場兩邊，一個畫面看不完：這顆按鈕換到另一邊，手上拿著擺飾就一起帶過去。
    貨架只能擺在新賣場，拿著貨架時不用換 */
