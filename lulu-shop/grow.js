@@ -63,7 +63,7 @@ function moveGhost(x, z) {
   s.x = x; s.z = z; const why = GH.bad = badSpot(s, GH.i); GH.g.position.set(x, 0, z); GH.g.rotation.y = s.r * HP; const c = col(why ? '#e2402f' : '#4fb06a'); GH.mat.forEach(m => m.material.color.copy(c)); if (AR) return arSay(why); $('plt').textContent = why ? `這裡不行：${why}` : `綠色就能放。箭頭那一面是${CATS[s.t].pack ? '包貨的人' : '客人'}站的地方`; $('plt').classList.toggle('no', !!why); $('plgo').disabled = !!why; const p = +$('plgo').dataset.p; $('plgo').textContent = p ? `放這裡　−${cash(p)}` : '放這裡';
 }
 function closePlace(q) { if (!GH) return; scene.remove(GH.g); GH = null; S.st = 'prep'; ui('prep'); if (!q) drawPrep(); }
-function turnGhost() { if (!GH) return; Snd.pop(); GH.s.r = (GH.s.r + 1) % 4; if (GH.dec) return moveKnick(GH.s.x, GH.s.z); moveGhost(GH.s.x, GH.s.z); }
+function turnGhost() { if (!GH) return; snd('turn', Snd.pop); GH.s.r = (GH.s.r + 1) % 4; if (GH.dec) return moveKnick(GH.s.x, GH.s.z); moveGhost(GH.s.x, GH.s.z); }
 function putGhost() {
   if (GH && GH.dec) return putKnick();
   if (!GH || GH.bad) return; const { s } = GH, c = CATS[s.t]; if (S.money < c.p) return; S.money -= c.p; S.b0 += c.p; S.sh.push({ t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }); S.stock.push(c.kiosk ? 0 : 4); S.pb.push(0); closePlace(1); applyUps(); snd('place', () => Snd.find()); lulu.happy = 1.4; burst(s.x, 1.2, s.z, '#ffd36a', 26); if (c.pack) webStart();
