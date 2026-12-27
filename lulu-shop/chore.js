@@ -26,7 +26,7 @@ function mopModel() { const b = new Batch(); b.tube([[-0.27, 0.16, -0.02], [-0.0
 function makeDirt(k, x, z, ry, c) {
   const g = new T.Group(), e = document.createElement('button'), d = { k, x, z, g, c, t: 0, hp: 3, a: 0, n: 0, el: e }; if (k === 'paper') g.add(d.bits = scraps()); else g.add(d.m = decal(k === 'mud' ? mudT() : teaT(), k === 'mud' ? 0.62 : 0.86, k === 'mud' ? 1.2 : 0.86)); if (k === 'drink') { d.cup = cupModel(); d.cup.position.set(0.3, 0, 0.26); d.cup.rotation.y = 2.5; g.add(d.cup); }
   g.position.set(x, 0.009, z); g.rotation.y = k === 'mud' ? ry + Math.PI : R2() * TAU; scene.add(g); e.className = 'dot dirty'; e.hidden = true; e.setAttribute('aria-label', `${DIRT[k].b}，點一下去${DIRT[k].v}地`); e.onclick = () => { e.blur(); if (S.aim) return; Snd.pop(); mop(d); }; $('bubs').appendChild(e); dirt.push(d);
-  D.dn = (D.dn || 0) + 1; Snd[{ mud: 'squish', drink: 'splash', paper: 'paper' }[k]](); if (c) { if (k === 'drink') { c.a.sadT = 1.2; say(c, '啊，灑了…', 1.6); } toast(`${look(c)}${DIRT[k].t}了${k === 'drink' ? '，會害人滑倒' : ''}。有空去${DIRT[k].v}乾淨`, 2800); } return d;
+  D.dn = (D.dn || 0) + 1; Snd[{ mud: 'squish', drink: 'splash', paper: 'paper' }[k]](); if (c) { if (k === 'drink') { c.a.sadT = 1.2; say(c, '啊，灑了…', 1.6); } few('d-' + k, `${look(c)}${DIRT[k].t}了，${k === 'drink' ? '會害人滑倒' : `有空去${DIRT[k].v}乾淨`}`, 2600); } return d;
 }
 function choreStep(dt) {
   if (S.vent) return; for (const c of custs) {
@@ -39,9 +39,9 @@ function slip(c, d) {
   const a = c.a, w = glance(c, 'slip') ? 0.45 : 0; c.slip = 1; c.hold = 2.5 + w; D.slip++; if (d.n++ < 4) rep(-0.06); const on = () => custs.includes(c);
   const fall = () => { a.sit = 1; a.fall = 0.6; a.happy = 0; a.sadT = 2.2; Snd.slip(); burst(c.x, 0.5, c.z, '#ffffff', 12); if (!glanceOn()) pow({ x: c.x - Math.cos(CAM.yaw) * 0.75, y: 0.5, z: c.z - Math.sin(CAM.yaw) * 0.75 }, '滑倒！'); };
   if (w) after(w, () => on() && fall()); else fall(); /* 等畫面切過去再滑，才看得到 */
-  after(w + 0.3, () => on() && say(c, any(['哎喲！', '好滑！', '我的屁股…']), 1.5)); after(w + 2.2, () => { if (on() && c.st !== 'rude') a.sit = 0; }); toast(`${look(c)}踩到奶茶滑倒了，口碑掉了一點。快去拖乾淨`, 3000);
+  after(w + 0.3, () => on() && say(c, any(['哎喲！', '好滑！', '我的屁股…']), 1.5)); after(w + 2.2, () => { if (on() && c.st !== 'rude') a.sit = 0; }); toast(`${look(c)}踩到奶茶滑倒，口碑掉了`, 2600);
 }
-function yuck(c, d) { c.yuck = 1; if (glance(c, 'dirt')) c.hold = 1.9; c.a.sadT = 1.4; if (d.n++ < 4) rep(-0.03); say(c, any(d.k === 'mud' ? ['地板好髒…', '踩到泥巴了'] : ['地上都是紙屑…', '地板好髒…']), 1.7); if ((S.yk = (S.yk || 0) + 1) < 4) toast(`${look(c)}嫌地板髒，口碑掉了一點。有空就去${DIRT[d.k].v}乾淨`, 2600); }
+function yuck(c, d) { c.yuck = 1; if (glance(c, 'dirt')) c.hold = 1.9; c.a.sadT = 1.4; if (d.n++ < 4) rep(-0.03); say(c, any(d.k === 'mud' ? ['地板好髒…', '踩到泥巴了'] : ['地上都是紙屑…', '地板好髒…']), 1.7); if ((S.yk = (S.yk || 0) + 1) < 4) few('yuck', `${look(c)}嫌地板髒，口碑掉了`, 2400); }
 
 /* ---- 打掃 ---- */
 const dirtNear = () => { const f = d => Math.hypot(d.x - P.x, d.z - P.z); return P.go && dirt.includes(P.go.d) ? P.go.d : dirt.slice().sort((a, b) => f(a) - f(b))[0]; }, atDirt = d => Math.hypot(d.x - P.x, d.z - P.z) < 0.85;
@@ -55,7 +55,7 @@ function mop(d) {
 /* 掃一下。掃乾淨了就回傳 true（工讀生也用這個） */
 function swipe(d) {
   d.hp--; Snd[d.k === 'paper' ? 'sweep' : 'mop'](); burst(d.x, 0.08, d.z, d.k === 'paper' ? '#ffe9a8' : '#bfe6ff', 7); if (d.hp) return false;
-  dirt = dirt.filter(q => q !== d); wiped.push(d); d.el.remove(); D.mop++; after(0.12, () => Snd.shine()); burst(d.x, 0.15, d.z, '#ffffff', 16); pow({ x: d.x, y: 0.2, z: d.z }, '乾淨！'); if (!dirt.length && !arr.length && !custs.length) toast('地板全部乾淨，可以打烊了', 2200); return true;
+  dirt = dirt.filter(q => q !== d); wiped.push(d); d.el.remove(); D.mop++; after(0.12, () => Snd.shine()); burst(d.x, 0.15, d.z, '#ffffff', 16); pow({ x: d.x, y: 0.2, z: d.z }, '乾淨！'); if (!dirt.length && !arr.length && !custs.length) toast('地板全部乾淨了', 1800); return true;
 }
 function holdMop(br) { const o = lulu.hand.children[0]; S.mopOff = S.t + 1; if (mopG && o === mopG && mopG.br === br) return; if (o !== mopG || !mopG) mopB = o || null; mopG = br ? broomModel() : mopModel(); mopG.br = br; setHand(lulu, mopG); }
 function dropMop() { if (!mopG) return; if (lulu.hand.children[0] === mopG) setHand(lulu, mopB); mopG = mopB = null; lulu.hand.rotation.set(0, 0, 0); }

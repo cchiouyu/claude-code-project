@@ -25,7 +25,7 @@ function shootKid() {
 function actor(ci, a, o) { const el = document.createElement('button'), c = { id: ++uid, ci, a, x: 3.2, z: -1.3, ry: 0, list: [], cart: [], drop: [], slot: -1, pat: 1, max: 1, t: 0, sp: 1.3, el, face: Math.PI, ...o }; calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, nod: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = e => { if (S.aim) return aimEl(e, c); Snd.pop(); openKid(); }; $('bubs').appendChild(el); custs.push(c); return c; }
 function kidCome(ci) {
   const p = actor(ci, cast[ci], { role: 'pa', x: 3.08 }), k = actor(ci, kidOf(ci), { role: 'kid', x: 3.42, z: -1.1, sp: 2.9, t: 1e9 }); KD = { p, k, hits: 0, talk: 0, n: 0, left: 48, art: [], junk: [], bands: null, ph: null }; Snd.bell(); after(0.5, () => Snd.giggle()); k.a.base = 'joy';
-  p.path = [[3.08, -0.5], [3.08, 0.62]]; p.st = 'go'; p.next = () => walk(p, ...PASPOT, () => { p.at = null; p.st = 'pa'; p.face = Math.PI; p.lx = 0.42; KD.ph = phoneModel(); setHand(p.a, KD.ph); p.tag = '滑手機'; k.tag = '搗亂'; toast(S.vent ? '家長在滑手機，小孩在搗亂。想怎麼處理都可以' : `${look(p)}帶小孩來了。家長只顧著滑手機，小孩開始搗亂`, 3800); glance(k, 'kid'); });
+  p.path = [[3.08, -0.5], [3.08, 0.62]]; p.st = 'go'; p.next = () => walk(p, ...PASPOT, () => { p.at = null; p.st = 'pa'; p.face = Math.PI; p.lx = 0.42; KD.ph = phoneModel(); setHand(p.a, KD.ph); p.tag = '滑手機'; k.tag = '搗亂'; toast(S.vent ? '小孩在搗亂，想怎麼處理都可以' : `${look(p)}只顧滑手機，小孩在搗亂`, 2800); glance(k, 'kid'); });
   k.path = [[3.42, -0.5], [3.42, 0.62]]; k.st = 'go'; k.next = kidNext;
 }
 const kidGo = (x, z, what, t) => { const k = KD.k; walk(k, x, z, () => { k.at = null; k.st = 'kid'; k.what = what; k.t = t; k.t0 = 0; }); k.at = null; };
@@ -40,7 +40,7 @@ function kidStep(dt) {
   if (S.vent && !KD && S.st === 'open' && (S.vt -= dt) <= 0) return S.anger > 0 ? kidCome([3, 1, 5, 4, 2, 6][S.vn++ % 6]) : calmDay(); if (!KD) return; const { p, k } = KD;
   if (KD.over) { if (!custs.includes(p)) clearKid(); return; } if (KD.busy) return;
   if (k.st === 'kid') { if (!k.t0) { k.t0 = 1; kidAct(); } if ((k.t -= dt) <= 0) kidNext(); }
-  if (!S.vent && p.st === 'pa' && S.st === 'open' && (KD.left -= dt) <= 0) { const n = k.drop.length; KD.over = 1; p.tag = k.tag = ''; rep(-0.15); clearDrop(k); KD.art.forEach(a => a.gone = 1); setHand(p.a, null); kidLeave(1.5, 2); p.a.base = 'smile'; Snd.sad(); toast(`${look(p)}終於帶小孩走了，弄壞 ${n} 件東西，口碑掉了`, 3600); }
+  if (!S.vent && p.st === 'pa' && S.st === 'open' && (KD.left -= dt) <= 0) { const n = k.drop.length; KD.over = 1; p.tag = k.tag = ''; rep(-0.15); clearDrop(k); KD.art.forEach(a => a.gone = 1); setHand(p.a, null); kidLeave(1.5, 2); p.a.base = 'smile'; Snd.sad(); toast(`${look(p)}帶小孩走了，弄壞 ${n} 件，口碑掉了`, 3000); }
 }
 /* 每一格最後：補間、黏在一起跳、哨子、塗鴉 */
 function kidPost(dt) {
@@ -83,14 +83,14 @@ function kidLeave(a, b) { const { p, k } = KD; leave(p, 0); p.sp = a; leave(k, 0
 /* 處理完：東西歸位、塗鴉擦掉、大家拍手 */
 function kidDone(t, r, pts, lost) {
   const { p, k } = KD, d = k.drop.slice(); KD.over = 1; p.tag = k.tag = ''; if (!lost) d.forEach(q => { S.stock[q.s] = Math.min(cap(), S.stock[q.s] + 1); burst(q.x, 0.15, q.z, '#ffd36a', 5); }); clearDrop(k); KD.art.forEach(a => a.gone = 1); if (S.st !== 'open') { S.st = 'open'; ui('open'); } chipsN(); if (S.vent) ease(pts); else { D.kids++; caught('kid'); rep(r); if (!lost) d.forEach(q => backIn(q.s)); }
-  custs.forEach(q => { if (q.role || q.out || q.st === 'rude') return; q.a.happy = 1.2; q.pat = Math.min(q.max, q.pat + q.max * 0.2); }); lulu.rage = 0; lulu.happy = 1.5; after(0.2, () => Snd.cheer()); toast(t, 3600);
+  custs.forEach(q => { if (q.role || q.out || q.st === 'rude') return; q.a.happy = 1.2; q.pat = Math.min(q.max, q.pat + q.max * 0.2); }); lulu.rage = 0; lulu.happy = 1.5; after(0.2, () => Snd.cheer()); toast(t, 2800);
 }
 
 /* 1 好好講 */
 /* 也是「勸導客人」用在家長身上的時候（tame.js）。照機會，只能勸一次；發洩的時候第一次一定沒用 */
 function doTalk() {
   if (KD.talk && !S.vent) { Snd.back(); $('kidt').textContent = '勸過了，他不聽。換一個辦法吧。'; return; }
-  const { p, k } = scene_(); Snd.play('bark2', 0.55, 0.9); lulu.nodT = 0.9; k.a.happy = 3; const sg = has('u_notice') && !S.vent, ok = S.vent ? KD.talk : R2() * 100 < oddsOf('pa'); if (ok) { const v = S.vent; after(0.9, () => { say(p, sg ? '喔…門口有寫，抱歉抱歉' : v ? '好啦好啦，走就走。服務態度有夠差' : '啊，對不起，我帶他去收東西', 2.6); p.a.base = v ? 'angry' : 'sad'; if (v) Snd.growl(1); }); after(3.1, () => { if (!v) { D.talk = (D.talk || 0) + 1; D.tkr = (D.tkr || 0) + 1; } kidDone(`${sg ? `${look(p)}看到告示牌，講一次就聽了` : v ? `講了兩次，${look(p)}才肯走` : `${look(p)}聽進去了，道歉以後帶小孩走了`}。東西都收回架上了`, v ? 0.03 : 0.12, 12); kidLeave(1.6, 2.2); p.a.base = v ? 'angry' : 'smile'; }); return; }
+  const { p, k } = scene_(); Snd.play('bark2', 0.55, 0.9); lulu.nodT = 0.9; k.a.happy = 3; const sg = has('u_notice') && !S.vent, ok = S.vent ? KD.talk : R2() * 100 < oddsOf('pa'); if (ok) { const v = S.vent; after(0.9, () => { say(p, sg ? '喔…門口有寫，抱歉抱歉' : v ? '好啦好啦，走就走。服務態度有夠差' : '啊，對不起，我帶他去收東西', 2.6); p.a.base = v ? 'angry' : 'sad'; if (v) Snd.growl(1); }); after(3.1, () => { if (!v) { D.talk = (D.talk || 0) + 1; D.tkr = (D.tkr || 0) + 1; } kidDone(`${sg ? `${look(p)}看到告示牌，講一次就聽了` : v ? `講了兩次，${look(p)}才肯走` : `${look(p)}道歉以後帶小孩走了`}`, v ? 0.03 : 0.12, 12); kidLeave(1.6, 2.2); p.a.base = v ? 'angry' : 'smile'; }); return; }
   after(0.9, () => { say(p, any(EXCUSE), 2.9); Snd.play('huh', 0.5, 0.8); }); after(1.9, () => { lulu.madT = 1.9; lulu.rage = 2; Snd.growl(2); if (S.vent) ease(-5); }); after(3.6, () => { lulu.rage = 0; KD.talk = 1; showKid('講了沒用，他繼續滑手機。換一個辦法？'); });
 }
 /* 2 帳單 */
@@ -103,7 +103,7 @@ function billPay() { if (S.st !== 'bill' || !KD || !KD.ready) return; KD.ready =
 /* 3 膠帶砸家長（bonk 會叫到這裡） */
 function bonkPa(p, w = 1) {
   if (!KD || KD.over || KD.busy) return; const f = !KD.hits, cn = KD.caps = (KD.caps || 0) + (w < 2), pw = powOf(w), n = KD.hits = Math.min(hitN(), KD.hits + pw), m = hitN(), last = n >= m; if (last && !S.vent && !rudes().length) S.aim = 0; if (f) dropPhone(); p.face = aim2(p, P); p.a.base = f ? 'angry' : 'sad'; if (S.vent) { S.vtape++; ease(4); } if (w > 1) { if (last) { coverAll(p.a, w); if (S.st === 'open') showOff(p); } } else if (p.a.cap) { const o = makeItem(0, R2() * 6 | 0); o.position.set(rr2(-0.012, 0.012), (cn - 1) * 0.085, rr2(-0.012, 0.012)); p.a.cap.add(o); } else capOn(p.a);
-  Snd.play('huh', 0.7, 1.2 + n * 0.05); say(p, last ? HITS[7] : HITS[n - 1], 1.7); p.tag = last ? '' : `再 ${Math.ceil((m - n) / pw)} 下就跑`; if (!last) return; if (!S.vent) { S.tape = (S.tape || 0) + 1; D.tape++; } Snd.flee(); kidDone(`${look(p)}${w > 1 ? w > 3 ? '全身貼滿貼紙' : '全身蓋滿印章' : `頂著 ${cn} 卷膠帶`}跑了，小孩覺得很好玩`, 0.07, 8); kidLeave(3.0, 3.1); p.a.panic = 1; KD.k.a.base = 'joy';
+  Snd.play('huh', 0.7, 1.2 + n * 0.05); say(p, last ? HITS[7] : HITS[n - 1], 1.7); p.tag = last ? '' : `再 ${Math.ceil((m - n) / pw)} 下就跑`; if (!last) return; if (!S.vent) { S.tape = (S.tape || 0) + 1; D.tape++; } Snd.flee(); kidDone(`${look(p)}${w > 1 ? w > 3 ? '全身貼滿貼紙' : '全身蓋滿印章' : `頂著 ${cn} 卷膠帶`}跑了`, 0.07, 8); kidLeave(3.0, 3.1); p.a.panic = 1; KD.k.a.base = 'joy';
 }
 /* 4 用膠帶把家長和小孩黏在一起 */
 function doGlue() {
@@ -119,12 +119,12 @@ function doRoar() {
     lulu.madT = 1.2; lulu.setMood('angry'); lulu.F.open.visible = true; Snd.roar(); S.shake = 0.7; dropPhone(); pow({ x: P.x, y: 1.35, z: P.z }, '汪！！！', 1); for (let i = 0; i < 3; i++) burst(P.x, 0.9, P.z, '#ffffff', 16); tw(0.35, u => lulu.root.scale.setScalar(1.25 - u * 0.2)); custs.forEach(c => { c.a.hit = 0.45; c.a.happy = 0; }); p.face = aim2(p, P); k.face = aim2(k, P); p.a.panic = k.a.panic = 1; k.a.base = p.a.base = 'sad';
     for (const c of [p, k]) { const a = aim2(P, c), x0 = c.x, z0 = c.z; let d = 0.7; while (d > 0.1 && !free(x0 + Math.sin(a) * d, z0 + Math.cos(a) * d)) d -= 0.1; tw(0.4, u => { const e = 1 - (1 - u) * (1 - u); c.x = x0 + Math.sin(a) * d * e; c.z = z0 + Math.cos(a) * d * e; }); } });
   after(1.4, () => { lulu.F.open.visible = false; }); after(2.0, () => { p.a.panic = k.a.panic = 0; p.a.nod = 0.6; k.a.nod = 0.5; say(p, '對、對不起！我會看好他…', 2.4); Snd.play('whine', 0.5, 1.3); });
-  after(4.1, () => { const b = !S.vent && S.stock[4] > 0; if (b) { S.stock[4]--; earn(PRICE[4]); goals(); } kidDone(b ? `全店安靜。${look(p)}道歉，還買了一本筆記本賠罪 +${cash(PRICE[4])}` : `全店安靜。${look(p)}道歉，牽著小孩走了`, 0.07, 32); kidLeave(1.7, 1.8); k.a.base = 'sad'; });
+  after(4.1, () => { const b = !S.vent && S.stock[4] > 0; if (b) { S.stock[4]--; earn(PRICE[4]); goals(); } kidDone(b ? `${look(p)}道歉，買了筆記本賠罪 +${cash(PRICE[4])}` : `${look(p)}道歉，牽著小孩走了`, 0.07, 32); kidLeave(1.7, 1.8); k.a.base = 'sad'; });
 }
 /* 6 送小孩一支哨子 */
 function doWhistle() {
   const { p, k } = scene_(), w = whistleModel(), { nz: z, my } = MOD.mouse; setHand(lulu, whistleModel()); k.a.base = 'smile'; Snd.give(); after(0.8, () => { setHand(lulu, null); w.position.set(0, HY0 + my - 0.02, z + 0.06); w.scale.setScalar(1.25); k.a.hd.add(w); KD.wh = w; k.face = p.face; say(k, '哇！', 1); KD.blow = 0.5; });
-  after(1.7, () => { dropPhone(); p.a.panic = 1; p.a.base = 'sad'; say(p, '不要吹了！拜託！', 2); }); after(3.9, () => { kidDone('小孩超喜歡哨子。今晚他們家會很熱鬧', 0.07, 32); kidLeave(2.1, 2.15); p.a.panic = 1; k.a.base = 'smile'; });
+  after(1.7, () => { dropPhone(); p.a.panic = 1; p.a.base = 'sad'; say(p, '不要吹了！拜託！', 2); }); after(3.9, () => { kidDone('小孩超喜歡哨子，高興地走了', 0.07, 32); kidLeave(2.1, 2.15); p.a.panic = 1; k.a.base = 'smile'; });
 }
 /* 7 掃地出門 */
 function doSweep() {
@@ -138,7 +138,7 @@ function doSweep() {
 function doTidy() {
   const { p, k } = scene_(), l = k.drop.slice(); Snd.play('bark2', 0.45, 1.15); k.a.happy = 0.8; k.a.base = 'smile'; say(k, '我會收！', 1.2); let t = 0.8; l.forEach(d => { after(t, () => { const x = k.x, z = k.z; k.a.happy = 0; tw(0.3, u => { k.x = lerp(x, d.x, u); k.z = lerp(z, d.z, u); k.face = Math.atan2(d.x - x, d.z - z); }, () => { scene.remove(d.g); k.drop = k.drop.filter(q => q !== d); S.stock[d.s] = Math.min(cap(), S.stock[d.s] + 1); chipsN(); Snd.pop(); burst(d.x, 0.2, d.z, '#ffd36a', 8); }); }); t += 0.42; });
   KD.art.forEach(a => { after(t, () => { const x = k.x, z = k.z; tw(0.3, u => { k.x = lerp(x, a.x, u); k.z = lerp(z, a.z, u); }, () => { a.gone = 1; Snd.sweep(); }); }); t += 0.5; });
-  after(t * 0.6 + 0.3, () => { p.lx = 0; setHand(p.a, null); KD.ph = null; p.a.base = 'sad'; say(p, '啊…不好意思，都沒注意到', 2.4); }); after(t + 0.1, () => { const x = k.x, z = k.z, x1 = p.x - 0.5; tw(0.4, u => { k.x = lerp(x, x1, u); k.z = lerp(z, p.z - 0.05, u); k.face = Math.atan2(x1 - x, p.z - z); }); }); after(t + 0.6, () => { setHand(k.a, makeItem(1, 0)); k.face = aim2(k, P); k.a.happy = 1.6; Snd.give(); say(k, '謝謝嚕嚕！', 1.6); }); after(t + 2.3, () => { kidDone('小孩全部收好，還拿到一張貼紙。家長很不好意思', 0.14, 22); kidLeave(1.4, 1.5); setHand(k.a, makeItem(1, 0)); p.a.base = 'smile'; k.a.wave = 1.4; });
+  after(t * 0.6 + 0.3, () => { p.lx = 0; setHand(p.a, null); KD.ph = null; p.a.base = 'sad'; say(p, '啊…不好意思，都沒注意到', 2.4); }); after(t + 0.1, () => { const x = k.x, z = k.z, x1 = p.x - 0.5; tw(0.4, u => { k.x = lerp(x, x1, u); k.z = lerp(z, p.z - 0.05, u); k.face = Math.atan2(x1 - x, p.z - z); }); }); after(t + 0.6, () => { setHand(k.a, makeItem(1, 0)); k.face = aim2(k, P); k.a.happy = 1.6; Snd.give(); say(k, '謝謝嚕嚕！', 1.6); }); after(t + 2.3, () => { kidDone('小孩全部收好，還拿到一張貼紙', 0.14, 22); kidLeave(1.4, 1.5); setHand(k.a, makeItem(1, 0)); p.a.base = 'smile'; k.a.wave = 1.4; });
 }
 
 /* ---- 我要發洩 ---- */

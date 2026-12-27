@@ -40,7 +40,7 @@ function newGame() { Object.assign(S, { day: 1, money: 600, rep: 2, stock: [4, 4
 function earn(v) { S.money += v; D.in += v; S.best = Math.max(S.best, D.in); hud(); }
 function rep(v) { if (v > 0) v *= clamp((5.4 - S.rep) / 2.8, 0.2, 1.2) * (has('u_cards') ? 1.5 : 1) * lk('rep', 1); /* 越高越難升 */ S.rep = clamp(S.rep + v, 0, 5); hud(); }
 /* 「一整天」的目標（g.end）打烊時才算，結果寫在打烊單上 */
-function goals(end) { const two = !!S.over, got = goalGot(); goalSet().forEach((g, i) => { if (got.includes(i) || (g.end && !end) || (g.no && g.no()) || g.v() < g.n) return; got.push(i); two ? goldUI() : discs[i].on = 1; D.got && D.got.push(i); after(end ? 0.3 : 0.7, () => { Snd.light(); Snd.play('bark2', 0.6); lulu.happy = 1.6; if (S.st !== 'day') toast(`目標達成：${g.t}。招牌的${signN(i)}${two ? '變成金色' : '亮'}了！`, 4200); hud(i); }); }); }
+function goals(end) { const two = !!S.over, got = goalGot(); goalSet().forEach((g, i) => { if (got.includes(i) || (g.end && !end) || (g.no && g.no()) || g.v() < g.n) return; got.push(i); two ? goldUI() : discs[i].on = 1; D.got && D.got.push(i); after(end ? 0.3 : 0.7, () => { Snd.light(); Snd.play('bark2', 0.6); lulu.happy = 1.6; if (S.st !== 'day') toast(`目標達成：${g.t}！招牌${two ? '變金色' : '亮'}了`, 3400); hud(i); }); }); }
 
 /* ---- 開店 ---- */
 /* 今天會來幾位客人 */
@@ -49,7 +49,7 @@ function openShop() {
   clearShop(); D = day0(); S.shutW = 0;
   do S.kci = R2() * cast.length | 0; while (hired(S.kci) || S.kci === 7); /* 小灰鼠自己是小孩，不當家長 */ kidOf(S.kci); S.d0 = S.b0 = 0; S.clock = 0; S.len = (has('u_room') ? 172 : 150) + (hard().n + joyN()) * 8 + (shelfN() + adN() + charmN() + Math.max(0, pzN())) * 4.2; shut = 0; goals();
   const n = crowd(joyN()); D.n = n; D.plan = planDirt(n); arr = Array.from({ length: n }, (_, i) => ({ t: 1.2 + (S.len * 0.84) * i / n + (i ? rr(-2, 2) : 0), i })).concat(incPlan(planRude(n)), planKid()).sort((a, b) => a.t - b.t); joyOpen(); webOpen();
-  Object.assign(P, { x: 4.56, z: 6.36, ry: Math.PI, go: null, box: null, next: null }); setTod(0.15); S.st = 'open'; ui('open'); Snd.bell(); after(0.4, () => { Snd.play('bark', 0.7); lulu.happy = 0.9; }); toast(S.day === 1 ? '開門了！第一位客人馬上來' : `第 ${S.day} 天，開門！今天大概有 ${n} 位客人`, 3200);
+  Object.assign(P, { x: 4.56, z: 6.36, ry: Math.PI, go: null, box: null, next: null }); setTod(0.15); S.st = 'open'; ui('open'); Snd.bell(); after(0.4, () => { Snd.play('bark', 0.7); lulu.happy = 0.9; }); toast(S.day === 1 ? '開門了！第一位客人馬上來' : `第 ${S.day} 天開門！大約 ${n} 位客人`, 2600);
 }
 function clearShop() { incOff(); clearKid(); clearDirt(); aideHome(); S.aim = 0; tapes.forEach(q => scene.remove(q.g)); tapes = []; cast.forEach(calmDown); custs.forEach(c => { clearDrop(c); c.a.root.visible = c.a.sh.visible = false; c.el.remove(); }); custs = []; lulu.sit = 0; rolls.forEach(dropRoll); rolls = []; endTrack(); arr = []; pay = ask = stamp = null; payG.clear(); setHand(lulu, null); P.go = P.box = P.next = null; tasks.length = 0; }
 const dropRoll = r => { scene.remove(r.g); r.el.remove(); };
@@ -109,17 +109,17 @@ function nextRoll() { const r = rolls.slice().sort((a, b) => Math.hypot(a.x - P.
 function tapRoll(r) { task(() => goTo(r.x, r.z)); }
 function pickRoll(r, a = lulu) { dropRoll(r); rolls = rolls.filter(q => q !== r); Snd.pop(); a.nodT = 0.4; const c = custs.find(c => c.prob && c.prob.t === 'spill' && c.prob.on); if (!rolls.length && c) solved(c, '紙膠帶都撿回來了！'); else toast(`還有 ${rolls.length} 卷`, 1200); }
 /* 掉東西：嗅嗅 */
-function startTrack(c) { const p = c.prob, [x, , z] = LOST[p.i], g = lostModel(p.w); g.position.set(x, 0, z); scene.add(g); track = { c, p, g, x, z, t: 0, near: 9 }; toast(`${look(c)}的${LOSTN[p.w]}掉了。按「嗅嗅」看方向，再走過去`, 4200); Snd.play('huh', 0.7, 1.2); }
+function startTrack(c) { const p = c.prob, [x, , z] = LOST[p.i], g = lostModel(p.w); g.position.set(x, 0, z); scene.add(g); track = { c, p, g, x, z, t: 0, near: 9 }; toast(`${look(c)}的${LOSTN[p.w]}掉了，按「嗅嗅」找方向`, 3200); Snd.play('huh', 0.7, 1.2); }
 function endTrack() { if (track) scene.remove(track.g); track = null; }
 function sniff() { if (!track) return; S.sniffT = 2.6; Snd.sniff(); }
 function foundIt() { const { c, p, x, z } = track; p.found = 1; endTrack(); burst(x, 0.3, z, '#ffb84a', 20); Snd.find(); Snd.play('bark2', 0.6); toast(`找到${LOSTN[p.w]}了！拿去還給${look(c)}`, 2600); setHand(lulu, lostModel(p.w)); beside(c, () => giveBack(c)); }
 function giveBack(c) { if (!c.prob || c.prob.t !== 'lost') return; const w = LOSTN[c.prob.w]; setHand(lulu, null); solved(c, `${w}找回來了，${look(c)}鬆了一口氣`); }
 /* 補貨 */
 const canFill = z => Math.max(0, Math.min(5, cap() - S.stock[z], Math.floor(S.money / COST[z])));
-function restock(z) { const n = canFill(z); if (!n || darkNo()) return; task(() => { toast('去倉庫拿貨', 1300); { const d = storeDoor(P, z); goTo(d.x, d.z, () => { const m = canFill(z); if (!m) return; const v = m * COST[z]; S.money -= v; D.out += v; hud(); Snd.slide(); P.box = { z, n: m }; setHand(lulu, boxModel(z)); goTo(ZP[z].x, ZP[z].z); }); } }); }
+function restock(z) { const n = canFill(z); if (!n || darkNo()) return; task(() => { few('fetch', '去倉庫拿貨', 1300); { const d = storeDoor(P, z); goTo(d.x, d.z, () => { const m = canFill(z); if (!m) return; const v = m * COST[z]; S.money -= v; D.out += v; hud(); Snd.slide(); P.box = { z, n: m }; setHand(lulu, boxModel(z)); goTo(ZP[z].x, ZP[z].z); }); } }); }
 /* 架上又有貨了：等這一種的客人自己拿 */
 function backIn(z) { custs.forEach(c => { if (c.st === 'prob' && c.prob.t === 'out' && c.prob.z === z && S.stock[z] > 0) { c.prob = null; c.did = 'out'; c.a.base = 'smile'; c.a.happy = 0.8; rep(0.05); take(c, { z, k: R2() * 6 | 0 }); } }) }
-function deliver() { const { z, n: m } = P.box, n = Math.min(m, cap() - S.stock[z]); S.stock[z] += n; if (n < m) { const v = (m - n) * COST[z]; S.money += v; D.out -= v; hud(); } /* 放不下的退錢 */ P.box = null; P.go = null; P.face = FACE[z]; setHand(lulu, null); Snd.paper(); Snd.give(); chipsN(); toast(`${ZONES[z][1]}補了 ${n} ${ZONES[z][2]}`, 1800); backIn(z); const f = P.next; P.next = null; f && f(); }
+function deliver() { const { z, n: m } = P.box, n = Math.min(m, cap() - S.stock[z]); S.stock[z] += n; if (n < m) { const v = (m - n) * COST[z]; S.money += v; D.out -= v; hud(); } /* 放不下的退錢 */ P.box = null; P.go = null; P.face = FACE[z]; setHand(lulu, null); Snd.paper(); Snd.give(); chipsN(); few('fill', `${ZONES[z][1]}補了 ${n} ${ZONES[z][2]}`, 1800); backIn(z); const f = P.next; P.next = null; f && f(); }
 
 /* ---- 現在最急的事 ---- */
 const by = c => { if (P.go) return false; const a = c.st === 'queue' ? DESK : c; return Math.hypot(a.x - P.x, a.z - P.z) < 0.95; }; // 已經走到他旁邊了
@@ -175,7 +175,7 @@ function simStep(dt) {
   rudeStep(dt * run); kidStep(dt * run); choreStep(dt * run); webStep(); incStep(); const loud = noisy();
   for (const c of custs.slice()) { temper(c); moodStep(c, dt * run);
     if (c.st === 'browse') { c.t -= dt; if (c.t <= 0) c.wait ? toQueue(c) : pickup(c); } if (c.st === 'self' && (c.t -= dt * run) <= 0) { Snd.beep(); autoPaid(c); } if (c.st === 'queue') { const f = QUE.findIndex((_, s) => s < c.slot && !custs.some(q => q !== c && q.slot === s)); if (f >= 0) { if (!f) c.pat = Math.max(c.pat, c.max * 0.4); stand(c, f); } }
-    if ((c.st === 'queue' || c.st === 'prob') && !(track && track.c === c && track.near < 1.2)) { const k = c.pat / c.max; c.pat -= dt * run * loud * (c.st === 'queue' && c.slot ? 0.5 : 1) * (P.go && P.go.c === c ? 0.3 : 1) * (S.st !== 'open' && ask && ask.c === c ? 0.6 : 1); if (k > 0.3 && c.pat / c.max <= 0.3 && !c.warn) { c.warn = 1; toast(`${look(c)}等到生氣了，再不理會變奧客`, 2600); Snd.play('huh', 0.5, 0.7); } if (c.pat <= 0 && !(stamp && stamp.c === c)) blowUp(c); } }
+    if ((c.st === 'queue' || c.st === 'prob') && !(track && track.c === c && track.near < 1.2)) { const k = c.pat / c.max; c.pat -= dt * run * loud * (c.st === 'queue' && c.slot ? 0.5 : 1) * (P.go && P.go.c === c ? 0.3 : 1) * (S.st !== 'open' && ask && ask.c === c ? 0.6 : 1); if (k > 0.3 && c.pat / c.max <= 0.3 && !c.warn) { c.warn = 1; few('mad', `${look(c)}等到生氣了，再不理會變奧客`, 2600, 5); Snd.play('huh', 0.5, 0.7); } if (c.pat <= 0 && !(stamp && stamp.c === c)) blowUp(c); } }
   if (P.box && S.st === 'open' && Math.hypot(P.x - ZP[P.box.z].x, P.z - ZP[P.box.z].z) < (P.go ? 0.3 : 0.45)) deliver();
   for (const r of rolls.slice()) if (r.t >= 1 && S.st === 'open' && Math.hypot(r.x - P.x, r.z - P.z) < 0.36) pickRoll(r);
   if (track) { track.near = Math.hypot(track.x - P.x, track.z - P.z); track.t += dt; if (track.near < 0.9 && S.st === 'open') foundIt(); /* 0.9：牆角那個走到最近也有 0.85 遠 */ } if (S.st === 'open' && !S.vent && !arr.length && !custs.length && closing(dt)) { shut += dt; if (shut > 1) endDay(); }

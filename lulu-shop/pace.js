@@ -7,9 +7,9 @@ const needMe = () => !!(darkOn() || P.go || P.box || track || rolls.length || S.
 function pace(dt) {
   const calm_ = S.st === 'open' && !S.vent && !needMe(), run = ffOn && calm_ ? 1 : 0, b = $('ff'); if (b.hidden !== !!S.vent) b.hidden = !!S.vent; if (run !== ffRun) { ffRun = run; b.classList.toggle('run', !!run); }
   /* 第一次閒下來的時候說一聲 */
-  if (!ffOn && calm_ && (S.day > 1 || S.served > 1) && !store.get('ff', 0)) { ffIdle += dt; if (ffIdle > 5) { store.set('ff', 1); b.classList.add('tip'); setTimeout(() => b.classList.remove('tip'), 6000); toast('沒事做的時候，按右上角的 ▶▶ 可以快轉', 5000); } } else ffIdle = 0;
+  if (!ffOn && calm_ && (S.day > 1 || S.served > 1) && !store.get('ff', 0)) { ffIdle += dt; if (ffIdle > 5) { store.set('ff', 1); b.classList.add('tip'); setTimeout(() => b.classList.remove('tip'), 6000); toast('沒事做的時候，按上面的 ▶▶ 快轉', 3400); } } else ffIdle = 0;
   if (!run) return step(dt); for (let i = 0; i < 2; i++) step(dt * FF / 2);
 }
 function ffShow() { const b = $('ff'); b.classList.toggle('on', !!ffOn); b.setAttribute('aria-pressed', !!ffOn); }
-function ffBtn() { if (S.st !== 'open' || S.vent) return; ffOn = ffOn ? 0 : 1; store.set('ff', ffOn ? 2 : 1); ffShow(); Snd.pop(); toast(ffOn ? '快轉：沒事的時候走 3 倍快，有事會自動慢下來' : '恢復正常速度', 2600); }
+function ffBtn() { if (S.st !== 'open' || S.vent) return; ffOn = ffOn ? 0 : 1; store.set('ff', ffOn ? 2 : 1); ffShow(); Snd.pop(); toast(ffOn ? '快轉 3 倍，有事會自動慢下來' : '恢復正常速度', 2600); }
 ffOn = store.get('ff', 0) === 2 ? 1 : 0;

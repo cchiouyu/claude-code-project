@@ -50,7 +50,7 @@ function arSel(q) {
 function arKeep(end) {
   if (!GH) return; const k = arK(), i = GH.i, l = k ? S.dc : S.sh, s = GH.s, o = l[i], same = Math.abs(o.x - s.x) + Math.abs(o.z - s.z) < 0.002 && o.r === s.r;
   if (!GH.bad && !same) { arSnap(); l[i] = { t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }; arFix(); snd('place', () => Snd.knock()); }
-  if (!end) return arUI(); scene.remove(GH.g); arMod(k, i).visible = true; if (GH.bad) toast('放不下，先擺回原來的位置', 1800); GH = null;
+  if (!end) return arUI(); scene.remove(GH.g); arMod(k, i).visible = true; if (GH.bad) toast('放不下，先擺回原位', 1800); GH = null;
 }
 /* 店裡重新算一次：哪裡能走、客人站哪裡 */
 function arFix() { applyUps(); if (GH) arMod(arK(), GH.i).visible = false; arPads(); save(); }
@@ -81,7 +81,7 @@ function arMove(x, y, mv) {
 }
 function arUp(x, y, mv) {
   const dn = AR.dn, pan = AR.pan; AR.dn = 0; AR.pan = null; if (GH) GH.drag = null; if (dn) { if (mv > 6) arKeep(); return; } if (mv > 6 || !pan) return; if (GH) { Snd.back(); return arSel(); }
-  const r = arRay(x, y); if (SOL.all.some(o => (!o.up || has(o.up)) && Math.max(o.x1 - o.x0, o.z1 - o.z0) < 4 && arHit(r, o, 1))) toast('這是固定在店裡的，搬不動。有黃框的才能搬', 2200);
+  const r = arRay(x, y); if (SOL.all.some(o => (!o.up || has(o.up)) && Math.max(o.x1 - o.x0, o.z1 - o.z0) < 4 && arHit(r, o, 1))) toast('這個搬不動，有黃框的才能搬', 2000);
 }
 function arKey(e, k) {
   if (k) { e.preventDefault(); const dx = { a: 0.25, d: -0.25 }[k] || 0, dz = { w: 0.25, s: -0.25 }[k] || 0; if (GH) { moveGhost(GH.s.x + dx, GH.s.z + dz); arKeep(); } else { const [x0, z0, x1, z1] = kLim(); AR.cam.x = clamp(AR.cam.x + dx * 2, x0, x1); AR.cam.z = clamp(AR.cam.z + dz * 2, z0, z1); sideUI(); } }

@@ -1,7 +1,10 @@
 /* 畫面、鏡頭、操作、開店前與打烊 */
 let act = null, chips = [], paused = null, fx, tab = 0, sel = 0, toastT, lastGoal = '';
 const PAN = ['title', 'how', 'menu', 'goals', 'prep', 'zone', 'ask', 'pay', 'stamp', 'day', 'end', 'cert', 'kid', 'bill', 'calm', 'luck', 'mail', 'pack', 'album', 'fans', 'rv', 'place', 'rank', 'night'], OUT = ['title', 'end', 'cert', 'load'];
-function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
+/* 提示：營業時暫時借用黃色橫條的位置，其他時候蓋在最上面一排，不擋店裡和面板。字要短，直的手機一行大約 14 個字，最多兩行 */
+function toast(t, ms = 2600) { const e = $('toast'), g = $('goal').style; e.textContent = t; e.classList.add('on'); g.minHeight = S.st === 'open' ? e.offsetHeight + 'px' : ''; clearTimeout(toastT); toastT = setTimeout(() => { e.classList.remove('on'); g.minHeight = ''; }, Math.min(ms, 3600)); }
+/* 常常發生、畫面上也看得出來的事：每一種只提示前 n 次，之後不再跳 */
+function few(k, t, ms, n = 3) { const c = store.get('few-' + k, 0); if (c >= n) return; store.set('few-' + k, c + 1); toast(t, ms); }
 const payMsg = t => { $('paym').textContent = t; }, fade = v => { S.fadeT = v; };
 function cut(f) { S.st = 'wait'; ui('wait'); fade(1); setTimeout(() => { f(); fade(0); }, 380); }
 
@@ -175,7 +178,7 @@ function controls() {
 }
 /* 賣完時浮在架子前的牌子 */
 function mkChip(i) { const z = ZONES[i]; const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = `<span>${z[1]}</span><b></b>`; b.hidden = true; b.on = false; b.addEventListener('click', e => { b.blur(); if (e.detail && rudes().some(c => { const [x, y] = chest(c); return Math.hypot(x - e.clientX, y - e.clientY) < 34; })) return needTape(); Snd.pop(); openZone(i); }); $('zones').appendChild(b); chips.push(b); }
-function view() { if (S.st !== 'open') return; CAM.fp = CAM.fp ? 0 : 1; if (CAM.fp) { CAM.fpp = -0.08; CAM.yaw = -P.ry; } else CAM.yaw = 0; Snd.pop(); $('view').setAttribute('aria-pressed', !!CAM.fp); $('viewl').textContent = CAM.fp ? '俯瞰' : '走進店裡'; toast(CAM.fp ? '用嚕嚕的眼睛看店裡。拖曳畫面可以轉頭' : '回到上面看'); }
+function view() { if (S.st !== 'open') return; CAM.fp = CAM.fp ? 0 : 1; if (CAM.fp) { CAM.fpp = -0.08; CAM.yaw = -P.ry; } else CAM.yaw = 0; Snd.pop(); $('view').setAttribute('aria-pressed', !!CAM.fp); $('viewl').textContent = CAM.fp ? '俯瞰' : '走進店裡'; toast(CAM.fp ? '拖曳畫面可以轉頭看' : '回到上面看'); }
 function mute() { Snd.mute = !Snd.mute; hud(); }
 
 /* ---- 開機 ---- */

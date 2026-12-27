@@ -58,7 +58,7 @@ function noteRv(c, ok) {
 
 /* ---- 答應再來的客人 ---- */
 function rvBack(rk) { if (rk || S.vent || !S.rv) return undefined; const b = S.rv.back.find(b => b.d !== S.day && b.i !== S.kci && !hired(b.i) && !custs.some(c => c.ci === b.i)); if (!b) return undefined; b.d = S.day; return b.i; }
-function rvHello(c) { const b = c.fan && !S.vent && S.rv && S.rv.back.find(b => b.i === c.ci && b.d === S.day && !b.c); if (!b) return; b.c = 1; after(1.4, () => custs.includes(c) && toast(`${look(c)}又來了！讓他滿意，負評就會改成五顆星`, 3600)); }
+function rvHello(c) { const b = c.fan && !S.vent && S.rv && S.rv.back.find(b => b.i === c.ci && b.d === S.day && !b.c); if (!b) return; b.c = 1; after(1.4, () => custs.includes(c) && toast(`${look(c)}又來了！讓他滿意就改五顆星`, 3000)); }
 
 /* ---- 打烊：挑幾位寫評價。在 S.day 已經加一之後呼叫 ---- */
 const rvAll = () => S.rv.n.reduce((a, b) => a + b, 0), rvAvg = () => S.rv.n.reduce((a, b, i) => a + b * (i + 1), 0) / Math.max(1, rvAll());

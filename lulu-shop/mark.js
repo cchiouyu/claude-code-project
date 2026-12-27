@@ -68,9 +68,9 @@ function showStep(dt) { const m = mkShow; if (!m) return; m.t += dt; const a = m
 /* ---- 出手 ---- */
 let press = null;
 function stampHim(c, n = 0) {
-  if (c && c.role === 'kid') { S.aimT = 14; Snd.back(); return toast('小孩不懂事，不能蓋。找家長算帳', 2200); } if (!c || !mark(c) || (c.role && !kidOn()) || press || (pay && ['end', 'wait'].includes(pay.stage))) return; S.aimT = 14;
-  if (S.st === 'pay' || Math.hypot(c.x - P.x, c.z - P.z) < 0.85) return slam(c); if (n > 3) return toast('他一直走來走去，等他站定再蓋', 1800); if (P.box) return toast('先把手上這箱放好', 1500);
-  if (!n) { Snd.pop(); toast('拿著印章走過去…', 1100); } beside(c, () => { if (S.st === 'open' && there(c) && !c.out) Math.hypot(c.x - P.x, c.z - P.z) < (n ? 1.7 : 1) /* 擠不過去就伸長手 */ ? slam(c) : stampHim(c, n + 1); });
+  if (c && c.role === 'kid') { S.aimT = 14; Snd.back(); return toast('不能蓋小孩，找家長算帳', 2000); } if (!c || !mark(c) || (c.role && !kidOn()) || press || (pay && ['end', 'wait'].includes(pay.stage))) return; S.aimT = 14;
+  if (S.st === 'pay' || Math.hypot(c.x - P.x, c.z - P.z) < 0.85) return slam(c); if (n > 3) return toast('等他站定再蓋', 1500); if (P.box) return toast('先把手上這箱放好', 1500);
+  if (!n) { Snd.pop(); few('stamp', '拿著印章走過去…', 1100); } beside(c, () => { if (S.st === 'open' && there(c) && !c.out) Math.hypot(c.x - P.x, c.z - P.z) < (n ? 1.7 : 1) /* 擠不過去就伸長手 */ ? slam(c) : stampHim(c, n + 1); });
 }
 function slam(c) { const a = c.a, g = new T.Group(), m = makeItem(2, 1); markArt(); m.scale.setScalar(S.st === 'pay' ? 1.25 : 1.5); g.add(m); scene.add(g); if (S.st === 'open') { P.go = null; P.face = aim2(P, c); if (!c.path && !a.sit) { c.face = aim2(c, P); } } c.hold = Math.max(c.hold || 0, 0.45); press = { g, c, s: inkSpot(a), t: 0, a: S.st === 'pay' ? new T.Vector3(4.86, 1.05, 6.05) : new T.Vector3(P.x, 1.15, P.z) }; lulu.thr = 0.34; lulu.madT = 0.9; Snd.whoosh(); }
 function markStep(dt) {

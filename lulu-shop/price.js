@@ -20,7 +20,7 @@ const pzN = () => { if (!pzOn()) return 0; const l = pzKinds(); return Math.min(
 /* ---- 客人的反應 ---- */
 /* 走到架子前面，嫌貴就不買了。回傳 true：他放回去了 */
 function tooDear(c, z) {
-  if (c.rk || c.prob || !c.fan || pzOf(z) < 1 || R2() < pzKeep(z)) return false; c.list.shift(); c.dear = 1; D.dear = (D.dear || 0) + 1; c.a.sadT = 1.6; say(c, any(['有點貴…', '再想想好了', '下次再買吧']), 1.8); if (D.dear === 1) toast(`${look(c)}嫌${ZONES[z][1]}貴，沒有買`, 2400); after(1.1, () => custs.includes(c) && c.st === 'browse' && visit(c)); c.t = 9; return true;
+  if (c.rk || c.prob || !c.fan || pzOf(z) < 1 || R2() < pzKeep(z)) return false; c.list.shift(); c.dear = 1; D.dear = (D.dear || 0) + 1; c.a.sadT = 1.6; say(c, any(['有點貴…', '再想想好了', '下次再買吧']), 1.8); if (D.dear === 1) few('dear', `${look(c)}嫌${ZONES[z][1]}貴，沒有買`, 2400, 5); after(1.1, () => custs.includes(c) && c.st === 'browse' && visit(c)); c.t = 9; return true;
 }
 function onSale(c, z) { if (pzOf(z) > -1 || c.sale || c.rk) return; c.sale = 1; if (R2() < 0.4) say(c, any(['特價耶！', '好便宜！', '賺到了！']), 1.5); }
 

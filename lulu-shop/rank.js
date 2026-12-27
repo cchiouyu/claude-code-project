@@ -31,7 +31,7 @@ function closeRank() { if (S.st !== 'rank') return; Snd.back(); S.st = paused ||
 /* 主畫面的小牌子寫收入的名次；別的排法拿到第一名、禮物還沒領，就亮紅點。營業中收入贏過別家，跳出來說一聲 */
 function rankChip() {
   const r = ranking(), e = $('rkb'); e.hidden = !!S.vent; $('rkn').textContent = r; e.setAttribute('aria-label', `城裡排行榜，收入第 ${r} 名`); e.classList.toggle('new', RKS.some(rankWin));
-  if (r < rkLast && inDay()) { e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); toast(`今天的收入贏過「${RIV[RIV.length - r][0]}」，城裡第 ${r} 名了！`, 2600); snd('rankUp', () => Snd.find()); } rkLast = r;
+  if (r < rkLast && inDay()) { e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); toast(`收入贏過「${RIV[RIV.length - r][0]}」，城裡第 ${r} 名了！`, 2600); snd('rankUp', () => Snd.find()); } rkLast = r;
 }
 /* 窄的視窗用滑鼠玩時，獎盃在左邊第三排：客人的泡泡最高只能到它下面。手機的獎盃在搖桿上面，不用讓 */
 let bubT = 170;

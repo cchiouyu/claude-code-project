@@ -78,7 +78,7 @@ function joyPaid(c, fast, bad) {
   like(c, c.cart.some(i => FANS[c.ci] && i.z === FANS[c.ci].z) ? 3 : 2); const a = saleUp(c), ex = [], tip = fast ? lk('tip') : 0, ft = fes('tip', 0);
   D.lkE = (D.lkE || 0) + tip; if (a) ex.push(`收集冊 +${cash(a)}`); if (tip) { tipIn(tip); ex.push(`小費 +${cash(tip)}`); } if (ft) { tipIn(ft); ex.push(`點燈節 +${cash(ft)}`); } const m = ex.join('，'); if (bad) return comboOff(), m; if (c.warn) return m;
   S.combo++; S.cbest = Math.max(S.cbest, S.combo); D.cmax = Math.max(D.cmax || 0, S.combo); if (S.combo % 5) return snd('combo', null, S.combo), m;
-  const v = Math.min(100, S.combo * 4), k = S.combo % 20 === 0; tipIn(v); if (k) { S.packs++; D.pk = (D.pk || 0) + 1; } after(0.3, () => { snd('combo', () => Snd.cheer(), S.combo); toast(`連續好評 ${S.combo} 位！小費 ${cash(v)}` + (k ? '，再多一包貼紙' : ''), 3000); }); return m;
+  const v = Math.min(100, S.combo * 4), k = S.combo % 20 === 0; tipIn(v); if (k) { S.packs++; D.pk = (D.pk || 0) + 1; } after(0.3, () => { snd('combo', () => Snd.cheer(), S.combo); toast(`連續好評 ${S.combo} 位！小費 ${cash(v)}` + (k ? '，多一包貼紙' : ''), 2600); }); return m;
 }
 function comboOff() { if (S.combo > 2) { const e = $('combo'); e.classList.remove('off'); void e.offsetWidth; e.classList.add('off'); snd('comboBreak'); } S.combo = 0; }
 function comboUI() {

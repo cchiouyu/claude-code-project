@@ -52,13 +52,13 @@ const crewYay = k => { const h = makeCrew(k); h.a.happy = 1.6; h.a.wave = 1.2; b
 /* v：'cash.0.+'，誰、哪一種能力、加還是減 */
 function crewTrain(v) {
   const [k, j, s] = v.split('.'); if (!crewHas(k)) return; const i = +j, q = crRec(k), nw = crNew(k), n = crLv(k, i), m = crewName(makeCrew(k));
-  if (s === '-') { if (nw[i] < 1) return; const p = TRP[n - 1]; S.money += p; S.b0 = Math.max(0, S.b0 - p); q.t[i]--; nw[i]--; Snd.back(); toast(`${m}的${ABN[i]}改回 ${n - 1} 級，${cash(p)} 退給你`, 2200); }
-  else { const p = TRP[n], e = crEf(k, i); if (n >= ABMAX || S.money < p) return; S.money -= p; S.b0 += p; q.t[i]++; nw[i]++; crewYay(k); snd('learn', () => Snd.find()); toast(`${m}的${ABN[i]}練到 ${n + 1} 級了！` + (i === 0 ? `做事快 ${e * 10}%` : i === 1 ? `一天會自己衝刺 ${e} 次` : `一天會幫你安撫 ${e} 位客人`), 2600); }
+  if (s === '-') { if (nw[i] < 1) return; const p = TRP[n - 1]; S.money += p; S.b0 = Math.max(0, S.b0 - p); q.t[i]--; nw[i]--; Snd.back(); toast(`${m}${ABN[i]}改回 ${n - 1} 級，退 ${cash(p)}`, 2000); }
+  else { const p = TRP[n], e = crEf(k, i); if (n >= ABMAX || S.money < p) return; S.money -= p; S.b0 += p; q.t[i]++; nw[i]++; crewYay(k); snd('learn', () => Snd.find()); toast(`${m}${ABN[i]} ${n + 1} 級：` + (i === 0 ? `做事快 ${e * 10}%` : i === 1 ? `一天衝刺 ${e} 次` : `一天安撫 ${e} 位客人`), 2200); }
   crewDraw('tr', v); save();
 }
 function crewPay(v) {
   const [k, s] = v.split('.'), q = crRec(k), r = q.r + (s === '+' ? 1 : -1); if (!crewHas(k) || r < 0 || r > PAYMAX) return; q.r = r; const m = crewName(makeCrew(k)), w = wageOf(k); if (s === '+') { crewYay(k); snd('raise', () => Snd.drawer()); } else Snd.back();
-  toast(r ? `${m}每天 ${cash(w)}，三種能力都 +${r}` : `${m}改回${w ? `每天 ${cash(w)}` : '不用零用錢'}，加薪的能力也收回`, 2600); crewDraw('pay', v); save();
+  toast(r ? `${m}每天 ${cash(w)}，三種能力都 +${r}` : `${m}改回${w ? `每天 ${cash(w)}` : '不用零用錢'}`, 2000); crewDraw('pay', v); save();
 }
 
 /* ================= 營業：衝刺、安撫 ================= */
@@ -77,15 +77,15 @@ function crewAble(dt) {
 }
 /* 自己衝刺。不算被弄，隔一陣子才會再衝 */
 function crewDash(h) {
-  crUse(h.k)[0]++; h.zip = ZIPT; h.own = 1; h.zw = S.t + ZIPT + 15; h.a.happy = 0.9; say(h, any(DASHL), 1.8); burst(h.x, 1.1, h.z, '#ffd36a', 16); snd('dash', () => Snd.pop()); tipOnce('dash', `${crewName(h)}看到很忙，自己衝刺 ${ZIPT} 秒！體力越高，一天衝越多次`);
+  crUse(h.k)[0]++; h.zip = ZIPT; h.own = 1; h.zw = S.t + ZIPT + 15; h.a.happy = 0.9; say(h, any(DASHL), 1.8); burst(h.x, 1.1, h.z, '#ffd36a', 16); snd('dash', () => Snd.pop()); tipOnce('dash', `${crewName(h)}自己衝刺了！體力越高衝越多次`);
 }
 function crewCalm(h, c) {
   crUse(h.k)[1]++; c.sth = 1; h.a.nodT = 0.4; say(h, any(SOFTL.calm), 1.9); snd('crewCalm', () => Snd.pop()); c.pat = Math.min(c.max, c.pat + c.max * CALM); if (c.st === 'queue') c.lo = c.pat / c.max; c.warn = 0; c.a.rage = c.a.madT = 0; c.a.base = 'smile'; c.a.happy = 0.7; burst(c.x, 1.25, c.z, '#ff9db0', 14);
-  after(1, () => { if (custs.includes(c) && !c.out && ['queue', 'prob'].includes(c.st)) say(c, any(YESL.calm), 1.7); }); tipOnce('crewCalm', `${crewName(h)}幫你安撫了客人。親和力越高，一天能安撫越多位`);
+  after(1, () => { if (custs.includes(c) && !c.out && ['queue', 'prob'].includes(c.st)) say(c, any(YESL.calm), 1.7); }); tipOnce('crewCalm', `${crewName(h)}幫你安撫客人！親和力越高越多次`);
 }
 /* 收銀員說服殺價的客人照原價付。回傳 true：說服了 */
 function crewHag(h, c) {
-  if (c.hs || crUse(h.k)[1] >= crEf(h.k, 2) - 1) return false; crUse(h.k)[1]++; D.cwh = (D.cwh || 0) + 1; c.off = 1; h.a.nodT = 0.4; say(h, any(SOFTL.hag), 2); after(1, () => { if (custs.includes(c)) say(c, '說得也是。', 1.6); }); snd('crewCalm', () => Snd.pop()); toast(`${crewName(h)}說服了殺價的客人，照原價付`, 2400); return true;
+  if (c.hs || crUse(h.k)[1] >= crEf(h.k, 2) - 1) return false; crUse(h.k)[1]++; D.cwh = (D.cwh || 0) + 1; c.off = 1; h.a.nodT = 0.4; say(h, any(SOFTL.hag), 2); after(1, () => { if (custs.includes(c)) say(c, '說得也是。', 1.6); }); snd('crewCalm', () => Snd.pop()); toast(`${crewName(h)}說服殺價的客人照原價付`, 2400); return true;
 }
 /* 跑得快的店員，腳邊有灰塵；衝刺的時候是金色的 */
 function crewDust(dt) { if (S.st !== 'open') return; for (const h of crew) { if (!h.path || !h.a.root.visible || h.sulk > 0) continue; const z = h.zip > 0, s = crewSpd(h.k); if (!z && s < 1.15) continue; if ((h.dst = (h.dst || 0) - dt) > 0) continue; h.dst = z ? 0.22 : 0.62 - s * 0.2; burst(h.x, 0.06, h.z, z ? '#ffd36a' : '#fff3dc', 2); } }

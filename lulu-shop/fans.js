@@ -20,7 +20,7 @@ function favor(i, q, rk) { const f = FANS[i], l = flv(i); if (!rk && f && l && !
 function likeBy(i, n) { if (!FANS[i]) return 0; const v = S.fans[i] = (S.fans[i] || 0) + n, l = flv(i); if (l > 4 || v < LVUP[l]) return 0; S.flv[i] = l + 1; S.mail.push(['f', i, l + 1]); if (l > 3 && pageDone(FANP)) S.mail.push(['p', FANP]); return l + 1; }
 function like(c, n) {
   if (S.vent || !c.fan || !FANS[c.ci]) return; burst(c.x, 1.25, c.z, '#ff8fa0', 6); const was = fanName(c.ci), l = likeBy(c.ci, n * lk('love', 1) * fes('love', 1)); if (!l) return;
-  after(1.7, () => { snd('heart', () => Snd.find()); toast(l < 2 ? `跟${was}變熟了，原來名字叫${FANS[c.ci].n}。晚上會收到信` : `${fanName(c.ci)}的心意滿了一格，晚上會收到信`, 3200); });
+  after(1.7, () => { snd('heart', () => Snd.find()); toast(l < 2 ? `${was}變熟客了，名字叫${FANS[c.ci].n}` : `${fanName(c.ci)}的心意滿一格，晚上有信`, 2800); });
 }
 /* 來上班的工讀生沒有機會當客人，每天算一次心意 */
 function fansNight() { LOOKS.forEach((_, i) => { if (FANS[i] && hired(i)) likeBy(i, 5); }); }
