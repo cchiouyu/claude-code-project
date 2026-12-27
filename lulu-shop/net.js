@@ -67,7 +67,7 @@ const NET = (() => {
     const put = async (u, r) => c.put(u, new Response(await r.arrayBuffer(), { headers: { 'content-type': r.headers.get('content-type'), 'last-modified': r.headers.get('last-modified') } }));
     if (old && ver(old) === me) return;
     const page = await fetch('./', { cache: 'no-cache' }); if (!page.ok || ver(page) !== me) return; // 剛好又更新了：下次再存
-    const have = new Set((await c.keys()).map(q => q.url)), urls = [...document.scripts].map(s => s.src).filter(Boolean).concat([...document.querySelectorAll('#load img')].map(i => i.src));
+    const have = new Set((await c.keys()).map(q => q.url)), urls = [...document.scripts].map(s => s.src).filter(Boolean).concat([...document.querySelectorAll('#load img'), ...Object.values(PHOTO)].map(i => i.src));
     for (const u of urls) { if (u.includes(V) && have.has(u)) continue; const r = await fetch(u, { cache: 'force-cache' }); if (!r.ok || (u.includes(V) && ver(r) < me - 30)) return; await put(u, r); }
     await put('./', page); // 上面的 30：同一次更新，各檔案的時間會差個一兩秒
     for (const q of await c.keys()) { const s = new URL(q.url).search; if (s && s !== V) c.delete(q); }
@@ -76,3 +76,5 @@ const NET = (() => {
 })();
 /* 程式還在下載時，就先開始抓模型 */
 for (const n of ['animals', 'props', 'room', 'light', 'light2']) NET.bin(n + '.bin').catch(() => { });
+/* 地板和木架的木紋照片（Poly Haven，CC0）。抓不到就用 art.js 畫的 */
+const PHOTO = {}; for (const n of ['floor', 'wood']) { PHOTO[n] = new Image(); PHOTO[n].src = `img/${n}.webp${V}`; }

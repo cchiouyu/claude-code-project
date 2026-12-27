@@ -9,6 +9,7 @@
 - 合併完、或加了新檔案，跑 `node tools/names.mjs` 找撞名。所有檔案共用同一組名稱，兩邊取了一樣的函式名不會報錯，只會悄悄壞掉。
 - `.bin` 要壓過再提交：`node tools/pack.mjs`。忘了壓也能玩，只是下載比較久，而且每次更新都要重抓。
 - 要存新的進度：把欄位加進 `sim.js` 的 `KEEP`；是數字或清單的話，也加進 `safe.js` 的 `SAVE_NUM`、`SAVE_ARR`，舊存檔才會補上預設值。只在當天有用的放 `D`，營業到一半的紀錄會一起存。
+- 地板和木架的木紋：`img/floor.webp`、`img/wood.webp`，來自 Poly Haven 的 `wood_floor` 和 `oak_veneer_01`（CC0，可免費商用），調過顏色。`wood` 會乘上每個架子自己的顏色，要換就調成差不多一樣亮
 - `img/`：`logo.svg` 是新嚕嚕的平面頭像（照設計包描的），`icon-*.png` 都從它轉出來；店裡的貼紙、海報、商品用 `art.js` 的 `LOGO`，是同一張。`icon-mask.png` 給 Android 用（會被切成圓形，所以臉小一點）。`load3.webp`（直的）、`load3-wide.webp`（橫的）是讀取畫面，從遊戲裡拍的。它們會存在手機裡，換圖時要換檔名，連 `index.html` 一起改，檔名要用 `load` 開頭。
 - 模型和光怎麼重做，看 `blender/README.md`。
 - 換角色模型：衣服會自己量尺寸。店員穿 `animals.bin` 裡的制服（`xxx.scloth`），衣服底下的身體是 `xxx.rest`。
