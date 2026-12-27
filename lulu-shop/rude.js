@@ -25,7 +25,7 @@ function ditch(c) { const p = c.prob; if (p && p.t === 'spill' && p.on) { rolls.
 function blowUp(c, why) { ditch(c); D.left++; rep(-0.2); Snd.play('huh', 0.9, 0.6); startRude(c, 'rage', why); }
 
 /* ---- 奧客 ---- */
-function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); if (RUDE[k].q) return startNew(c); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！快把他趕走` : `奧客來了！${look(c)}在${RUDE[k].b}。快把他趕走`, 4200); }
+function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); if (RUDE[k].q) { startNew(c); glance(c, 'rude'); return; } Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！快把他趕走` : `奧客來了！${look(c)}在${RUDE[k].b}。快把他趕走`, 4200); glance(c, 'rude'); }
 function cutIn(c) {
   let s = [0, 1, 2, 3, 4].find(s => !custs.some(q => q !== c && q.slot === s && (q.st === 'pay' || q.st === 'auto' || q.st === 'rude' || (stamp && stamp.c === q)))); if (s === undefined) return startRude(c, 'cut');
   for (const q of custs) if (q !== c && q.slot >= s) { if (q.slot === QUE.length - 1) { q.slot = -1; q.st = 'browse'; q.t = 1.5; q.wait = 1; q.list = []; } else stand(q, q.slot + 1); }

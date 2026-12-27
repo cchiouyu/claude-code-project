@@ -70,6 +70,9 @@ h1,h2{font-family:var(--t);font-weight:400;text-wrap:balance;line-height:1.15}
 .bub.mini.low i{background:#fff}
 .dot{width:48px;height:48px;border-radius:50%;box-shadow:inset 0 0 0 3px #fffaf0,0 0 0 2px #b8271f99;background:#fffaf026}.dot:hover{background:#fffaf066}.dot.dirty{width:54px;height:54px;background:none;box-shadow:inset 0 0 0 2px #fffaf0d9,0 0 0 1px #5a3a2066}.dot.dirty:hover{background:#fffaf033}.dot.big{width:74px;height:74px;box-shadow:inset 0 0 0 2px #fffaf0c0;background:none;border-radius:16px}
 @keyframes pin{from{opacity:0;scale:.6}}@keyframes shk{0%,100%{rotate:0deg}25%{rotate:-2.5deg}75%{rotate:2.5deg}}
+/* 突發狀況用嚕嚕的眼睛看（glance.js） */
+#gl{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:calc(76px + var(--st));touch-action:none;cursor:pointer}#gl[hidden]{display:none}#gl b{padding:8px 20px;border-radius:10px;background:var(--red);color:#fff8ea;font:400 24px/1.3 var(--t);box-shadow:0 3px 12px #0005}#gl span{padding:4px 12px;border-radius:14px;background:#0008;color:#fff;font-size:14px}
+body.glance :is(.top,.bot,#goal,#zones,#view,#tape,#yell,#ink,#sticky,#dance,#stick,#rkb,.bub,.dot){visibility:hidden}
 body:not([data-st=open]) :is(.bot,#goal,#zones,#view,#tape,#yell,#ink,#sticky,#dance,#stick){display:none}
 /* 虛擬搖桿（觸控才有） */
 body:not(.touch) #stick{display:none}#stick{position:absolute;left:0;bottom:0;width:calc(172px + var(--sl));height:calc(172px + var(--sb));pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}#stick u{position:absolute;left:calc(18px + var(--sl));bottom:calc(18px + var(--sb));width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#fbf4e42e 40%,#fbf4e470);box-shadow:inset 0 0 0 3px #fbf4e4d9,0 2px 12px #0004}#stick u::before{content:"";position:absolute;inset:9px;background:conic-gradient(from -9deg,#fffaf0 18deg,#0000 0 90deg,#fffaf0 0 108deg,#0000 0 180deg,#fffaf0 0 198deg,#0000 0 270deg,#fffaf0 0 288deg,#0000 0);-webkit-mask:radial-gradient(circle,#0000 49px,#000 50px 56px,#0000 57px);mask:radial-gradient(circle,#0000 49px,#000 50px 56px,#0000 57px)}#stick i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--paper);box-shadow:0 3px 10px #0007,inset 0 0 0 3px #d8c5a0}#stick .on i{background:#fff;box-shadow:0 3px 10px #0007,inset 0 0 0 4px var(--red)}
@@ -299,16 +302,17 @@ dl{display:grid;gap:2px}dl div{display:flex;justify-content:space-between;gap:16
 <section class="pan" id="album" role="dialog" aria-labelledby="albh" hidden><div class="card"><header><h2 id="albh">收集冊</h2><button id="albk" class="btn pl sm" hidden>看全部</button><b id="albn"></b><button class="x44" id="albx" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="albt" role="tablist"></div><p id="albr"></p><div id="albg"></div><div id="albd"></div><p id="albm"></p><button class="btn" id="albp" hidden></button></div></section>
 
 <section class="pan" id="fans" role="dialog" aria-labelledby="fanh" hidden><div class="card"><header><button class="x44" id="fanback" aria-label="回名單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none"/></svg></button><h2 id="fanh"></h2><button class="x44" id="fanx" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><p id="fant"></p><ul id="fanl"></ul></div></section>
+<div id="gl" hidden><b id="gln"></b><span>點一下跳過</span></div>
 <div id="toast" role="status"></div>
 </main>
-<div id="load"><picture><source media="(min-aspect-ratio:1/1)" srcset="img/load2-wide.webp"><img src="img/load2.webp" alt="嚕嚕抱著紙箱，準備開店"></picture><h1>陸陸文具所</h1><div><i id="loadb"></i></div><p id="loadt">打掃店面…</p></div>
+<div id="load"><picture><source media="(min-aspect-ratio:1/1)" srcset="img/load3-wide.webp"><img src="img/load3.webp" alt="嚕嚕抱著紙箱，準備開店"></picture><h1>陸陸文具所</h1><div><i id="loadb"></i></div><p id="loadt">打掃店面…</p></div>
 
 <script>
 /* 程式沒載到或寫壞了：不要停在載入畫面，讓人可以再試一次 */
 var NOJS;
 function noBoot() { NOJS = 1; if (window.game || WEB || document.getElementById('retry')) return; document.getElementById('loadt').innerHTML = '遊戲沒有載完。<br><button class="btn" id="retry" style="margin-top:12px" onclick="location.reload()">再試一次</button>'; }
 addEventListener('error', function (e) { if (e.error) noBoot(); });
-(WEB ? ['install'] : ['net', 'three.min', 'kit', 'art', 'shop', 'face', 'models', 'audio', 'music', 'sounds', 'game', 'room', 'hall', 'sim', 'rude', 'kid', 'yell', 'mark', 'round2', 'chore', 'act', 'luck', 'price', 'fans', 'album', 'review', 'lantern', 'quiz', 'helper', 'grow', 'rank', 'online', 'wear', 'decor', 'poke', 'night', 'pace', 'safe', 'play']).forEach(function (n) { var e = document.createElement('script'); e.src = n + '.js' + V; e.async = false; e.onerror = noBoot; document.body.appendChild(e); });
+(WEB ? ['install'] : ['net', 'three.min', 'kit', 'art', 'shop', 'face', 'models', 'audio', 'music', 'sounds', 'game', 'room', 'hall', 'sim', 'rude', 'kid', 'yell', 'mark', 'glance', 'round2', 'chore', 'act', 'luck', 'price', 'fans', 'album', 'review', 'lantern', 'quiz', 'helper', 'grow', 'rank', 'online', 'wear', 'decor', 'poke', 'night', 'pace', 'safe', 'play']).forEach(function (n) { var e = document.createElement('script'); e.src = n + '.js' + V; e.async = false; e.onerror = noBoot; document.body.appendChild(e); });
 </script>
 </body>
 </html>
