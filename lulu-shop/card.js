@@ -61,8 +61,8 @@ const cardBack = (() => { let u; return () => u ||= cv(CW, CH, g => {
 /* ---- 大圖：平常的圖示太小，放大會糊，第一次看到時才重拍 ---- */
 const cardPic = (() => { const C = {}; return ic => { if (C[ic]) return C[ic]; const m = /^(\d)-(\d)$/.exec(ic), u = !m && UPS.find(q => q.id === ic); if (!m && !u) return icons[ic]; const o = m ? shoot(makeItem(+m[1], +m[2]), 320, 320, ...SHOT[+m[1]]) : shootUp(u, 320); size(); return C[ic] = o; }; })();
 
-/* 整張卡的內容（放在 button 裡面）。own：收集到了；tip：右上角的小字，像 1／3 */
+/* 整張卡的內容（放在 button 裡面）。半身照（bu）往下貼齊圖框，才不會浮在半空。own：收集到了；tip：右上角的小字，像 1／3 */
 function cardFace(s, own, tip = '') {
   const p = PAGES[s.p], r = s.r || 0, n = own || s.k || p.id === 'fans' ? s.n : '？？？', t = typeof cardNote === 'function' ? cardNote(s, own) : '';
-  return `<span class="kf r${r}${own ? '' : ' no'}${t ? ' nt' : ''}" style="background-image:url(${cardBg(p.id, r, own ? 1 : 0)})"><img src="${cardPic(s.ic)}" alt=""><b${n.length > 6 ? ' class="s"' : ''}>${n}</b>${t ? `<em>${t}</em>` : ''}${tip ? `<u>${tip}</u>` : ''}</span>`;
+  return `<span class="kf r${r}${own ? '' : ' no'}${t ? ' nt' : ''}" style="background-image:url(${cardBg(p.id, r, own ? 1 : 0)})"><img src="${cardPic(s.ic)}" alt=""${/^(fan-\d+|l-sad|roar|kid|b-mess|b-cut|b-hag)$/.test(s.ic) ? ' class="bu"' : ''}><b${n.length > 6 ? ' class="s"' : ''}>${n}</b>${t ? `<em>${t}</em>` : ''}${tip ? `<u>${tip}</u>` : ''}</span>`;
 }
