@@ -17,7 +17,7 @@ function glEye(c) {
   for (let t = 0.45; t < d; t += 0.08) { const x = c.x + ux * t, z = c.z + uz * t; if (SOL.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1)) { d = t - 0.15; break; } }
   const near = d < 1.25; if (near) d = 1.25; /* 太近會只看到毛：退一點、從高一點的地方往下看 */ return [c.x + ux * d, c.z + uz * d, near ? 1.9 : 1.32];
 }
-function glanceOff() { if (!gl) return; const { c, k, face } = gl; if (k === 'rude' && c.st === 'rude') c.face = face; gl = null; glNext = S.t + 6; $('gl').hidden = true; document.body.classList.remove('glance'); }
+function glanceOff() { if (!gl) return; const { c, k, face } = gl; if ((k === 'rude' || k === 'thief') && c.st === 'rude') c.face = face; gl = null; glNext = S.t + 6; $('gl').hidden = true; document.body.classList.remove('glance'); }
 /* 每一步。回傳 true＝正在看，店裡的時間先停 */
 function glanceStep(dt) {
   if (!gl) { if (glWait) { const { c, k, p, len, t } = glWait; if (S.t - t > 8 || !custs.includes(c) || (k === 'kid' ? !kidOn() : c.st !== 'rude' || (k === 'thief' && c.hp < 3))) glWait = null; else if (!glBusy()) glance(c, k, p, len); } if (!gl) return false; }
@@ -25,6 +25,7 @@ function glanceStep(dt) {
   if (gl.k === 'slip' || gl.k === 'dirt') c.ry = turn(c.ry, Math.atan2(gl.x - c.x, gl.z - c.z), 1 - Math.exp(-dt * 8));
   if (gl.k === 'rude' && c.rk === 'mess' && gl.t > 0.7 && !gl.did) { gl.did = 1; c.nx = 2.6; knock(c); }
   if (gl.k === 'thief' && gl.t > 0.9 && !gl.did) { gl.did = 1; stealOne(c); }
+  if (gl.k === 'thief' && gl.t > 1.5) c.face = Math.atan2(gl.x - c.x, gl.z - c.z); /* 偷完心虛地轉過來，才看得到臉和布袋 */
   if (gl.k === 'kid') { const left = KD.left; kidStep(dt); if (KD) KD.left = left; }
   return true;
 }

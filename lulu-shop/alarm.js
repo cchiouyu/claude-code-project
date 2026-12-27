@@ -71,7 +71,7 @@ function darkStep(dt) {
 function powerOn(k = 0) {
   const d = dark; if (!d) return; dark = null; swBox().lv.position.y = 0.03; if (swEl) place(swEl, false); snd('powerOn', () => Snd.light()); if (!k) { lulu.happy = 1.3; lulu.nodT = 0.4; burst(SWB.x, SWB.y, RD - 0.2, '#ffd36a', 22); }
   custs.forEach(q => { if (q.out || q.role || q.st === 'rude') return; q.a.happy = 0.9; q.pat = Math.min(q.max, q.pat + q.max * 0.3); }); if (!d.n && k < 2) { rep(0.06); after(0.25, () => Snd.cheer()); }
-  toast(['', '貓熊把總開關拉起來了，', '沒有人去拉開關，過了好久'][k] + '電來了！' + (d.n ? `走掉 ${d.n} 位客人，少收 ${cash(d.v)}` : k < 2 ? '客人都還在，大家拍手叫好' : ''), 3600);
+  after(0.15, () => toast(['', '貓熊把總開關拉起來了，', '沒有人去拉開關，過了好久'][k] + '電來了！' + (d.n ? `走掉 ${d.n} 位客人，少收 ${cash(d.v)}` : k < 2 ? '客人都還在，大家拍手叫好' : ''), 3600));
 }
 const atSw = () => !P.go && Math.hypot(P.x - DOOR2.x, P.z - DOOR2.z) < 0.6, swFace = o => Math.atan2(SWB.x - o.x, RD - o.z);
 function swPull() { if (!dark || S.st !== 'open') return; P.face = swFace(P); snd('switch', () => Snd.knock()); powerOn(); }
