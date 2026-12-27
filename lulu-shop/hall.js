@@ -201,5 +201,5 @@ const HX_ = { cut: null };
 /* 鏡頭在哪一邊，就收起擋住視線的牆 */
 function cullHall(q, out) {
   const n = lots(), low = q.y < RH; for (const k in HM) { const G = HM[k]; if (!G.on) { G.visible = false; continue; } const t = k[1], i = +k[2] || 0, l = LOT(i); G.visible = t === 'c' ? low && !out : t === 'f' ? q.z > -0.02 || out : t === 'b' ? q.z < l.z1 && !out : t === 'r' ? q.x < l.x1 && (!out || i < 3) : t === 'l' ? q.x > HX && !out : t === 'k' ? q.x > HX && !out : t === 'd' ? !out : true; }
-  if (hallDoor) { hallDoor.visible = n > 0 && (q.z > -0.02 || out); hallDoor.children.forEach(m => { if (m.on !== undefined) m.visible = m.on; }); } if (PLOT.g) PLOT.g.visible = PLOT.on && !S.vent; SHM.forEach(m => m.visible = !out || S.st === 'title'); if (HL.sh) HL.sh.visible = n > 0;
+  if (hallDoor) { hallDoor.visible = n > 0 && (q.z > -0.02 || out); hallDoor.children.forEach(m => { if (m.on !== undefined) m.visible = m.on; }); } if (PLOT.g) PLOT.g.visible = PLOT.on && !S.vent; SHM.forEach((m, i) => m.visible = (!out || S.st === 'title') && !(GH && !GH.dec && GH.i === i)); /* 正在搬的那座拿在手上，原地的不要畫 */ if (HL.sh) HL.sh.visible = n > 0;
 }

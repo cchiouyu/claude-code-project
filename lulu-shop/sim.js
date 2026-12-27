@@ -125,7 +125,7 @@ function deliver() { const { z, n: m } = P.box, n = Math.min(m, cap() - S.stock[
 const by = c => { if (P.go) return false; const a = c.st === 'queue' ? DESK : c; return Math.hypot(a.x - P.x, a.z - P.z) < 0.95; }; // 已經走到他旁邊了
 function urgent() {
   if (darkOn() && !S.aim) return darkAct(); if (S.aim === 5) return { why: '點頭上有綠色牌子的人，嚕嚕會走過去勸他' }; const bad = rudes().sort((a, b) => badRank(a) - badRank(b))[0], hits = bad && Math.ceil(bad.hp / powOf(S.aim || 1)); if (S.aim) return { why: `點要${WAY[S.aim].v}誰。` + (bad ? `${bad.rk === 'thief' ? '小偷' : '奧客'}是${look(bad)}，` + (S.aim === 2 && bad.ear ? '他戴耳機聽不到，換一招' : `還要 ${hits} 下`) : kidOn() ? `不管小孩的是${look(KD.p)}` : S.vent ? '家長還沒進門' : '店裡沒有奧客喔') };
-  const hit = why => ({ why, label: '教訓他', f: tameBtn, at: bad, now: 1 }), say_ = bad && (softOk(bad) ? `。勸他 ${softT(bad)}，或直接教訓` : '。勸不聽，教訓他'); if (bad && bad.rk === 'thief') return hit(thfWhy(bad));
+  const hit = why => ({ why, label: '教訓他', f: tameBtn, at: bad, now: 1 }), say_ = bad && (softOk(bad) ? '。勸他或教訓他' : '。勸不聽，教訓他'); if (bad && bad.rk === 'thief') return hit(thfWhy(bad));
   if (bad && bad.ear) return hit(`${look(bad)}戴耳機坐著不走，罵不到` + say_); if (bad && bad.rk === 'pen') return hit(`${look(bad)}一直試寫不買，膠帶很難丟中` + say_);
   if (bad) return hit(`${look(bad)}在${RUDE[bad.rk].b}` + say_);
   if (P.box) return { why: `把箱子送到${ZONES[P.box.z][1]}區`, label: '送過去', f: () => goTo(ZP[P.box.z].x, ZP[P.box.z].z), at: ZP[P.box.z] }; const wait = custs.filter(c => hot(c) && !(track && track.c === c)); if (track && !wait.some(c => c.pat / c.max < 0.45)) /* 找東西時，別人快等不下去了就先去顧 */ return { why: `找${LOSTN[track.p.w]}：按「嗅嗅」看方向，走過去`, label: '嗅嗅', f: sniff, c: track.c };
