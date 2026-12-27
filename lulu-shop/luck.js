@@ -69,21 +69,21 @@ function joyOpen() {
 }
 const tipIn = (v, at) => { earn(v); D.tip = (D.tip || 0) + v; at && pow({ x: at.x, y: 1.3, z: at.z }, '+' + cash(v)); };
 
-/* 這位客人買的東西，收集冊和今天的卡各多賺了多少。嚕嚕、收銀員、自助結帳都要算。回傳收集冊多賺的 */
-function saleUp(c) { if (S.vent) return 0; const l = luckOf(), up = albUp(); let a = 0; for (const i of c.cart) { a += up[i.z] || 0; albGain(ALBZ[i.z], up[i.z] || 0); D.lkE = (D.lkE || 0) + (l.price || 0) + ((l.zp || {})[i.z] || 0); } return a; }
+/* 這位客人買的東西，收集冊和今天的卡各多賺了多少。嚕嚕、收銀員、自助結帳都要算。錢已經在售價裡，這裡只記帳（打烊單、收集冊要寫） */
+function saleUp(c) { if (S.vent) return; const l = luckOf(), up = albUp(); for (const i of c.cart) { albGain(ALBZ[i.z], up[i.z] || 0); D.lkE = (D.lkE || 0) + (l.price || 0) + ((l.zp || {})[i.z] || 0); } }
 
 /* ---- 連續好評 ---- */
 function joyPaid(c, fast, bad) {
   c.fast = fast; c.ct = pay.t; c.sh = !!pay.short; c.lostm = !!pay.lost; // 寫評價時會用到
-  like(c, c.cart.some(i => FANS[c.ci] && i.z === FANS[c.ci].z) ? 3 : 2); const a = saleUp(c), ex = [], tip = fast ? lk('tip') : 0, ft = fes('tip', 0);
-  D.lkE = (D.lkE || 0) + tip; if (a) ex.push(`收集冊 +${cash(a)}`); if (tip) { tipIn(tip); ex.push(`小費 +${cash(tip)}`); } if (ft) { tipIn(ft); ex.push(`點燈節 +${cash(ft)}`); } const m = ex.join('，'); if (bad) return comboOff(), m; if (c.warn) return m;
+  like(c, c.cart.some(i => FANS[c.ci] && i.z === FANS[c.ci].z) ? 3 : 2); saleUp(c); const ex = [], tip = fast ? lk('tip') : 0, ft = fes('tip', 0);
+  D.lkE = (D.lkE || 0) + tip; if (tip) { tipIn(tip); ex.push(`小費 +${cash(tip)}`); } if (ft) { tipIn(ft); ex.push(`點燈節 +${cash(ft)}`); } const m = ex.join('，'); if (bad) return comboOff(), m; if (c.warn) return m;
   S.combo++; S.cbest = Math.max(S.cbest, S.combo); D.cmax = Math.max(D.cmax || 0, S.combo); if (S.combo % 5) return snd('combo', null, S.combo), m;
   const v = Math.min(100, S.combo * 4), k = S.combo % 20 === 0; tipIn(v); if (k) { S.packs++; D.pk = (D.pk || 0) + 1; } after(0.3, () => { snd('combo', () => Snd.cheer(), S.combo); toast(`連續好評 ${S.combo} 位！小費 ${cash(v)}` + (k ? '，多一包貼紙' : ''), 2600); }); return m;
 }
 function comboOff() { if (S.combo > 2) { const e = $('combo'); e.classList.remove('off'); void e.offsetWidth; e.classList.add('off'); snd('comboBreak'); } S.combo = 0; }
 function comboUI() {
   const on = !S.vent && S.st === 'open' && (S.combo > 0 || D.cmax > 0 || D.alb > 0 || !!luckOf().n), k = on ? S.combo + '|' + S.luck + S.day + '|' + (D.alb || 0) : ''; if (comboUI.k === k) return; const up = on && S.combo > (comboUI.n || 0) && comboUI.k; comboUI.k = k; comboUI.n = S.combo; $('combo').hidden = !on; if (!on) return;
-  $('combob').textContent = S.combo; $('combop').innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="${i < S.combo % 5 || (S.combo && S.combo % 5 === 0) ? 'on' : ''}"></i>`).join(''); $('combol').textContent = luckOf().s || ''; perkHud(); $('combo').setAttribute('aria-label', `連續好評 ${S.combo} 位，每 5 位有小費`); if (up) { const e = $('combo'); e.classList.remove('up', 'off'); void e.offsetWidth; e.classList.add('up'); }
+  $('combob').textContent = S.combo; $('combop').innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="${i < S.combo % 5 || (S.combo && S.combo % 5 === 0) ? 'on' : ''}"></i>`).join(''); $('combol').textContent = luckOf().s || ''; $('combo').setAttribute('aria-label', `連續好評 ${S.combo} 位，每 5 位有小費`); if (up) { const e = $('combo'); e.classList.remove('up', 'off'); void e.offsetWidth; e.classList.add('up'); }
 }
 /* 每一格：有人氣走就斷掉；勸導和打掃的獎金 */
 function joyStep() {

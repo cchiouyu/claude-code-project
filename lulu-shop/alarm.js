@@ -43,8 +43,8 @@ function startThief(c) {
 }
 function stealOne(c) { const z = c.sz; if (S.stock[z] < 2 || c.cart.length >= thfMax()) return false; S.stock[z]--; c.cart.push({ z, k: R2() * 6 | 0 }); chipsN(); c.a.thr = 0.34; c.bag.scale.setScalar(1 + c.cart.length * 0.13); Snd.paper(); if (!glanceOn()) pow({ x: c.x, y: 1.0, z: c.z }, '偷走 ' + cash(PRICE[z])); return true; }
 function thiefStep(c, dt) {
-  if (c.rt > 75) return thiefOut(c); if (c.path) return; const ex = S.lots && c.x > HX + 0.3 ? DX : 3.2;
-  if (c.run) { if (Math.hypot(c.x - ex, c.z - 0.62) < 0.3) return thiefOut(c); const p = path(c.x, c.z, ex, 0.62); c.path = p && p.length ? p : [[ex, 0.62]]; return; }
+  if (c.rt > 75) return thiefOut(c); if (c.path) return;
+  if (c.run) { if (Math.hypot(c.x - 3.2, c.z - 0.62) < 0.3) return thiefOut(c); const p = path(c.x, c.z, 3.2, 0.62); c.path = p && p.length ? p : [[3.2, 0.62]]; return; }
   if ((c.nx -= dt) > 0) return; c.nx = THF.gap; if (stealOne(c)) return; c.run = 1; snd('thiefRun', () => Snd.rude()); toast(`${look(c)}往門口跑了！快攔住他`, 3000);
 }
 const thfTag = c => c.run ? '要跑了 ' + cash(thfSum(c)) : c.cart.length ? '偷了 ' + cash(thfSum(c)) : '偷東西';

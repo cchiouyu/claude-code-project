@@ -69,6 +69,17 @@
     /* ---- 點客人（cust），需求、結帳、小孩搗亂的畫面打開（panel）。像翻開一張小卡片，一天會聽幾十次，所以很短很小聲。使用者選的，不要跟佈置用同一個 ---- */
     cust() { noise(now(), 0.025, 0.24, 1500, 1.2); },
     panel() { slide(700, 2100, 0.13, 0.15); noise(now() + 0.12, 0.04, 0.28, 1100, 0.9); H('wood', 0.85, 0.12, 0, 0.35); },
+    /* ---- 勸導客人（tame.js）：嚕嚕好好說 → 聽進去了，或勸不聽 ---- */
+    soft() { Snd.play('bark2', 0.42, 0.92); run('uke', [60, 64, 69], 0.06, 0.9, 1, 0.2); },
+    softYes() { strum(F, 0, 0.5, 0.9); strum(C, 0.24, 1.2, 1); H('box', 88, 0.3, 1, 0.6); H('box', 91, 0.4, 1.2, 0.6); },
+    softNo() { Snd.growl(2); H('pizz', 55, 0.36, 0.2, 0.9); H('pizz', 50, 0.5, 0.4, 1); },
+    /* ---- 店員（train.js）：訓練升一級、加薪、自己衝刺、安撫客人。前兩個會連著按，所以很短 ---- */
+    learn() { H('wood', 1.1, 0, 0, 0.4); run('mari', [67, 71, 74], 0.06, 0.4, 0.8); H('box', 86, 0.18, 0.8, 0.55); },
+    raise() { H('box', 95, 0, 0.22, 1); H('box', 98, 0.07, 0.22, 0.9); noise(now(), 0.03, 0.14, 6000, 1.4); H('mari', 79, 0.15, 0.4, 0.7); H('clap', 1.1, 0.22, 0, 0.45); },
+    dash() { slide(600, 2600, 0.16, 0.15); for (let i = 0; i < 4; i++) noise(now() + 0.1 + i * 0.055, 0.04, 0.2, 620 + (i % 2) * 260, 1.2); },
+    crewCalm() { H('mari', 76, 0, 0.4, 0.5); H('mari', 72, 0.12, 0.6, 0.5); },
+    /* 網店升級（online.js）。跟寄出的收銀聲同時，所以晚一點才開始 */
+    webUp() { Music.duck(0.3, 1.3); run('mari', [72, 76, 79, 84], 0.08, 0.6, 0.9, 0.3); run('box', [84, 88, 91, 96], 0.08, 1.2, 0.8, 0.34); strum([60, 64, 67, 72, 76], 0.66, 1.3, 1.1); H('tamb', 1, 0.66, 0, 1.3); },
     /* ---- 小偷（alarm.js）。偷東西的時候配樂會自己換成 sneak ---- */
     thief() { Music.duck(0.2, 1.3); noise(now(), 0.1, 0.24, 2400, 0.8); run('pizz', [57, 60, 64, 63], 0.17, 0.2, 1.15, 0.04); noise(now() + 0.4, 0.12, 0.2, 2900, 0.8); H('pizz', 51, 0.8, 0.5, 1.3); H('clar', 63, 0.8, 0.14, 0.7); H('clar', 69, 0.98, 0.4, 0.8); },
     thiefRun() { Music.duck(0.4, 0.8); for (let i = 0; i < 9; i++) noise(now() + i * 0.07, 0.045, 0.36, 640 + (i % 2) * 280, 1.3); run('pizz', [64, 65, 67, 68, 70, 71, 73, 75], 0.07, 0.14, 1.05); H('clar', 79, 0.58, 0.09, 0.95); H('clar', 79, 0.72, 0.26, 1); },
@@ -117,6 +128,6 @@
   };
 
   /* ---- 快轉（pace.js）：店裡走 3 倍快，一樣的聲音會擠在一起。太密的跳過，其他照常；平常不受影響。數字是最少隔幾秒 ---- */
-  const GAP = { order: 1.2, step: 0.22, bell: 1.1, slide: 1.1, pop: 0.3, paper: 0.45, beep: 0.22, drawer: 0.9, give: 0.9, shine: 0.7, mop: 0.35, sweep: 0.35, light: 1, heart: 1.2, combo: 0.6, talk: 1.1 }, last = {}, fast = () => typeof ffRun !== 'undefined' && ffRun;
+  const GAP = { order: 1.2, dash: 1, crewCalm: 1, step: 0.22, bell: 1.1, slide: 1.1, pop: 0.3, paper: 0.45, beep: 0.22, drawer: 0.9, give: 0.9, shine: 0.7, mop: 0.35, sweep: 0.35, light: 1, heart: 1.2, combo: 0.6, talk: 1.1 }, last = {}, fast = () => typeof ffRun !== 'undefined' && ffRun;
   for (const k in GAP) { const f = Snd[k]; if (f) Snd[k] = (...a) => { const x = Snd.kit.ctx; if (x) { if (fast() && x.currentTime - (last[k] ?? -9) < GAP[k]) return; last[k] = x.currentTime; } return f(...a); }; }
 })();
