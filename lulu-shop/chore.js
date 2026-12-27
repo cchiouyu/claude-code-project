@@ -36,7 +36,7 @@ function choreStep(dt) {
   } for (const d of dirt) d.t += dt;
 }
 /* 踩到奶茶：一屁股坐下去，過一下自己站起來 */
-function slip(c, d) { const a = c.a; c.slip = 1; c.hold = 1.6; a.sit = 1; a.hit = 0.45; a.happy = 0; a.sadT = 2.2; D.slip++; if (d.n++ < 4) rep(-0.06); Snd.slip(); burst(c.x, 0.5, c.z, '#ffffff', 12); pow({ x: c.x, y: 0.7, z: c.z }, '滑倒！'); after(0.3, () => custs.includes(c) && say(c, any(['哎喲！', '好滑！', '我的屁股…']), 1.5)); after(1.35, () => { if (custs.includes(c) && c.st !== 'rude') a.sit = 0; }); toast(`${look(c)}踩到奶茶滑倒了，口碑掉了一點。快去拖乾淨`, 3000); }
+function slip(c, d) { const a = c.a; c.slip = 1; c.hold = 2.5; a.sit = 1; a.fall = 0.6; a.happy = 0; a.sadT = 2.2; D.slip++; if (d.n++ < 4) rep(-0.06); Snd.slip(); burst(c.x, 0.5, c.z, '#ffffff', 12); pow({ x: c.x - Math.cos(CAM.yaw) * 0.75, y: 0.5, z: c.z - Math.sin(CAM.yaw) * 0.75 }, '滑倒！'); after(0.3, () => custs.includes(c) && say(c, any(['哎喲！', '好滑！', '我的屁股…']), 1.5)); after(2.2, () => { if (custs.includes(c) && c.st !== 'rude') a.sit = 0; }); toast(`${look(c)}踩到奶茶滑倒了，口碑掉了一點。快去拖乾淨`, 3000); }
 function yuck(c, d) { c.yuck = 1; c.a.sadT = 1.4; if (d.n++ < 4) rep(-0.03); say(c, any(d.k === 'mud' ? ['地板好髒…', '踩到泥巴了'] : ['地上都是紙屑…', '地板好髒…']), 1.7); if ((S.yk = (S.yk || 0) + 1) < 4) toast(`${look(c)}嫌地板髒，口碑掉了一點。有空就去${DIRT[d.k].v}乾淨`, 2600); }
 
 /* ---- 打掃 ---- */
