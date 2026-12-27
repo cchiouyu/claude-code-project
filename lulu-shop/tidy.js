@@ -49,7 +49,7 @@ function arSel(q) {
 /* 放得下就真的搬過去。end：換別的、結束的時候，放不下的回到原位 */
 function arKeep(end) {
   if (!GH) return; const k = arK(), i = GH.i, l = k ? S.dc : S.sh, s = GH.s, o = l[i], same = Math.abs(o.x - s.x) + Math.abs(o.z - s.z) < 0.002 && o.r === s.r;
-  if (!GH.bad && !same) { arSnap(); l[i] = { t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }; arFix(); snd('place', () => Snd.knock()); }
+  if (!GH.bad && !same) { arSnap(); l[i] = { t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }; arFix(); snd('drop', () => Snd.knock()); }
   if (!end) return arUI(); scene.remove(GH.g); arMod(k, i).visible = true; if (GH.bad) toast('放不下，先擺回原位', 1800); GH = null;
 }
 /* 店裡重新算一次：哪裡能走、客人站哪裡 */
