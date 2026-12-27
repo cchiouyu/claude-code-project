@@ -9,7 +9,7 @@ const glanceOn = () => !!gl && S.st === 'open', glBusy = () => S.st !== 'open' |
 function glance(c, k, p, len) {
   if (S.vent || gl) return false; if (glBusy()) { if (['rude', 'kid', 'thief'].includes(k)) glWait = { c, k, p, len, t: S.t }; return false; } if (k === 'dirt' && S.t < glDirt) return false;
   glWait = null; if (k === 'dirt') glDirt = S.t + 25; const [x, z, y] = glEye(c); gl = { c, k, t: 0, x, y, z, face: c.face, len: len || GLT[k] }; if (k === 'rude' && !RUDE[c.rk].q) c.face = Math.atan2(x - c.x, z - c.z);
-  $('gln').textContent = GLN[k]; $('glp').hidden = !p; $('glp').innerHTML = p ? p.map(s => `<i>${s}</i>`).join('') : ''; $('gl').hidden = false; document.body.classList.add('glance'); return true;
+  $('gln').textContent = GLN[k]; $('glp').hidden = !p; $('glp').innerHTML = p ? p.map(s => `<i>${s}</i>`).join('') : ''; $('gl').hidden = false; document.body.classList.add('glance'); if (p) $('toast').classList.remove('on'); /* 忙的時候已經先用提示說過一次，不要重複 */ return true;
 }
 /* 眼睛的位置：站在嚕嚕那裡看。中間有架子或牆擋住，就沿著同一個方向往前移到擋住的東西前面；離太遠也往前移，才看得清楚 */
 function glEye(c) {
@@ -17,7 +17,7 @@ function glEye(c) {
   for (let t = 0.45; t < d; t += 0.08) { const x = c.x + ux * t, z = c.z + uz * t; if (SOL.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1)) { d = t - 0.15; break; } }
   const near = d < 1.25; if (near) d = 1.25; /* 太近會只看到毛：退一點、從高一點的地方往下看 */ return [c.x + ux * d, c.z + uz * d, near ? 1.9 : 1.32];
 }
-function glanceOff() { if (!gl) return; const { c, k, face } = gl; if (k === 'rude' && c.st === 'rude') c.face = face; gl = null; glNext = S.t + 6; $('gl').hidden = true; document.body.classList.remove('glance'); }
+function glanceOff() { if (!gl) return; const { c, k, face } = gl; if ((k === 'rude' || k === 'thief') && c.st === 'rude') c.face = face; gl = null; glNext = S.t + 6; $('gl').hidden = true; document.body.classList.remove('glance'); }
 /* 每一步。回傳 true＝正在看，店裡的時間先停 */
 function glanceStep(dt) {
   if (!gl) { if (glWait) { const { c, k, p, len, t } = glWait; if (S.t - t > 8 || !custs.includes(c) || (k === 'kid' ? !kidOn() : c.st !== 'rude' || (k === 'thief' && c.hp < 3))) glWait = null; else if (!glBusy()) glance(c, k, p, len); } if (!gl) return false; }
@@ -25,6 +25,7 @@ function glanceStep(dt) {
   if (gl.k === 'slip' || gl.k === 'dirt') c.ry = turn(c.ry, Math.atan2(gl.x - c.x, gl.z - c.z), 1 - Math.exp(-dt * 8));
   if (gl.k === 'rude' && c.rk === 'mess' && gl.t > 0.7 && !gl.did) { gl.did = 1; c.nx = 2.6; knock(c); }
   if (gl.k === 'thief' && gl.t > 0.9 && !gl.did) { gl.did = 1; stealOne(c); }
+  if (gl.k === 'thief' && gl.t > 1.5) c.face = Math.atan2(gl.x - c.x, gl.z - c.z); /* 偷完心虛地轉過來，才看得到臉和布袋 */
   if (gl.k === 'kid') { const left = KD.left; kidStep(dt); if (KD) KD.left = left; }
   return true;
 }

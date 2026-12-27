@@ -59,7 +59,7 @@ const darkOn = () => !!dark, staying = () => custs.filter(c => !c.out && !c.role
 const swBox = once(() => { const g = new T.Group(), b = new Batch(), m = new Batch(); b.box(0, -0.24, 0.05, 0.36, 0.48, 0.1, col('#8e9896'), { r: 0.012 }); b.box(0, -0.21, 0.102, 0.31, 0.42, 0.008, col('#dfe4e0'), { r: 0.003 }); b.box(0, 0.11, 0.108, 0.22, 0.07, 0.006, col('#f3c25e'), { r: 0.002 }); b.box(0, -0.18, 0.108, 0.06, 0.25, 0.006, col('#3b3f42'), { r: 0.002 }); m.box(0, -0.025, 0.035, 0.17, 0.05, 0.07, col('#c8302a'), { r: 0.012 }); g.lv = solo(m, MAT.itemG); g.lv.position.set(0, 0.03, 0.11); g.add(solo(b, MAT.itemP), g.lv); g.position.set(SWB.x, SWB.y, RD); g.rotation.y = Math.PI; GR.b.add(g); return g; });
 function startDark() {
   const l = staying(), c = l.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0], n = incSeen('dark'), v = Math.max(10, Math.round(l.reduce((s, c) => s + wantV(c), 0) / l.length / 10) * 10); P.go = null; danceOff(); dark = { t: 0, s: S.t, nx: DKT.first, mx: DKT.first, n: 0, v: 0 }; D.dk = 1; swBox().lv.position.y = -0.12; snd('powerOff', () => Snd.slide());
-  incTell(c, 'dark', [`收銀機不能用，客人都在等。去倉庫門旁邊拉「總開關」${has('u_helper') ? '，不去的話貓熊等一下也會去' : ''}。`, `${DKT.first} 秒後開始有客人走掉，每 ${DKT.next} 秒走一位，一位大約少收 ${cash(v)}。`], n); after(0.6, () => l.slice(0, 3).forEach((c, i) => after(i * 0.5, () => darkOn() && custs.includes(c) && say(c, any(['停電了？', '好暗喔…', '咦，燈呢？']), 1.8))));
+  incTell(c, 'dark', [`收銀機不能用，客人都在等。去倉庫門旁邊拉「總開關」${has('u_helper') ? '，不去的話貓熊等一下也會去' : ''}。`, `${DKT.first} 秒後開始有客人走掉，每 ${DKT.next} 秒走一位，一位大約少收 ${cash(v)}。`], n); after((gl ? gl.len : 0) + 0.6, () => l.slice(0, 3).forEach((c, i) => after(i * 0.5, () => darkOn() && custs.includes(c) && say(c, any(['停電了？', '好暗喔…', '咦，燈呢？']), 1.8))));
 }
 /* 每一步。回傳 true＝還在停電，店裡的時間先停 */
 function darkStep(dt) {
@@ -71,7 +71,7 @@ function darkStep(dt) {
 function powerOn(k = 0) {
   const d = dark; if (!d) return; dark = null; swBox().lv.position.y = 0.03; if (swEl) place(swEl, false); snd('powerOn', () => Snd.light()); if (!k) { lulu.happy = 1.3; lulu.nodT = 0.4; burst(SWB.x, SWB.y, RD - 0.2, '#ffd36a', 22); }
   custs.forEach(q => { if (q.out || q.role || q.st === 'rude') return; q.a.happy = 0.9; q.pat = Math.min(q.max, q.pat + q.max * 0.3); }); if (!d.n && k < 2) { rep(0.06); after(0.25, () => Snd.cheer()); }
-  toast(['', '貓熊把總開關拉起來了，', '沒有人去拉開關，過了好久'][k] + '電來了！' + (d.n ? `走掉 ${d.n} 位客人，少收 ${cash(d.v)}` : k < 2 ? '客人都還在，大家拍手叫好' : ''), 3600);
+  after(0.15, () => toast(['', '貓熊把總開關拉起來了，', '沒有人去拉開關，過了好久'][k] + '電來了！' + (d.n ? `走掉 ${d.n} 位客人，少收 ${cash(d.v)}` : k < 2 ? '客人都還在，大家拍手叫好' : ''), 3600));
 }
 const atSw = () => !P.go && Math.hypot(P.x - DOOR2.x, P.z - DOOR2.z) < 0.6, swFace = o => Math.atan2(SWB.x - o.x, RD - o.z);
 function swPull() { if (!dark || S.st !== 'open') return; P.face = swFace(P); snd('switch', () => Snd.knock()); powerOn(); }
