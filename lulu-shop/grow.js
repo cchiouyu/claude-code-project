@@ -87,7 +87,7 @@ function staffIn() { moreCast(); for (const k in S.staff) if (S.staff[k] && CREW
 /* 制服照角色設計包：米色襯衫、卡其圍裙，手上各有自己的工具。ci 是平常當客人時的編號；橘貓是用灰虎斑貓染的，拿貓熊的掃碼槍 */
 const CREW = {
   help: { n: '貓熊', id: 'panda', ci: 1, x: 2.1, z: 6.5, on: () => has('u_helper') },
-  cash: { n: '橘貓收銀員', me: '橘貓', id: 'cat3', w: 600, x: 3.86, z: 6.38, d: '站在收銀機前，自動幫客人結帳。遇到殺價的會請你過去，等太久他就自己打八折', on: () => S.staff.cash },
+  cash: { n: '橘貓收銀員', me: '橘貓', id: 'cat3', w: 600, x: 3.86, z: 6.38, d: '站在收銀機前，自動幫客人結帳。遇到殺價的會請你過去，等太久他就自己算便宜 20%', on: () => S.staff.cash },
   clean: { n: '狐狸清潔員', me: '狐狸', id: 'fox', ci: 5, w: 400, x: 7.12, z: 5.45, d: '哪裡髒了，自己跑過去拖乾淨', on: () => S.staff.clean },
   stock: { n: '灰貓補貨員', me: '灰貓', id: 'grey', ci: 4, w: 500, x: 7.12, z: 6.75, d: '架上剩兩件以下，自己去倉庫補。進貨的錢照算', on: () => S.staff.stock },
   pack: { n: '白兔包貨員', me: '白兔', id: 'white', ci: 2, w: 500, get x() { return webOn() ? webAt().x : 3.2; }, get z() { return webOn() ? webAt().z : 1.6; }, d: '網路訂單來了，自己去架上拿、包好、寄出去', on: () => S.staff.pack && webOn() } };
@@ -117,7 +117,7 @@ function cleanJob(h) {
 }
 /* 收銀員：排第一位的自動結帳。會殺價的留給玩家 */
 function cashJob(h, dt) {
-  h.face = Math.PI; if (h.c && (h.c.st !== 'auto' || !custs.includes(h.c))) h.c = null; if (!dt) return; if (!h.c) { const c = front(); if (!c || (P.go && P.go.c === c)) return; if (c.hag) { if (!c.hs) { c.hs = 14; Snd.play('huh', 0.5, 1.2); toast(`${CREW.cash.me}：「這位客人一直殺價，請你過來一下！」`, 3000); } c.hs = Math.max(0.01, c.hs - dt); if (c.hs > 0.02) return; c.off = 0.8; /* 等太久，收銀員就自己算便宜 */ toast(`${CREW.cash.me}說不過他，打了八折`, 2200); } h.c = c; c.st = 'auto'; c.a.rage = 0; c.a.base = 'smile'; h.t = h.t0 = 2.6 + c.cart.length * 1.1; h.n = 0; return; }
+  h.face = Math.PI; if (h.c && (h.c.st !== 'auto' || !custs.includes(h.c))) h.c = null; if (!dt) return; if (!h.c) { const c = front(); if (!c || (P.go && P.go.c === c)) return; if (c.hag) { if (!c.hs) { c.hs = 14; Snd.play('huh', 0.5, 1.2); toast(`${CREW.cash.me}：「這位客人一直殺價，請你過來一下！」`, 3000); } c.hs = Math.max(0.01, c.hs - dt); if (c.hs > 0.02) return; c.off = 0.8; /* 等太久，收銀員就自己算便宜 */ toast(`${CREW.cash.me}說不過他，算便宜 20%`, 2200); } h.c = c; c.st = 'auto'; c.a.rage = 0; c.a.base = 'smile'; h.t = h.t0 = 2.6 + c.cart.length * 1.1; h.n = 0; return; }
   h.t -= dt; const n = Math.floor((1 - h.t / h.t0) * (h.c.cart.length + 0.5)); if (n > h.n && n <= h.c.cart.length) { h.n = n; Snd.beep(); h.a.nodT = 0.3; } if (h.t <= 0) { const c = h.c; h.c = null; h.a.happy = 0.6; autoPaid(c); }
 }
 /* 不經過玩家的結帳 */
