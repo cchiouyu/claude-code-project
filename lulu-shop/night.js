@@ -31,4 +31,4 @@ function nightTap(x, y) {
   if (!b) return; b[1].happy = 1.2; b[1].wave = 1; if (b[0] === 'lulu') Snd.play('bark', 0.6, 1.05); else Snd.pop(); say(b[2], any(NSAY[b[0]]), 2.2);
 }
 /* 睡覺：畫面暗下來，寫「晚安」，再亮就是早上 */
-function sleep() { if (S.st !== 'night') return; S.ngt = 0; S.st = 'wait'; ui('wait'); fade(1); Snd.pop(); save(); const e = $('zz'); e.innerHTML = '<b>晚安，嚕嚕</b>'; e.hidden = false; snd('sleep', () => Snd.play('whine', 0.25, 0.8)); const b = S.b0, d = calm ? 300 : 900; setTimeout(() => { e.innerHTML = `<b>第 ${S.day} 天，早上</b>`; }, d); setTimeout(() => { faces(); prep(); S.b0 = b; D.buy = b; e.hidden = true; fade(0); }, d * 2); }
+function sleep() { if (S.st !== 'night') return; S.ngt = 0; S.st = 'wait'; ui('wait'); fade(1); snd('panel', Snd.pop); save(); const e = $('zz'); e.innerHTML = '<b>晚安，嚕嚕</b>'; e.hidden = false; snd('sleep', () => Snd.play('whine', 0.25, 0.8)); const b = S.b0, d = calm ? 300 : 900; setTimeout(() => { e.innerHTML = `<b>第 ${S.day} 天，早上</b>`; }, d); setTimeout(() => { faces(); prep(); S.b0 = b; D.buy = b; e.hidden = true; fade(0); }, d * 2); }
