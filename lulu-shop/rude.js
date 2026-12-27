@@ -25,7 +25,7 @@ function ditch(c) { const p = c.prob; if (p && p.t === 'spill' && p.on) { rolls.
 function blowUp(c, why) { ditch(c); D.left++; rep(-0.2); Snd.play('huh', 0.9, 0.6); startRude(c, 'rage', why); }
 
 /* ---- 奧客 ---- */
-function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); if (RUDE[k].q) return startNew(c); Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！快把他趕走` : `奧客來了！${look(c)}在${RUDE[k].b}。快把他趕走`, 4200); }
+function startRude(c, k, why = '等太久') { c.st = 'rude'; c.rk = k; c.hp = 3; c.rt = 0; c.path = null; c.nx = 1.2; c.drop = c.drop || []; temper(c); if (k === 'thief') return startThief(c); if (RUDE[k].q) { startNew(c); glance(c, 'rude'); return; } Snd.rude(); burst(c.x, 1.25, c.z, '#ff6a4a', 14); toast(k === 'rage' ? `${look(c)}${why}，變成奧客了！快把他趕走` : `奧客來了！${look(c)}在${RUDE[k].b}。快把他趕走`, 4200); glance(c, 'rude'); }
 function cutIn(c) {
   let s = [0, 1, 2, 3, 4].find(s => !custs.some(q => q !== c && q.slot === s && (q.st === 'pay' || q.st === 'auto' || q.st === 'rude' || (stamp && stamp.c === q)))); if (s === undefined) return startRude(c, 'cut');
   for (const q of custs) if (q !== c && q.slot >= s) { if (q.slot === QUE.length - 1) { q.slot = -1; q.st = 'browse'; q.t = 1.5; q.wait = 1; q.list = []; } else stand(q, q.slot + 1); }
@@ -42,9 +42,9 @@ function knock(c) { const z = c.list[0]; if (z === undefined || S.stock[z] < 1) 
 const rr2 = (a, b) => a + R2() * (b - a);
 function clearDrop(c) { (c.drop || []).forEach(d => scene.remove(d.g)); c.drop = []; clearInk(c); }
 function beaten(c, w = 1) {
-  const n = look(c), k = c.rk, d = c.drop.length, z = c.list[0]; const y = w === 2; if (y) { S.yell = (S.yell || 0) + 1; D.yell++; } else { S.tape = (S.tape || 0) + 1; D.tape++; w > 2 ? coverAll(c.a, w) : capOn(c.a); } caught(k); rep(0.07); Snd.flee(); lulu.happy = 1.2; ditch(c); clearDrop(c); leave(c, 0); c.sp = 3.3; if (!rudes().length) S.aim = 0; if (w > 2 && S.st === 'open') showOff(c); c.a.panic = 1; c.a.base = 'sad'; if (d && k !== 'pen') { S.stock[z] = Math.min(cap(), S.stock[z] + d); chipsN(); backIn(z); }
+  const n = look(c), k = c.rk, d = c.drop.length, z = c.list[0], loot = c.cart.length; const y = w === 2; if (y) { S.yell = (S.yell || 0) + 1; D.yell++; } else { S.tape = (S.tape || 0) + 1; D.tape++; w > 2 ? coverAll(c.a, w) : capOn(c.a); } caught(k); rep(0.07); Snd.flee(); lulu.happy = 1.2; ditch(c); clearDrop(c); leave(c, 0); c.sp = 3.3; if (!rudes().length) S.aim = 0; if (w > 2 && S.st === 'open') showOff(c); c.a.panic = 1; c.a.base = 'sad'; if (d && k !== 'pen') { S.stock[z] = Math.min(cap(), S.stock[z] + d); chipsN(); backIn(z); }
   custs.forEach(q => { if (q === c || q.out || q.role || q.st === 'rude') return; q.a.happy = 0.9; q.pat = Math.min(q.max, q.pat + q.max * 0.25); }); after(0.25, () => Snd.cheer());
-  toast(`${n}被${['砸', '罵', '蓋滿印章，', '貼滿貼紙，'][w - 1]}跑了！` + (k === 'pen' ? d ? `寫壞的 ${d} 支筆不能賣了，` : '' : k === 'read' ? '架子空出來了，' : d ? `亂丟的 ${d} 件都放回架上，` : '') + '其他客人拍手叫好', 3200);
+  if (k === 'thief') return thiefGot(c, loot); toast(`${n}被${['砸', '罵', '蓋滿印章，', '貼滿貼紙，'][w - 1]}跑了！` + (k === 'pen' ? d ? `寫壞的 ${d} 支筆不能賣了，` : '' : k === 'read' ? '架子空出來了，' : d ? `亂丟的 ${d} 件都放回架上，` : '') + '其他客人拍手叫好', 3200);
 }
 /* 膠帶卡在頭上跑出去 */
 function capOn(a) { if (a.cap) a.hd.remove(a.cap); const m = makeItem(0, R2() * 6 | 0), y = { white: 1.115, mouse: 1.075, sheep: 1.09 }[a.id] || 1.045; m.scale.setScalar(1.7); m.position.set(0.02, y, 0.01); m.rotation.set(0.12, 0, -0.2); a.hd.add(m); a.cap = m; }

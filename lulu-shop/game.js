@@ -99,12 +99,27 @@ const inSol = (x, z, r, L = SOL) => { for (const o of L) if (x > o.x0 - r && x <
 /* extra：還沒擺下去的東西也算進去，試試看會不會擋路 */
 function nav(extra) {
   const m = S.lots || 0, A_ = extra ? [...SOL, ...extra] : SOL; NV.w = m ? Math.ceil((hallX(m) + 0.2 - NV.x0) / NV.s) : 54; NV.h = m > 3 ? 67 : 41; const { s, w, h, z0, x0: X } = NV, N = w * h; NV.g = new Uint8Array(N); NV.n = new Uint8Array(N); NV.px = new Float32Array(N); NV.pz = new Float32Array(N); NV.e = new Uint8Array(N * 9);
-  for (let c = 0; c < N; c++) {
-    const x = X + (c % w + 0.5) * s, z = z0 + ((c / w | 0) + 0.5) * s; NV.px[c] = x; NV.pz[c] = z; const o = shut0(x, z); if (!o && !inSol(x, z, 0.19, A_)) continue; NV.g[c] = 1; if (o && x > 0.3 && shut0(x - 0.09, z) && shut0(x + 0.09, z) && shut0(x, z - 0.09) && shut0(x, z + 0.09)) continue;
-    const L = A_.filter(q => x > q.x0 - 0.3 && x < q.x1 + 0.3 && z > q.z0 - 0.3 && z < q.z1 + 0.3); let bd = 1; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const u = x + a * 0.04, v = z + b * 0.04, d = Math.hypot(a, b) * 0.04; if (d < bd && !shut0(u, v) && !inSol(u, v, 0.175, L)) { bd = d; NV.n[c] = 1; NV.px[c] = u; NV.pz[c] = v; } }
-  }
-  /* 走不到的角落也算牆 */ const seen = new Uint8Array(N), st = [Math.floor((1.35 - z0) / s) * w + Math.floor((3.2 - X) / s)]; seen[st[0]] = 1;
+  for (let c = 0; c < N; c++) navCell(c, A_); navWalk(A_);
+}
+/* 這一格能不能踩、踩在哪一點 */
+function navCell(c, A_) {
+  const { s, w, z0, x0: X } = NV, x = X + (c % w + 0.5) * s, z = z0 + ((c / w | 0) + 0.5) * s; NV.px[c] = x; NV.pz[c] = z; NV.g[c] = NV.n[c] = 0; const o = shut0(x, z); if (!o && !inSol(x, z, 0.19, A_)) return; NV.g[c] = 1; if (o && x > 0.3 && shut0(x - 0.09, z) && shut0(x + 0.09, z) && shut0(x, z - 0.09) && shut0(x, z + 0.09)) return;
+  const L = A_.filter(q => x > q.x0 - 0.3 && x < q.x1 + 0.3 && z > q.z0 - 0.3 && z < q.z1 + 0.3); let bd = 1; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const u = x + a * 0.04, v = z + b * 0.04, d = Math.hypot(a, b) * 0.04; if (d < bd && !shut0(u, v) && !inSol(u, v, 0.175, L)) { bd = d; NV.n[c] = 1; NV.px[c] = u; NV.pz[c] = v; } }
+}
+/* 走不到的角落也算牆 */
+function navWalk(A_) {
+  const { s, w, h, z0, x0: X } = NV, N = w * h, seen = new Uint8Array(N), st = [Math.floor((1.35 - z0) / s) * w + Math.floor((3.2 - X) / s)]; seen[st[0]] = 1;
   while (st.length) { const c = st.pop(); for (let d = 0; d < 9; d++) { const k = step1(c, d, A_); if (k >= 0 && !seen[k]) { seen[k] = 1; st.push(k); } } } for (let c = 0; c < N; c++) if (!seen[c]) { NV.g[c] = 1; NV.n[c] = 0; }
+}
+/* 試擺東西用：店裡原本有 rest，再多放 ex，看 pts 這些地方還走不走得到，然後恢復原狀。回傳 [放之前, 放之後]。
+   rest 的路只算一次記著，每試一個位置只重算那附近的格子，所以很快 */
+let navT = null;
+const nearFree = p => free(p.x, p.z) || [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]].some(([a, b]) => free(p.x + a, p.z + b));
+function navTry(rest, ex, pts) {
+  const S0 = SOL.slice(), N0 = { ...NV }, key = [S.lots || 0, has('u_room'), ...rest.map(b => [b.x0, b.z0, b.x1, b.z1])].join('|'); SOL.splice(0, SOL.length, ...rest);
+  if (!navT || navT.key !== key) { nav(); navT = { key, nv: { ...NV } }; } const B = navT.nv; Object.assign(NV, B); const was = pts.map(nearFree); for (const k of ['g', 'n', 'px', 'pz', 'e']) NV[k] = B[k].slice();
+  const { s, w, h, z0, x0: X } = NV, A_ = [...rest, ...ex]; for (const q of ex) for (let j = Math.max(0, Math.floor((q.z0 - 0.6 - z0) / s)); j < Math.min(h, (q.z1 + 0.6 - z0) / s); j++) for (let i = Math.max(0, Math.floor((q.x0 - 0.6 - X) / s)); i < Math.min(w, (q.x1 + 0.6 - X) / s); i++) { const c = j * w + i; navCell(c, A_); NV.e.fill(0, c * 9, c * 9 + 9); }
+  navWalk(A_); const now = pts.map(nearFree); SOL.splice(0, SOL.length, ...S0); Object.assign(NV, N0); return [was, now];
 }
 /* 從 c 往 d 方向（0-8，4 是原地）走一格，走不通回傳 -1 */
 function step1(c, d, L = SOL) {

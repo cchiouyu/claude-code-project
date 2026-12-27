@@ -2,9 +2,10 @@
 
 /* ================= 存檔 ================= */
 /* 讀檔時補齊壞掉或缺少的欄位；主檔讀不到就用前一天的備份（shop-bak） */
-const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0, combo: 0, cbest: 0, packs: 0, dust: 0, albY: 0, lots: 0, top: 0, all: 0, xseen: 0, ngt: 0, nseen: 0, pzseen: 0 }, SAVE_ARR = ['ups', 'signs', 'gold', 'lk3', 'mail', 'sh', 'br', 'wr', 'dc'], SAVE_OBJ = ['staff', 'ads', 'fit', 'pz', 'web'];
+const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0, combo: 0, cbest: 0, packs: 0, dust: 0, albY: 0, lots: 0, top: 0, all: 0, xseen: 0, ngt: 0, eve: 0, nseen: 0, pzseen: 0, ppl: 0 }, SAVE_ARR = ['ups', 'signs', 'gold', 'lk3', 'mail', 'sh', 'br', 'wr', 'dc', 'tops'], SAVE_OBJ = ['staff', 'ads', 'fit', 'pz', 'web', 'inc'];
 function fixSave(s) {
   if (!s || typeof s !== 'object' || !Array.isArray(s.stock) || !(s.day >= 1)) return null;
+  if (!Number.isFinite(s.ppl)) s.ppl = Math.round((s.served || 0) / Math.max(1, s.day - 1)); /* 舊紀錄沒記一天最多幾位客人，先用平均 */
   for (const k in SAVE_NUM) if (!Number.isFinite(s[k])) s[k] = SAVE_NUM[k];
   for (const k of SAVE_ARR) if (!Array.isArray(s[k])) s[k] = [];
   for (const k of SAVE_OBJ) if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
@@ -19,7 +20,7 @@ function writeSave(o) {
 }
 
 /* 營業到一半：切到別的 App、鎖螢幕、每 10 秒各記一次。被手機關掉的話，下次從那個時間接著開店 */
-const inDay = () => { if (!window.game) return false; const st = S.st === 'how' || S.st === 'goals' ? (paused === 'menu' ? S.was : paused) : S.st === 'menu' ? S.was : S.st; return !S.vent && S.clock > 0 && ['open', 'scene', 'bill', ...MODAL].includes(st); };
+const inDay = () => { if (!window.game) return false; const st = S.st === 'how' || S.st === 'goals' || S.st === 'rank' ? (paused === 'menu' ? S.was : paused) : S.st === 'menu' ? S.was : S.st; return !S.vent && S.clock > 0 && ['open', 'scene', 'bill', ...MODAL].includes(st); };
 function saveMid() {
   if (!inDay()) return; const s = {}; KEEP.forEach(k => s[k] = S[k]); s.stock = S.stock.slice(); let back = 0;
   // 客人手上還沒結帳的、嚕嚕和工讀生正在搬的，都先放回架上；店裡的客人等一下重新進來

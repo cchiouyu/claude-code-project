@@ -2,6 +2,33 @@
    EYES[形狀]＝眼睛怎麼畫；座標以眼睛半徑為 1、嘴巴以 mw 為 1，y 往上。 */
 const FACET = {};
 const LOOKAT = { shiba: { e: 'almond', ink: '#3a1d12', brow: 0 }, tora: { e: 'grump', ink: '#2a1812', iris: '#8a4a1c', brow: '#3b2519' }, grey: { ink: '#33231c', brow: '#6b6259' }, white: { ink: '#33201a', brow: '#d9b7a4' }, bear: { ink: '#2a1710', brow: '#6d3f22' }, fox: { ink: '#2a1710', brow: '#a9531a' }, panda: { ink: '#120d0c', brow: 0 }, mouse: { ink: '#2a1b17', brow: '#6a625d' }, sheep: { ink: '#2a1a14', brow: '#c9a58c' } };
+/* 嚕嚕的眼睛：圓一點的杏仁形，幾乎整顆是深棕色，下半圈透出暖暖的棕光；白眼珠只在外側眼角露一點點，不然會像在瞪人。
+   大光點在左上、小光點在右下。gz＝往哪邊看（-1 畫面左、0 前面、1 畫面右） */
+function luluEye(mood, side, gz = 0) {
+  const ink = '#3a1a10', asp = MOD.shiba.er[1] / MOD.shiba.er[0];
+  return cv(256, 256, g => {
+    g.translate(128, 128); g.scale(60, -58); g.lineCap = g.lineJoin = 'round';
+    const line = (c, w, f) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); f(); g.stroke(); }, dot = (x, y, r, a = 1) => { g.globalAlpha = a; g.fillStyle = '#fffdf8'; g.beginPath(); g.ellipse(x, y, r, r / asp, 0, 0, TAU); g.fill(); g.globalAlpha = 1; };
+    /* 粗細會變的弧線：中間粗、兩頭細 */
+    const arc = (P, w0, w1, c = ink) => { const n = 28, at = t => { const u = 1 - t; return [0, 1].map(i => u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i]); }; g.fillStyle = c; for (let i = 0; i <= n * 4; i++) { const t = i / n / 4, [x, y] = at(t), r = lerp(w0, w1, Math.sin(Math.PI * Math.pow(t, 0.8))) / 2; g.beginPath(); g.ellipse(x, y, r, r / Math.sqrt(asp), 0, 0, TAU); g.fill(); } };
+    if (mood === 'joy') return arc([[-0.88, -0.3], [-0.55, 0.85], [0.55, 0.85], [0.92, -0.22]], 0.17, 0.36);
+    if (mood === 'blink') return arc([[-0.86, 0.02], [-0.45, -0.62], [0.45, -0.62], [0.94, 0.14]], 0.15, 0.3);
+    /* 上眼皮的高度：平常全開 */
+    const top = mood === 'sleepy' ? [0.02, 0.12, 0.1, -0.02] : mood === 'angry' ? [-0.05, 0.22, 0.75, 0.7] : mood === 'sad' ? [0.2, 1.1, 0.7, -0.1] : [0, 1.16, 1.2, 0.26], low = mood === 'sleepy' ? -0.98 : mood === 'smile' ? -0.98 : -1.04;
+    const T4 = [[-0.9, top[0]], [-0.68, top[1]], [0.52, top[2]], [0.96, top[3]]], body = () => { g.beginPath(); g.moveTo(...T4[0]); g.bezierCurveTo(...T4[1], ...T4[2], ...T4[3]); g.bezierCurveTo(0.9, low * 0.86, 0.42, low, 0, low); g.bezierCurveTo(-0.5, low, -0.86, low * 0.7, ...T4[0]); g.closePath(); };
+    const X = gz * side * 0.17, ix = -0.05 + X, iy = -0.02, rx = 0.84, ry = 0.98;
+    g.save(); body(); g.fillStyle = '#fff3e4'; g.fill(); g.clip();
+    g.fillStyle = '#2a120b'; g.beginPath(); g.ellipse(ix, iy, rx, ry, 0, 0, TAU); g.fill();
+    { const G = g.createRadialGradient(ix, iy - 0.62, 0.02, ix, iy - 0.42, 0.82); G.addColorStop(0, '#b5622b'); G.addColorStop(0.45, '#7a3c1c'); G.addColorStop(1, 'rgba(42,18,11,0)'); g.fillStyle = G; g.beginPath(); g.ellipse(ix, iy, rx * 0.93, ry * 0.94, 0, 0, TAU); g.fill(); }
+    g.fillStyle = '#160906'; g.beginPath(); g.ellipse(ix, iy + 0.12, rx * 0.56, ry * 0.58, 0, 0, TAU); g.fill();
+    { const G = g.createLinearGradient(0, 0.95, 0, 0.1); G.addColorStop(0, 'rgba(20,8,5,.75)'); G.addColorStop(1, 'rgba(20,8,5,0)'); g.fillStyle = G; g.fillRect(-1.2, 0.1, 2.4, 1.2); }
+    const hy = mood === 'sleepy' ? -0.2 : mood === 'angry' ? 0.12 : mood === 'sad' ? 0.24 : 0.36; dot(ix - side * 0.3, iy + hy, mood === 'sleepy' ? 0.15 : mood === 'angry' ? 0.18 : 0.265); dot(ix + side * 0.32, iy - 0.44, 0.115, 0.85); if (mood === 'sad') dot(ix - side * 0.05, iy - 0.62, 0.09, 0.8); g.restore();
+    /* 下緣只淡淡一條，上眼皮才是主線，外側尾巴微微翹 */
+    line('rgba(74,34,20,.7)', 0.075, () => { g.moveTo(...T4[3]); g.bezierCurveTo(0.9, low * 0.86, 0.42, low, 0, low); g.bezierCurveTo(-0.5, low, -0.86, low * 0.7, ...T4[0]); });
+    arc([T4[0], T4[1], T4[2], [T4[3][0] + 0.12, T4[3][1] + (mood === 'smile' ? 0.1 : 0.02)]], 0.1, 0.24);
+    if (mood === 'angry') arc([[-0.95, 0.72], [-0.4, 1.3], [0.2, 1.55], [0.9, 1.62]], 0.12, 0.26, '#7a3515'); if (mood === 'sad') arc([[-0.65, 1.78], [-0.2, 1.75], [0.25, 1.6], [0.6, 1.3]], 0.1, 0.2, '#7a3515');
+  });
+}
 function eyeArt(id, mood, side) {
   const L = LOOKAT[id], al = L.e === 'almond', gr = L.e === 'grump', m = MOD[id], asp = m.er[1] / m.er[0];
   return cv(256, 256, g => {
@@ -42,14 +69,14 @@ function mouthArt(id, mood) {
     else { if (big) mouth(0.52, 0.64); line(w, () => top(big ? 1 : 0.72)); }
   });
 }
-const HY0 = 0.8, faceTex = (id, what, mood, side = 1) => FACET[id + what + mood + side] ||= tx(what === 'eye' ? eyeArt(id, mood, side) : mouthArt(id, mood), 0, 4);
+const HY0 = 0.8, faceTex = (id, what, mood, side = 1) => FACET[id + what + mood + side] ||= tx(what === 'eye' ? id === 'shiba' ? luluEye(mood[0] === '@' ? 'smile' : mood, side, mood[0] === '@' ? +mood.slice(1) : 0) : eyeArt(id, mood, side) : mouthArt(id, mood), 0, 4);
 /* 裝上臉。回傳的 F.open.visible、setMood 用法跟以前一樣 */
 function makeFace(A, id, hd, M) {
   const m = MOD[id], F = A.F = {}, eyes = [], mat = t => M(lit(new T.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.75, envMapIntensity: 0.05 })));
   for (const s of [1, -1]) { const mt = mat(faceTex(id, 'eye', 'smile', s)), e = new T.Mesh(geoOf(MOD[id + '.eye']), mt); e.position.set(m.ec[0] * s, m.ec[1], m.ec[2]); e.scale.x = s; e.renderOrder = 2; e.userData.s = s; hd.add(e); eyes.push(e); }
-  const mo = new T.Mesh(geoOf(MOD[id + '.mouth']), mat(faceTex(id, 'mouth', 'smile'))); mo.renderOrder = 2; hd.add(mo); let mouth, eye, shut = false, open = false;
-  const put = () => { const q = shut && eye !== 'joy' ? 'blink' : eye; eyes.forEach(e => e.material.map = faceTex(id, 'eye', q, e.userData.s)); mo.material.map = faceTex(id, 'mouth', open ? 'open' : mouth); };
-  F.open = { get visible() { return open; }, set visible(v) { open = v; put(); } }; A.blinkOn = v => { if (v !== shut) { shut = v; put(); } };
+  const mo = new T.Mesh(geoOf(MOD[id + '.mouth']), mat(faceTex(id, 'mouth', 'smile'))); mo.renderOrder = 2; hd.add(mo); let mouth, eye, shut = false, open = false, gz = 0;
+  const put = () => { const q = shut && eye !== 'joy' ? 'blink' : eye; eyes.forEach(e => e.material.map = faceTex(id, 'eye', q === 'smile' && gz ? '@' + gz : q, e.userData.s)); mo.material.map = faceTex(id, 'mouth', open ? 'open' : mouth); };
+  F.open = { get visible() { return open; }, set visible(v) { open = v; put(); } }; A.blinkOn = v => { if (v !== shut) { shut = v; put(); } }; A.gaze = v => { if (v !== gz) { gz = v; put(); } };
   A.setMood = s => { A.mood = s; open = false; eye = s; mouth = s === 'sleepy' ? 'yawn' : s === 'phone' ? 'smile' : s; A.bl.opacity = s === 'angry' ? 0.85 : s === 'sad' ? 0.25 : 0; put(); };
   /* 鼻子 */ const [y, w, h, z] = m.nose, n = new T.Mesh(FUR.ball, M(lit(new T.MeshStandardMaterial({ color: col({ dark: '#2a1a15', pink: '#ee9088', red: '#e0665a', brick: '#c4604a' }[m.no]), roughness: 0.28, envMapIntensity: 0.4 })))); n.position.set(0, y, z + 0.004); n.scale.set(w, h, 0.019); hd.add(n);
   if (id === 'mouse') { const b = new Batch(); for (const s of [-1, 1]) for (const v of [-0.12, 0.05, 0.22]) b.tube([[s * 0.07, 0.725, 0.215], [s * 0.24, 0.725 + v * 0.24, 0.19]], [0.0016, 0.0007], col('#f4ece2'), 4); hd.add(new T.Mesh(b.geo(), M(lit(new T.MeshStandardMaterial({ vertexColors: true }))))); }

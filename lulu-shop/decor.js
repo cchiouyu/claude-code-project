@@ -40,15 +40,29 @@ const mustGo = () => [...zs().map(z => ZP[z]), ...QUE, DOOR2, DESK, { x: PASPOT[
 function knickBad(s, skip) {
   const c = KNICK[s.t], q = kplaced(s), m = c.rug ? 0.06 : 0; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { const x = lerp(q.x0 + m, q.x1 - m, i / 4), z = lerp(q.z0 + m, q.z1 - m, j / 4); if (shut0(x, z) && !(z < 0.24 && z > 0.02 && x > 0.05 && x < RW - 0.05 && shut0(x, 0.3) === false)) return '超出店面了'; } if (c.rug) return S.dc.some((o, i) => i !== skip && KNICK[o.t].rug && cross(q, kplaced(o), 0.05)) ? '跟別的地毯疊在一起' : '';
   const own = skip === undefined ? null : kplaced(S.dc[skip]), rest = SOL.filter(b => !(own && b.kn && b.x0 === own.x0 && b.z0 === own.z0)); if (rest.some(b => cross(q, b, 0.01))) return '跟別的東西疊在一起'; if (cross(q, { x0: KDOOR[0], z0: KDOOR[1], x1: KDOOR[2], z1: KDOOR[3] }, 0.01) || (S.lots && cross(q, { x0: DX - 0.75, z0: -0.2, x1: DX + 0.75, z1: 1.15 }, 0.01))) return '會擋住門口';
-  const S0 = SOL.slice(); SOL.splice(0, SOL.length, ...rest); nav([q]); const ok = p => free(p.x, p.z) || [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]].some(([a, b]) => free(p.x + a, p.z + b)), all = mustGo().every(ok); SOL.splice(0, SOL.length, ...S0); nav(); return all ? '' : '會把路擋住';
+  const [was, now] = navTry(rest, [q], mustGo()); return now.some((ok, i) => !ok && was[i]) ? '會把路擋住' : '';
 }
 const kLim = () => [has('u_room') ? XR.x0 : 0, 0, S.lots ? hallX() : RW, S.lots > 3 ? HD : RD];
-/* 先幫你找一個放得下的位置：離門口不遠、不擋路 */
-function findKnick(t) { const [x0, z0, x1, z1] = kLim(), l = []; const wall = (x, z) => { let n = 0; const c = KNICK[t], r = Math.max(c.w, c.d) / 2 + 0.3; for (let i = 0; i < 8; i++) if (!free(x + Math.sin(i / 8 * TAU) * r, z + Math.cos(i / 8 * TAU) * r)) n++; return c.rug ? 0 : n; }; for (let x = Math.ceil(x0 * 4) / 4 + 0.25; x < Math.min(x1, RW); x += 0.25) for (let z = z0 + 0.25; z < Math.min(z1, RD); z += 0.25) l.push([x, z, Math.hypot(x - 3.2, z - 2) * 0.5 - wall(x, z) * 0.3]); /* 先找靠牆、靠家具的角落 */ l.sort((a, b) => a[2] - b[2]); for (const [x, z] of l) for (const r of [2, 1]) if (!knickBad({ t, x, z, r })) return { x, z, r }; for (let x = RW; x < x1; x += 0.5) for (let z = 0.5; z < z1; z += 0.5) if (!knickBad({ t, x, z, r: 2 })) return { x, z, r: 2 }; return null; }
+/* 先幫你找一個放得下的位置：靠牆、靠家具的角落，離門口不遠、不擋路。at：從這裡往外找；skip：正在挪的是第幾個 */
+function findKnick(t, at, skip) {
+  const [x0, z0, x1, z1] = kLim(), c = KNICK[t], r0 = Math.max(c.w, c.d) / 2 + 0.3, l = [], wall = (x, z) => { let n = 0; if (!c.rug) for (let i = 0; i < 8; i++) if (!free(x + Math.sin(i / 8 * TAU) * r0, z + Math.cos(i / 8 * TAU) * r0)) n++; return n; };
+  for (let x = Math.ceil(x0 * 4) / 4 + 0.25; x < x1; x += 0.25) for (let z = z0 + 0.25; z < z1; z += 0.25) l.push([x, z, at ? Math.hypot(x - at.x, z - at.z) : Math.hypot(x - 3.2, z - 2) * 0.5 - wall(x, z) * 0.3 + (x > RW ? 9 : 0)]);
+  l.sort((a, b) => a[2] - b[2]); for (const [x, z] of l) for (const r of at ? [at.r, at.r + 1 & 3] : [2, 1]) if (!knickBad({ t, x, z, r }, skip)) return { x, z, r }; return null;
+}
+/* 後來才買的設備、柱子可能蓋到擺好的小東西，或是把路擋住：挪到旁邊；真的沒地方放就全額退錢 */
+function knickFix() {
+  const says = [], move = i => { const s = S.dc[i], p = findKnick(s.t, s, i); if (p) Object.assign(s, p); else { S.dc.splice(i, 1); S.money += KNICK[s.t].p; } says.push([KNICK[s.t].n, p]); applyUps(); };
+  for (let i = (S.dc || []).length - 1; i >= 0; i--) { const s = S.dc[i], q = kplaced(s); if (!KNICK[s.t].rug && SOL.some(b => !b.kn && cross(q, b, 0.01))) move(i); }
+  for (let n = 0; n < 8; n++) {
+    const pts = mustGo(), bad = pts.find(p => !nearFree(p)); if (!bad) break; const l = S.dc.map((s, i) => [Math.hypot(s.x - bad.x, s.z - bad.z), i]).filter(([, i]) => !KNICK[S.dc[i].t].rug).sort((a, b) => a[0] - b[0]);
+    const f = l.find(([, i]) => { const o = kplaced(S.dc[i]); return navTry(SOL.filter(b => !(b.kn && b.x0 === o.x0 && b.z0 === o.z0)), [], [bad])[1][0]; }); if (!f) break; move(f[1]);
+  }
+  if (says.length) { save(); after(3.5, () => toast(says.map(([n, p]) => p ? `${n}擋到了，幫你挪到旁邊` : `${n}沒地方放了，錢退給你`).slice(0, 2).join('。'), 3600)); }
+}
 
 /* ---- 拖著擺 ---- */
-function openKnick(t, i) {
-  const s = i === undefined ? { t, ...(findKnick(t) || { x: 3.2, z: 2.6, r: 2 }) } : { ...S.dc[i] }, c = KNICK[t]; if (i !== undefined) DCM[i].visible = false; const g = new T.Group(), m = knickModel(t); m.position.y = 0.02; g.add(m); const q = new T.Mesh(new T.PlaneGeometry(c.w + 0.14, c.d + 0.14), new T.MeshBasicMaterial({ transparent: true, opacity: 0.6, depthWrite: false })); q.rotation.x = -HP; q.position.y = 0.012; q.renderOrder = 2; g.add(q);
+function openKnick(t, i, at) {
+  const s = i === undefined ? { t, ...(at || findKnick(t)) } : { ...S.dc[i] }, c = KNICK[t]; if (i !== undefined) DCM[i].visible = false; const g = new T.Group(), m = knickModel(t); m.position.y = 0.02; g.add(m); const q = new T.Mesh(new T.PlaneGeometry(c.w + 0.14, c.d + 0.14), new T.MeshBasicMaterial({ transparent: true, opacity: 0.6, depthWrite: false })); q.rotation.x = -HP; q.position.y = 0.012; q.renderOrder = 2; g.add(q);
   GH = { dec: 1, s, i, g, m, mat: [q], cam: { x: s.x, z: s.z }, drag: null }; scene.add(g); S.st = 'place'; $('pls').hidden = i === undefined; $('pls').textContent = i === undefined ? '' : `賣掉 +${cash(kSell(t))}`; $('plh').textContent = (i === undefined ? '擺' : '搬') + c.n; $('plgo').dataset.p = i === undefined ? c.p : ''; ui('place'); moveKnick(s.x, s.z); $('plgo').focus({ preventScroll: true });
 }
 function moveKnick(x, z) {
@@ -63,7 +77,7 @@ function knickList() {
   $('prepn').innerHTML = charmLine(); const cnt = t => S.dc.filter(s => s.t === t).length; let o = S.dc.length ? `<li class="hd">擺著的（點一下可以搬或賣掉）</li><li class="wide"><div class="mine">${S.dc.map((s, i) => `<button data-k="mv" data-v="${i}"><img src="${knickIcon(s.t)}" alt=""><span>${KNICK[s.t].n}</span></button>`).join('')}</div></li><li class="hd">買新的</li>` : '';
   return o + KNICK.map((c, t) => { const n = cnt(t); return `<li class="up${n >= KMAX ? ' own' : ''}"><img src="${knickIcon(t)}" alt=""><div><b>${c.n}${n ? `<i class="n">有 ${n} 個</i>` : ''}</b><small>魅力 +${c.c}${c.rug ? '，可以踩' : ''}</small></div>${n >= KMAX ? '<em>擺滿了</em>' : `<button class="btn sm" data-k="buy" data-v="${t}"${S.money >= c.p ? '' : ' disabled'}>${S.money >= c.p ? cash(c.p) + ' 買' : '還差 ' + cash(c.p - S.money)}</button>`}</li>`; }).join('');
 }
-function knickClick(b) { const v = +b.dataset.v; Snd.pop(); if (b.dataset.k === 'mv') return openKnick(S.dc[v].t, v); if (S.money < KNICK[v].p) return; if (!findKnick(v)) return toast('找不到放得下的位置，先搬開或賣掉別的東西', 3000); openKnick(v); }
+function knickClick(b) { const v = +b.dataset.v; Snd.pop(); if (b.dataset.k === 'mv') return openKnick(S.dc[v].t, v); if (S.money < KNICK[v].p) return; const at = findKnick(v); if (!at) return toast('找不到放得下的位置，先搬開或賣掉別的東西', 3000); openKnick(v, undefined, at); }
 
 /* ================= 魅力 ================= */
 /* 買過的衣服、擺出來的小東西，加起來就是魅力。每 10 點，每天多一位客人 */
