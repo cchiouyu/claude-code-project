@@ -67,7 +67,7 @@ function turnGhost() { if (!GH) return; Snd.pop(); GH.s.r = (GH.s.r + 1) % 4; if
 function putGhost() {
   if (GH && GH.dec) return putKnick();
   if (!GH || GH.bad) return; const { s } = GH, c = CATS[s.t]; if (S.money < c.p) return; S.money -= c.p; S.b0 += c.p; S.sh.push({ t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }); S.stock.push(c.kiosk ? 0 : 4); S.pb.push(0); closePlace(1); applyUps(); snd('place', () => Snd.find()); lulu.happy = 1.4; burst(s.x, 1.2, s.z, '#ffd36a', 26); if (c.pack) webStart();
-  toast(c.pack ? '網路商店開張了！先幫你上架三樣，在「擴店」的「網店」可以換' : c.kiosk ? `${c.n}擺好了，買完的客人會自己去結帳` : `${c.n}擺好了，每天多一位客人。先送 4 ${c.u}`, 3000); save(); if (martB) return arOpen(0, S.sh.length - 1); S.focus = { u: { at: [s.x, 0.8, s.z], id: 'shelf' }, t: 2.6 }; peek(1); drawPrep();
+  toast(c.pack ? `網路商店開張了！先幫你上架 ${WEBL0} 種，在「擴店」的「網店」可以換` : c.kiosk ? `${c.n}擺好了，買完的客人會自己去結帳` : `${c.n}擺好了，每天多一位客人。先送 4 ${c.u}`, 3000); save(); if (martB) return arOpen(0, S.sh.length - 1); S.focus = { u: { at: [s.x, 0.8, s.z], id: 'shelf' }, t: 2.6 }; peek(1); drawPrep();
 }
 /* 拖到畫面邊緣時，鏡頭跟著移 */
 function placeStep(dt) { if (!GH) return; const g = GH, d = g.drag; if (d) { const w = innerWidth, h = innerHeight, e = 0.16, ex = d[0] < w * e ? 1 : d[0] > w * (1 - e) ? -1 : 0, ez = d[1] < h * e ? 1 : d[1] > h * (1 - e) - 60 ? -1 : 0; if (ex || ez) { g.cam.x = clamp(g.cam.x + ex * dt * 3.4, g.dec ? kLim()[0] : HX, g.dec ? kLim()[2] : hallX()); g.cam.z = clamp(g.cam.z + ez * dt * 3.4, 0, S.lots > 3 ? HD : RD); ghostAt(d[0], d[1]); } } else if (!AR) { const k = 1 - Math.exp(-dt * 3); g.cam.x = lerp(g.cam.x, g.s.x, k); g.cam.z = lerp(g.cam.z, g.s.z, k); } }
@@ -136,8 +136,13 @@ function selfPay(c, i) { c.kz = i; const p = ZP[8 + i]; walk(c, p.x, p.z, () => 
 function buyLot() { const n = lots(), p = LOTP[n]; if (n >= MAXL || S.money < p) return; S.money -= p; S.b0 += p; S.lots = n + 1; moreCast(); applyUps(); const mv = hallFix(); knickFix(); setTod(S.tod); const l = LOT(n); snd('build', () => Snd.find()); lulu.happy = 1.8; S.focus = { u: { at: [(l.x0 + l.x1) / 2, 0.6, (l.z0 + l.z1) / 2], id: 'lot' }, t: 4.5 }; peek(1); burst((l.x0 + l.x1) / 2, 1.2, (l.z0 + l.z1) / 2, '#ffd36a', 40); after(0.5, () => Snd.play('bark3', 0.8)); toast(n ? mv ? '店又變大了！剛好在柱子那邊的貨架，幫你挪開了' : '店又變大了！可以再擺更多貨架' : '隔壁是你的了！牆打通了，去「添購」買貨架和擺飾來擺', 4600); if (!n) mart = 'shelf'; drawPrep(); save(); }
 function hire(k) { if (!S.lots) return; S.staff[k] = S.staff[k] ? 0 : 1; crRec(k).r = 0; crSel = S.staff[k] ? k : ''; if (S.staff[k]) { const h = makeCrew(k); homeCrew(h); if (S.ngt) seats(); h.a.happy = 1.6; h.a.wave = 1.6; snd('hire', () => Snd.find()); toast(`${CREW[k].n}來上班了，每天薪水 ${cash(CREW[k].w)}`, 2600); } else { Snd.back(); toast(`${CREW[k].me}先回家休息了`, 2000); } drawPrep(); if (crSel) crewSee(); save(); }
 function buyAd(id) { const a = AD.find(a => a.id === id); if (!a || S.money < a.p || S.ads[id] > 0 || (a.web && !webOn())) return; S.money -= a.p; S.b0 += a.p; S.ads[id] = a.d; Snd.find(); toast(`${a.n}發出去了，${a.t}`, 2600); drawPrep(); save(); }
-/* 打烊時付薪水。錢不夠先取消加薪，連原本的薪水都付不出來，那幾位隔天不來 */
-function payday() { const o = { w: 0, off: [], cut: [], br: S.br.length * BRV }; for (const k of ['help', ...PAID]) if (crewHas(k)) { const q = crRec(k), m = CREW[k].me || CREW[k].n; if (q.r && S.money < wageOf(k)) { q.r = 0; o.cut.push(m); } const w = wageOf(k); if (S.money >= w) { S.money -= w; o.w += w; } else { S.staff[k] = 0; o.off.push(m); } } if (o.br) S.money += o.br; for (const a of AD) if (S.ads[a.id] > 0) S.ads[a.id]--; return o; }
+/* 打烊時：分店先匯錢回來，再付薪水。先算全部加起來夠不夠，不夠就取消所有人的加薪；連原本的薪水都付不出來，那幾位隔天才不來 */
+function payday() {
+  const o = { w: 0, off: [], cut: [], br: S.br.length * BRV }, l = ['help', ...PAID].filter(k => crewHas(k)), nm = k => CREW[k].me || CREW[k].n; S.money += o.br;
+  if (S.money < l.reduce((a, k) => a + wageOf(k), 0)) for (const k of l) { const q = crRec(k); if (q.r) { q.r = 0; o.cut.push(nm(k)); } }
+  for (const k of l) { const w = wageOf(k); if (!w || S.money >= w) { S.money -= w; o.w += w; } else { S.staff[k] = 0; o.off.push(nm(k)); } }
+  for (const a of AD) if (S.ads[a.id] > 0) S.ads[a.id]--; return o;
+}
 
 /* ================= 開店前的「擴店」 ================= */
 const SUBS = [['land', '土地'], ['staff', '員工'], ['ad', '廣告'], ['web', '網店']];
