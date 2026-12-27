@@ -136,4 +136,9 @@
   /* ---- 快轉（pace.js）：店裡走 3 倍快，一樣的聲音會擠在一起。太密的跳過，其他照常；平常不受影響。數字是最少隔幾秒 ---- */
   const GAP = { order: 1.2, dash: 1, crewCalm: 1, step: 0.22, bell: 1.1, slide: 1.1, pop: 0.3, paper: 0.45, beep: 0.22, drawer: 0.9, give: 0.9, shine: 0.7, mop: 0.35, sweep: 0.35, light: 1, heart: 1.2, combo: 0.6, talk: 1.1 }, last = {}, fast = () => typeof ffRun !== 'undefined' && ffRun;
   for (const k in GAP) { const f = Snd[k]; if (f) Snd[k] = (...a) => { const x = Snd.kit.ctx; if (x) { if (fast() && x.currentTime - (last[k] ?? -9) < GAP[k]) return; last[k] = x.currentTime; } return f(...a); }; }
+
+  /* ---- 打烊後（打烊單、評價、信、貼紙包、晚上到睡覺）點任何選項，都跟點開客人一樣是翻開小卡片，不用營業時的 pop 和 paper。
+     同一下會叫兩次的只響一次 ---- */
+  let leaf = 0; const late = () => typeof S !== 'undefined' && (S.ngt || ['day', 'rv', 'mail', 'pack', 'cert'].includes(S.st));
+  for (const k of ['pop', 'paper']) { const f = Snd[k]; Snd[k] = (...a) => { const x = Snd.kit.ctx; if (!x || !late()) return f(...a); const t = x.currentTime; if (t >= leaf && t - leaf < 0.1) return; leaf = t; Snd.panel(); }; }
 })();
