@@ -73,7 +73,7 @@ function putGhost() {
 function placeStep(dt) { if (!GH) return; const g = GH, d = g.drag; if (d) { const w = innerWidth, h = innerHeight, e = 0.16, ex = d[0] < w * e ? 1 : d[0] > w * (1 - e) ? -1 : 0, ez = d[1] < h * e ? 1 : d[1] > h * (1 - e) - 60 ? -1 : 0; if (ex || ez) { g.cam.x = clamp(g.cam.x + ex * dt * 3.4, g.dec ? kLim()[0] : HX, g.dec ? kLim()[2] : hallX()); g.cam.z = clamp(g.cam.z + ez * dt * 3.4, 0, S.lots > 3 ? HD : RD); ghostAt(d[0], d[1]); } } else if (!AR) { const k = 1 - Math.exp(-dt * 3); g.cam.x = lerp(g.cam.x, g.s.x, k); g.cam.z = lerp(g.cam.z, g.s.z, k); } }
 /* 手指點到地上的哪裡。GH.hx、hz：抓的地方離東西中間多遠，拖的時候才不會跳一下 */
 function floorAt(x, y) { const r = new T.Raycaster(); r.setFromCamera({ x: x / innerWidth * 2 - 1, y: 1 - y / innerHeight * 2 }, cam); return r.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3()); }
-function ghostAt(x, y) { const p = floorAt(x, y); if (!p) return; const a = Math.round(p.x * 8) + '|' + Math.round(p.z * 8); if (a === GH.at) return; GH.at = a; const o = GH.s.x + '|' + GH.s.z; moveGhost(p.x + (GH.hx || 0), p.z + (GH.hz || 0)); if (o !== GH.s.x + '|' + GH.s.z) Snd.tick && Snd.tick(10); }
+function ghostAt(x, y) { const p = floorAt(x, y); if (!p) return; const a = Math.round(p.x * 8) + '|' + Math.round(p.z * 8); if (a === GH.at) return; GH.at = a; const o = GH.s.x + '|' + GH.s.z; moveGhost(p.x + (GH.hx || 0), p.z + (GH.hz || 0)); if (o !== GH.s.x + '|' + GH.s.z) snd('drag', () => Snd.tick(10)); }
 
 /* ================= 新面孔：把原本的動物換毛色 ================= */
 const MOREL = [{ id: 'cat2', n: '黑貓' }, { id: 'fox2', n: '雪狐' }, { id: 'rab2', n: '粉兔' }, { id: 'bear2', n: '奶茶熊' }, { id: 'sheep2', n: '黑綿羊' }, { id: 'tora2', n: '白虎' }];
