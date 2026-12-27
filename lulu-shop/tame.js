@@ -23,16 +23,16 @@ const softL = () => custs.filter(c => softK(c) && mark(c)), tipOnce = (k, t, ms 
 /* 只有一位可以勸，就直接走過去；好幾位才要點 */
 function softBtn() {
   if (S.st === 'pay') return softHag(); if (S.st !== 'open' || darkNo()) return; if (S.aim === 5) { S.aim = 0; return Snd.back(); } S.aim = 0;
-  const l = softL(), ok = l.filter(softOk); if (!ok.length) { lulu.tiltT = 0.8; Snd.play('huh', 0.6); return toast(l.some(c => c.rk === 'thief') ? '小偷勸不聽，要用「教訓客人」' : l.length ? '勸過了，他不聽。改用「教訓客人」' : '現在沒有人需要勸', 2200); }
-  if (ok.length < 2) softTo(ok[0]); else { aimOn(5); Snd.pop(); } tipOnce('soft', '嚕嚕走過去好好講。他聽了會乖乖買東西，還會寫好評；不聽就只能教訓');
+  const l = softL(), ok = l.filter(softOk); if (!ok.length) { lulu.tiltT = 0.8; Snd.play('huh', 0.6); return toast(l.some(c => c.rk === 'thief') ? '小偷勸不聽，要教訓他' : l.length ? '勸過了，他不聽。要教訓他' : '現在沒有人需要勸', 2200); }
+  if (ok.length < 2) softTo(ok[0]); else { aimOn(5); Snd.pop(); } tipOnce('soft', '勸得動，他會買東西、寫好評');
 }
 function softTo(c) {
-  if (c && c.role === 'kid') c = KD && KD.p; S.aim = 0; if (!softK(c)) return; if (!softOk(c)) { Snd.back(); return toast(softK(c) === 'thief' ? '小偷勸不聽，要用「教訓客人」' : '勸過了，他不聽。改用「教訓客人」', 2200); } Snd.pop();
+  if (c && c.role === 'kid') c = KD && KD.p; S.aim = 0; if (!softK(c)) return; if (!softOk(c)) { Snd.back(); return toast(softK(c) === 'thief' ? '小偷勸不聽，要教訓他' : '勸過了，他不聽。要教訓他', 2200); } Snd.pop();
   task(() => c.role ? beside(c, () => { if (kidOn() && KD.p === c && S.st === 'open') doTalk(); }) : softGo(c, 0));
 }
 /* 走到他旁邊。路上他可能走掉或氣消了 */
 function softGo(c, n) {
-  const l = Math.hypot(c.x - P.x, c.z - P.z); if (S.st !== 'open' || !there(c) || !softOk(c)) return; if (l < (n ? 1.7 : 1)) return softSay(c); if (n > 3) return toast('他一直走來走去，等他站定再勸', 1800); beside(c, () => softGo(c, n + 1));
+  const l = Math.hypot(c.x - P.x, c.z - P.z); if (S.st !== 'open' || !there(c) || !softOk(c)) return; if (l < (n ? 1.7 : 1)) return softSay(c); if (n > 3) return toast('等他站定再勸', 1500); beside(c, () => softGo(c, n + 1));
 }
 function softSay(c) {
   const k = softK(c), ok = k === 'calm' || R2() * 100 < oddsOf(k); c.tlk = 1; P.go = null; P.face = aim2(P, c); c.hold = Math.max(c.hold || 0, 1.4); if (!c.a.sit && c.slot < 0) c.face = aim2(c, P);
@@ -51,13 +51,13 @@ function softYes(c, k) {
   clearDrop(c); if (a.ear) { a.hd.remove(a.ear); a.ear = null; } c.ear = 0; a.sit = 0; if (k === 'read' || k === 'pen') setHand(a, null); if (d && k !== 'pen') { S.stock[z] = Math.min(cap(), S.stock[z] + d); chipsN(); backIn(z); }
   Object.assign(c, { rk: 0, warn: 0, path: null, hold: 0.9 }); say(c, any(YESL[k]), 2); if (!rudes().length) S.aim = 0;
   if (k === 'rage' && c.slot >= 0) { c.st = 'queue'; c.face = 0; c.pat = c.max * 0.6; c.lo = 0.6; } else { c.slot = -1; c.list = c.list.filter(z => S.stock[z] > 0); visit(c); } /* 手上有東西就去排隊，空手的直接走 */
-  const go = c.out; if (go) a.base = 'smile'; toast(`${n}聽進去了，` + (k === 'rage' ? '願意再等一下' : k === 'cut' && !go ? '自己去後面排隊' : (d ? k === 'pen' ? `寫壞的 ${d} 支筆不能賣了，` : `亂丟的 ${d} 件都放回架上，` : '') + (go ? '乖乖走了' : '買完東西才走')) + '。口碑變好了', 3200);
+  const go = c.out; if (go) a.base = 'smile'; toast(`${n}聽進去了，` + (k === 'rage' ? '願意再等' : k === 'cut' && !go ? '去後面排隊了' : go ? '乖乖走了' : '還要買東西') + '，口碑變好', 2800);
 }
-function softNo(c) { lulu.tiltT = 0.8; say(c, any(NOL), 1.9); snd('softNo', () => Snd.growl(2)); burst(c.x, 1.25, c.z, '#ff6a4a', 10); toast(`${look(c)}勸不聽，改用「教訓客人」`, 2600); }
+function softNo(c) { lulu.tiltT = 0.8; say(c, any(NOL), 1.9); snd('softNo', () => Snd.growl(2)); burst(c.x, 1.25, c.z, '#ff6a4a', 10); toast(`${look(c)}勸不聽，要教訓他了`, 2400); }
 /* 殺價的：在結帳畫面勸。聽了照原價付，走的時候心情也好 */
 function softHag() {
   if (!pay || pay.stage !== 'haggle' || pay.c.tlk) return; const p = pay, c = p.c, ok = R2() * 100 < oddsOf('hag'); c.tlk = 1; S.aim = 0; p.stage = 'wait'; payUI(); lulu.nodT = 0.9; snd('soft', () => Snd.play('bark2', 0.5, 0.9)); say(LU, '汪～', 1.5, `（${any(SOFTL.hag)}）`);
-  after(1.25, () => { if (pay !== p) return; if (!ok) { p.stage = 'haggle'; payUI(); snd('softNo', () => Snd.growl(2)); return payMsg('「我不管，算我半價！」勸不聽'); } softWin(c, 'hag'); c.off = 1; caught('hag', 1); rep(0.06); payNext(); toast('「說得也是。」他照原價付，心情也變好了', 2400); });
+  after(1.25, () => { if (pay !== p) return; if (!ok) { p.stage = 'haggle'; payUI(); snd('softNo', () => Snd.growl(2)); return payMsg('「我不管，算我半價！」勸不聽'); } softWin(c, 'hag'); c.off = 1; caught('hag', 1); rep(0.06); payNext(); toast('他照原價付，心情也變好了', 2200); });
 }
 
 /* ---- 教訓：四招的小盤子 ---- */
@@ -67,7 +67,7 @@ const lastTrick = () => clamp(store.get('trk', 1) | 0, 1, 4), trayOff = () => { 
 function bestTrick() { const k = lastTrick(), b = rudes().sort((a, b) => badRank(a) - badRank(b))[0]; return b && b.ear && k === 2 ? 1 : b && b.rk === 'pen' && k === 1 ? 2 : k; }
 function tameBtn() {
   if (S.st === 'pay') return payTame(); if (S.st !== 'open') return; if (trayOn) { trayOn = 0; S.aim = 0; return Snd.back(); } if (S.aim && S.aim < 5) { trayOn = 1; S.aimT = 14; return Snd.pop(); }
-  S.aim = 0; grab(bestTrick()); if (!S.aim) return; trayOn = 1; tipOnce('tame', `${WAY[S.aim].n}拿好了，點要教訓誰。也可以換另外三招`);
+  S.aim = 0; grab(bestTrick()); if (!S.aim) return; trayOn = 1; tipOnce('tame', `${WAY[S.aim].n}拿好了，點要教訓誰`);
 }
 /* 選一招（也是鍵盤 F、R、G、H）。記住，下次先拿這一招 */
 function trick(k) { if (S.st === 'pay') return pay && pay.tm ? payHit(k) : payTame(); const t = trayOff(); if (S.aim === k && !t) return grab(k); if (S.aim) { aimOn(k); Snd.pop(); } else grab(k); if (S.aim === k) store.set('trk', k); }

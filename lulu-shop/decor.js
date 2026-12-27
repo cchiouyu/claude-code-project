@@ -59,7 +59,7 @@ function knickFix() {
     const pts = mustGo(), bad = pts.find(p => !nearFree(p)); if (!bad) break; const l = S.dc.map((s, i) => [Math.hypot(s.x - bad.x, s.z - bad.z), i]).filter(([, i]) => !KNICK[S.dc[i].t].rug).sort((a, b) => a[0] - b[0]);
     const f = l.find(([, i]) => { const o = kplaced(S.dc[i]); return navTry(SOL.filter(b => !(b.kn && b.x0 === o.x0 && b.z0 === o.z0)), [], [bad])[1][0]; }); if (!f) break; move(f[1]);
   }
-  if (says.length) { save(); after(3.5, () => toast(says.map(([n, p]) => p ? `${n}擋到了，幫你挪到旁邊` : `${n}沒地方放了，錢退給你`).slice(0, 2).join('。'), 3600)); }
+  if (says.length) { save(); after(3.5, () => toast(says.map(([n, p]) => p ? `${n}擋到了，幫你挪開` : `${n}沒地方放，錢退你`).slice(0, 2).join('。'), 3600)); }
 }
 
 /* ---- 拖著擺 ---- */
@@ -79,17 +79,17 @@ const sideAt = () => (GH ? GH.s.x : AR ? AR.cam.x : 0) > RW;
 function sideUI() { const e = $(AR ? 'arside' : 'plside'); e.hidden = !S.lots || !!GH && !GH.dec; e.textContent = sideAt() ? '回本店' : '去新賣場'; }
 function sideGo() {
   const to = sideAt() ? 0 : 1; if (!GH) { Snd.pop(); Object.assign(AR.cam, to ? { x: HX + 2.4, z: 3.4 } : { x: 3.2, z: 2.6 }); return sideUI(); }
-  const { t } = GH.s, p = findKnick(t, null, GH.i, to); if (!p) { Snd.play('huh', 0.6); return toast(`${to ? '新賣場' : '本店'}沒有放得下的位置，先挪出一點空位`, 2400); } Snd.pop(); GH.s.r = p.r; moveKnick(p.x, p.z); Object.assign(GH.cam, { x: p.x, z: p.z }); if (AR) arKeep();
+  const { t } = GH.s, p = findKnick(t, null, GH.i, to); if (!p) { Snd.play('huh', 0.6); return toast(`${to ? '新賣場' : '本店'}放不下了，先挪出空位`, 2400); } snd('lift', Snd.pop); GH.s.r = p.r; moveKnick(p.x, p.z); Object.assign(GH.cam, { x: p.x, z: p.z }); if (AR) arKeep();
 }
 function putKnick() {
   if (!GH || GH.bad) return; const { s } = GH, c = KNICK[s.t], n = charmN(); if (S.money < c.p) return; S.money -= c.p; S.b0 += c.p; S.dc.push({ t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }); closePlace(1); applyUps(); snd('place', () => Snd.find()); lulu.happy = 1.2; burst(s.x, 0.8, s.z, '#ffd36a', 22); charmUp(c.n, c.c, n); save();
   if (martB) return arOpen(1, S.dc.length - 1); S.focus = { u: { at: [s.x, 0.5, s.z], id: 'knick' }, t: 2.4 }; peek(1); drawPrep();
 }
 /* 「添購」裡按了買 */
-function knickClick(b) { const v = +b.dataset.v; Snd.pop(); if (S.money < KNICK[v].p) return; const at = findKnick(v); if (!at) return toast('找不到放得下的位置，先到「佈置」搬開別的東西', 3000); openKnick(v, at); }
+function knickClick(b) { const v = +b.dataset.v; Snd.pop(); if (S.money < KNICK[v].p) return; const at = findKnick(v); if (!at) return toast('放不下了，先到「佈置」搬開別的東西', 2800); openKnick(v, at); }
 
 /* ================= 魅力 ================= */
 /* 買過的衣服、擺出來的小東西，加起來就是魅力。每 10 點，每天多一位客人 */
 const charm = () => wearC() + (S.dc || []).reduce((s, d) => s + KNICK[d.t].c, 0), charmN = () => Math.floor(charm() / 10);
 const charmLine = () => { const c = charm(), n = charmN(); return `<b class="chm">魅力 ${c}</b>${n ? `每天多 ${n} 位客人。` : '每 10 點，每天多一位客人。'}再 ${10 - c % 10} 點${n ? '又' : '就'}多一位。`; };
-function charmUp(n, c, was) { const k = charmN(); toast(k > was ? `${n}，魅力 +${c}！現在每天多 ${k} 位客人` : `${n}，魅力 +${c}。再 ${10 - charm() % 10} 點，每天就多一位客人`, 3200); if (k > was) after(0.4, () => Snd.play('bark3', 0.7)); }
+function charmUp(n, c, was) { const k = charmN(); toast(k > was ? `魅力 +${c}！現在每天多 ${k} 位客人` : `魅力 +${c}，再 ${10 - charm() % 10} 點每天多一位客人`, 2800); if (k > was) after(0.4, () => Snd.play('bark3', 0.7)); }

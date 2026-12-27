@@ -50,12 +50,12 @@ function arSel(q) {
 function arKeep(end) {
   if (!GH) return; const k = arK(), i = GH.i, l = k ? S.dc : S.sh, s = GH.s, o = l[i], same = Math.abs(o.x - s.x) + Math.abs(o.z - s.z) < 0.002 && o.r === s.r;
   if (!GH.bad && !same) { arSnap(); l[i] = { t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }; arFix(); snd('place', () => Snd.knock()); }
-  if (!end) return arUI(); scene.remove(GH.g); arMod(k, i).visible = true; if (GH.bad) toast('放不下，先擺回原來的位置', 1800); GH = null;
+  if (!end) return arUI(); scene.remove(GH.g); arMod(k, i).visible = true; if (GH.bad) toast('放不下，先擺回原位', 1800); GH = null;
 }
 /* 店裡重新算一次：哪裡能走、客人站哪裡 */
 function arFix() { applyUps(); if (GH) arMod(arK(), GH.i).visible = false; arPads(); save(); }
 function arTurn() {
-  if (!GH) return; const { x, z } = GH.s; Snd.pop(); GH.s.r = (GH.s.r + 1) % 4; moveGhost(x, z);
+  if (!GH) return; const { x, z } = GH.s; snd('turn', Snd.pop); GH.s.r = (GH.s.r + 1) % 4; moveGhost(x, z);
   /* 轉過去剛好卡到：在旁邊找一個放得下的 */
   if (GH.bad) { const d = GH.dec ? 0.125 : 0.25, l = []; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) l.push([a * d, b * d]); l.sort((p, q) => Math.hypot(...p) - Math.hypot(...q)); if (!l.some(([a, b]) => { moveGhost(x + a, z + b); return !GH.bad; })) moveGhost(x, z); } arKeep();
 }
@@ -75,13 +75,13 @@ function arUndo() {
 }
 
 /* ---- 手指和鍵盤（play.js 的 controls 會叫） ---- */
-function arDown(x, y) { const q = arPick(x, y), p = floorAt(x, y); if (!q) { AR.pan = p && [x, y]; return; } if (!(GH && arK() === q.k && GH.i === q.i)) { Snd.pop(); arSel(q); } AR.dn = 1; if (p) { GH.hx = GH.s.x - p.x; GH.hz = GH.s.z - p.z; } }
+function arDown(x, y) { const q = arPick(x, y), p = floorAt(x, y); if (!q) { AR.pan = p && [x, y]; return; } if (!(GH && arK() === q.k && GH.i === q.i)) { snd('lift', Snd.pop); arSel(q); } AR.dn = 1; if (p) { GH.hx = GH.s.x - p.x; GH.hz = GH.s.z - p.z; } }
 function arMove(x, y, mv) {
   if (AR.dn && GH) { if (mv > 6) { GH.drag = [x, y]; ghostAt(x, y); } return; } if (!AR.pan) return; const a = floorAt(...AR.pan), b = floorAt(x, y), [x0, z0, x1, z1] = kLim(); if (a && b) { AR.cam.x = clamp(AR.cam.x + a.x - b.x, x0, x1); AR.cam.z = clamp(AR.cam.z + a.z - b.z, z0, z1); sideUI(); } AR.pan = [x, y];
 }
 function arUp(x, y, mv) {
   const dn = AR.dn, pan = AR.pan; AR.dn = 0; AR.pan = null; if (GH) GH.drag = null; if (dn) { if (mv > 6) arKeep(); return; } if (mv > 6 || !pan) return; if (GH) { Snd.back(); return arSel(); }
-  const r = arRay(x, y); if (SOL.all.some(o => (!o.up || has(o.up)) && Math.max(o.x1 - o.x0, o.z1 - o.z0) < 4 && arHit(r, o, 1))) toast('這是固定在店裡的，搬不動。有黃框的才能搬', 2200);
+  const r = arRay(x, y); if (SOL.all.some(o => (!o.up || has(o.up)) && Math.max(o.x1 - o.x0, o.z1 - o.z0) < 4 && arHit(r, o, 1))) toast('這個搬不動，有黃框的才能搬', 2000);
 }
 function arKey(e, k) {
   if (k) { e.preventDefault(); const dx = { a: 0.25, d: -0.25 }[k] || 0, dz = { w: 0.25, s: -0.25 }[k] || 0; if (GH) { moveGhost(GH.s.x + dx, GH.s.z + dz); arKeep(); } else { const [x0, z0, x1, z1] = kLim(); AR.cam.x = clamp(AR.cam.x + dx * 2, x0, x1); AR.cam.z = clamp(AR.cam.z + dz * 2, z0, z1); sideUI(); } }

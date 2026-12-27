@@ -8,8 +8,8 @@ const crewOn = h => !!h.aid && crew.includes(h) && h.a.root.visible && S.st === 
 const crewName = h => CREW[h.k].me || CREW[h.k].n, crewPace = h => h.sulk > 0 || (darkOn() && h.k !== 'help') ? 0 : (h.zip > 0 ? ZIPK : 1) * crewSpd(h.k);
 function pokeCrew(h, w) {
   const n = crewName(h); if (h.sulk > 0) { say(h, '……', 1.4); Snd.play('huh', 0.5, 0.8); return; } h.pk = (h.pk || 0) + 1; D.poke = (D.poke || 0) + 1; Snd.play('huh', 0.7, 1.4);
-  if (h.pk < 3) { h.zip = ZIPT; h.own = 0; h.a.happy = 0.9; say(h, any(POKE[h.pk - 1]), 1.8); burst(h.x, 1.1, h.z, '#ffd36a', 16); snd('zip', () => Snd.cheer()); toast(`${n}打起精神了！${ZIPT} 秒內動作快很多` + (h.pk > 1 ? '。今天別再弄他了' : ''), 2800); return; }
-  h.sulk = SULKT; h.zip = 0; h.a.happy = 0; h.a.sit = h.k === 'cash' ? 0 : 1; h.a.base = 'angry'; say(h, any(SULK), 2.2); Snd.sad(); toast(`${n}生悶氣，${SULKT} 秒不做事。一天弄兩下就好`, 3200);
+  if (h.pk < 3) { h.zip = ZIPT; h.own = 0; h.a.happy = 0.9; say(h, any(POKE[h.pk - 1]), 1.8); burst(h.x, 1.1, h.z, '#ffd36a', 16); snd('zip', () => Snd.cheer()); toast(`${n}打起精神了！${ZIPT} 秒內快很多` + (h.pk > 1 ? '。今天別再弄了' : ''), 2400); return; }
+  h.sulk = SULKT; h.zip = 0; h.a.happy = 0; h.a.sit = h.k === 'cash' ? 0 : 1; h.a.base = 'angry'; say(h, any(SULK), 2.2); Snd.sad(); toast(`${n}生悶氣，${SULKT} 秒不做事`, 2600);
 }
 /* 每一格：倒數，氣消了就站起來 */
 function pokeStep(dt) { for (const h of crew) { if (h.zip > 0) h.zip = Math.max(0, h.zip - dt); if (h.sulk > 0 && (h.sulk -= dt) <= 0) { h.sulk = 0; h.a.sit = 0; h.a.base = 'smile'; say(h, '好啦，繼續。', 1.6); } } }

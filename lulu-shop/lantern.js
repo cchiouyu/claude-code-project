@@ -64,8 +64,8 @@ function fesStep() {
   fesDraw(); if (S.vent || !S.fes || !['prep', 'open', 'zone', 'day'].includes(S.st) || !fesOn()) return;
   S.fes.o.forEach((o, j) => {
     if (o.ok || !fesIn(j)) return; const v = fesF(o), q = ORD[o.i], done = v >= fesM(o), full = o.g >= fesN(o);
-    if (done && full) { o.ok = 1; const n = fesW(o.i); fesDraw(); Snd.light(); lulu.happy = 1.6; const at = LAMPS.now[j].position; burst(at.x, at.y, at.z, '#ffd36a', 24); if (S.st !== 'day') toast(`${n}的燈籠亮了！點燈節那天，${FX[q.e].t}`, 4200); if (S.st === 'prep') { S.focus = { u: { at: [at.x, at.y, at.z] }, t: 2.6 }; peek(1); } return; }
-    if (S.st === 'open' && done && !D['fd' + j] && o.f < fesM(o)) { D['fd' + j] = 1; Snd.find(); toast(`${fesW(o.i)}拜託的事做到了，還差${ZONES[q.z][1]} ${fesN(o) - o.g} ${ZONES[q.z][2]}，明天早上裝箱`, 3400); }
+    if (done && full) { o.ok = 1; const n = fesW(o.i); fesDraw(); Snd.light(); lulu.happy = 1.6; const at = LAMPS.now[j].position; burst(at.x, at.y, at.z, '#ffd36a', 24); if (S.st !== 'day') toast(`${n}的燈籠亮了！點燈節${FX[q.e].t}`, 3200); if (S.st === 'prep') { S.focus = { u: { at: [at.x, at.y, at.z] }, t: 2.6 }; peek(1); } return; }
+    if (S.st === 'open' && done && !D['fd' + j] && o.f < fesM(o)) { D['fd' + j] = 1; Snd.find(); toast(`${fesW(o.i)}的事做到了！還差${ZONES[q.z][1]} ${fesN(o) - o.g} ${ZONES[q.z][2]}`, 3000); }
   });
 }
 /* 還沒做到的事，也寫在目標那張紙上 */

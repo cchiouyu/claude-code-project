@@ -36,7 +36,7 @@ function aideJob(h, go) {
 function aideFill(h, go, z) {
   const o = storeDoor(h, z); h.job = z; go(o.x, o.z - (o === DOOR2 ? 0.02 : 0), () => {
     h.job = null; const n = canFill(z); if (!n) { h.t = 0.7; return; } S.money -= n * COST[z]; D.out += n * COST[z]; hud(); h.box = { z, n }; setHand(h.a, boxModel(z)); const s = aideShelf(z);
-    go(s[0], s[1], () => { h.face = FACE[z]; h.box = null; const m = Math.min(n, cap() - S.stock[z]); S.stock[z] += m; S.money += (n - m) * COST[z]; D.out -= (n - m) * COST[z]; hud(); setHand(h.a, null); h.a.happy = 0.9; Snd.paper(); chipsN(); if (h.k === 'help') aided('aF'); if (!S.staff.stock) toast(`工讀生補了 ${m} ${ZONES[z][2]}${ZONES[z][1]}`, 1800); backIn(z); h.t = 0.9; });
+    go(s[0], s[1], () => { h.face = FACE[z]; h.box = null; const m = Math.min(n, cap() - S.stock[z]); S.stock[z] += m; S.money += (n - m) * COST[z]; D.out -= (n - m) * COST[z]; hud(); setHand(h.a, null); h.a.happy = 0.9; Snd.paper(); chipsN(); if (h.k === 'help') aided('aF'); if (!S.staff.stock) few('aide', `工讀生補了 ${m} ${ZONES[z][2]}${ZONES[z][1]}`, 1800); backIn(z); h.t = 0.9; });
   }); return true;
 }
 
