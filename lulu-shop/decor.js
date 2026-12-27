@@ -1,5 +1,6 @@
 /* 擺飾：晚上在「添購」買小東西擺在店裡，想放哪就放哪（之後要搬、收起來在「佈置」，tidy.js）。每樣都有魅力，魅力每 10 點，每天多一位客人。
    S.dc：擺著的，{t 種類, x, z, r 轉幾個直角}。地毯可以踩，其他的會擋路，所以要留路給客人走。
+   店裡每個角落都能擺，買下來的地也是：有新賣場時，新買的先幫你放在那邊，按「回本店」「去新賣場」就換邊（sideGo）。
    拖曳、轉向、放下沿用擺貨架那一套（grow.js 的 GH），GH.dec 表示現在擺的是小東西。 */
 const kpaw = (b, x, z, s, c) => { b.ball(x, 0.006, z + s * 0.14, s * 0.3, 0.005, s * 0.24, c, { seg: 20, n: 4 }); for (const [a, q] of [[-0.36, -0.1], [-0.13, -0.32], [0.13, -0.32], [0.36, -0.1]]) b.ball(x + a * s, 0.006, z + q * s, s * 0.105, 0.005, s * 0.14, c, { seg: 14, n: 4 }); };
 const disc = (b, r, y, h, c, seg = 40) => b.lathe(0, y, 0, [[r, 0], [r, h * 0.6], [r - 0.012, h]], c, { seg, crease: -1 });
@@ -38,15 +39,16 @@ const KDOOR = [2.55, -0.2, 3.85, 1.25];
 /* 店裡每個要走得到的地方：商品前面、排隊的位子、倉庫、收銀機、店員站的地方 */
 const mustGo = () => [...zs().map(z => ZP[z]), ...QUE, DOOR2, DESK, { x: PASPOT[0], z: PASPOT[1] }, ...Object.keys(CREW).filter(k => CREW[k].on()).map(k => CREW[k]), ...(S.lots ? [{ x: DOOR3.x + 0.2, z: DOOR3.z }, { x: DX, z: 0.7 }, { x: 7.1, z: 4.4 }] : [])];
 function knickBad(s, skip) {
-  const c = KNICK[s.t], q = kplaced(s), m = c.rug ? 0.06 : 0; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { const x = lerp(q.x0 + m, q.x1 - m, i / 4), z = lerp(q.z0 + m, q.z1 - m, j / 4); if (shut0(x, z) && !(z < 0.24 && z > 0.02 && x > 0.05 && x < RW - 0.05 && shut0(x, 0.3) === false)) return '超出店面了'; } if (c.rug) return S.dc.some((o, i) => i !== skip && KNICK[o.t].rug && cross(q, kplaced(o), 0.05)) ? '跟別的地毯疊在一起' : '';
-  const own = skip === undefined ? null : kplaced(S.dc[skip]), rest = SOL.filter(b => !(own && b.kn && b.x0 === own.x0 && b.z0 === own.z0)); if (rest.some(b => cross(q, b, 0.01))) return '跟別的東西疊在一起'; if (cross(q, { x0: KDOOR[0], z0: KDOOR[1], x1: KDOOR[2], z1: KDOOR[3] }, 0.01) || (S.lots && cross(q, { x0: DX - 0.75, z0: -0.2, x1: DX + 0.75, z1: 1.15 }, 0.01))) return '會擋住門口';
+  const c = KNICK[s.t], q = kplaced(s), m = c.rug ? 0.06 : 0; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { const x = lerp(q.x0 + m, q.x1 - m, i / 4), z = lerp(q.z0 + m, q.z1 - m, j / 4); if (shut0(x, z) && !(z < 0.24 && z > 0.02 && x > 0.05 && x < RW - 0.05 && shut0(x, 0.3) === false)) return S.lots && q.x0 < HX && q.x1 > RW - 0.24 ? '這裡是中間的牆，再拖過去一點就好' : '超出店面了'; } if (c.rug) return S.dc.some((o, i) => i !== skip && KNICK[o.t].rug && cross(q, kplaced(o), 0.05)) ? '跟別的地毯疊在一起' : '';
+  const own = skip === undefined ? null : kplaced(S.dc[skip]), rest = SOL.filter(b => !(own && b.kn && b.x0 === own.x0 && b.z0 === own.z0)); const hit = rest.find(b => cross(q, b, 0.01)); if (hit) return !hit.hall ? '跟別的東西疊在一起' : q.x0 < HX && q.x1 > RW - 0.24 ? '這裡是中間的牆，再拖過去一點就好' : '碰到牆、柱子或盆栽了'; if (cross(q, { x0: KDOOR[0], z0: KDOOR[1], x1: KDOOR[2], z1: KDOOR[3] }, 0.01) || (S.lots && cross(q, { x0: DX - 0.75, z0: -0.2, x1: DX + 0.75, z1: 1.15 }, 0.01))) return '會擋住門口';
   const [was, now] = navTry(rest, [q], mustGo()); return now.some((ok, i) => !ok && was[i]) ? '會把路擋住' : '';
 }
 const kLim = () => [has('u_room') ? XR.x0 : 0, 0, S.lots ? hallX() : RW, S.lots > 3 ? HD : RD];
-/* 先幫你找一個放得下的位置：靠牆、靠家具的角落，離門口不遠、不擋路。at：從這裡往外找；skip：正在挪的是第幾個 */
-function findKnick(t, at, skip) {
-  const [x0, z0, x1, z1] = kLim(), c = KNICK[t], r0 = Math.max(c.w, c.d) / 2 + 0.3, l = [], wall = (x, z) => { let n = 0; if (!c.rug) for (let i = 0; i < 8; i++) if (!free(x + Math.sin(i / 8 * TAU) * r0, z + Math.cos(i / 8 * TAU) * r0)) n++; return n; };
-  for (let x = Math.ceil(x0 * 4) / 4 + 0.25; x < x1; x += 0.25) for (let z = z0 + 0.25; z < z1; z += 0.25) l.push([x, z, at ? Math.hypot(x - at.x, z - at.z) : Math.hypot(x - 3.2, z - 2) * 0.5 - wall(x, z) * 0.3 + (x > RW ? 9 : 0)]);
+/* 先幫你找一個放得下的位置：靠牆、靠家具的角落，離門口不遠、不擋路。at：從這裡往外找；skip：正在挪的是第幾個。
+   side：1 只找新賣場、0 只找本店；沒寫的話，買了地就先找新賣場，擺不下才找本店 */
+function findKnick(t, at, skip, side) {
+  const [x0, z0, x1, z1] = kLim(), c = KNICK[t], hall = side ?? S.lots, mx = hall ? HX + 2.2 : 3.2, mz = hall ? 3.4 : 2, far = hall ? 1.1 : 0.5, r0 = Math.max(c.w, c.d) / 2 + 0.3, l = [], wall = (x, z) => { let n = 0; if (!c.rug) for (let i = 0; i < 8; i++) if (!free(x + Math.sin(i / 8 * TAU) * r0, z + Math.cos(i / 8 * TAU) * r0)) n++; return n; };
+  for (let x = Math.ceil(x0 * 4) / 4 + 0.25; x < x1; x += 0.25) for (let z = z0 + 0.25; z < z1; z += 0.25) if (side === undefined || x > RW === !!side) l.push([x, z, at ? Math.hypot(x - at.x, z - at.z) : Math.hypot(x - mx, z - mz) * far - wall(x, z) * 0.3 + (x > RW === !!hall ? 0 : 99)]);
   l.sort((a, b) => a[2] - b[2]); for (const [x, z] of l) for (const r of at ? [at.r, at.r + 1 & 3] : [2, 1]) if (!knickBad({ t, x, z, r }, skip)) return { x, z, r }; return null;
 }
 /* 後來才買的設備、柱子可能蓋到擺好的小東西，或是把路擋住：挪到旁邊；真的沒地方放就全額退錢 */
@@ -66,10 +68,18 @@ function knickGhost(s, i) {
   if (i !== undefined) DCM[i].visible = false; const c = KNICK[s.t], g = new T.Group(), m = knickModel(s.t); m.position.y = 0.02; g.add(m); const q = new T.Mesh(new T.PlaneGeometry(c.w + 0.14, c.d + 0.14), new T.MeshBasicMaterial({ transparent: true, opacity: 0.6, depthWrite: false })); q.rotation.x = -HP; q.position.y = 0.012; q.renderOrder = 2; g.add(q);
   GH = { dec: 1, s, i, g, m, mat: [q], cam: { x: s.x, z: s.z }, drag: null }; g.position.set(s.x, 0, s.z); g.rotation.y = s.r * HP; probeAt(s.x, s.z, m.uP.value); scene.add(g);
 }
-function openKnick(t, at) { knickGhost({ t, ...at }); S.st = 'place'; $('plh').textContent = '擺' + KNICK[t].n; $('plgo').dataset.p = KNICK[t].p; ui('place'); moveKnick(at.x, at.z); $('plgo').focus({ preventScroll: true }); }
+function openKnick(t, at) { knickGhost({ t, ...at }); S.st = 'place'; $('plc').classList.toggle('two', S.lots > 0); $('plh').textContent = '擺' + KNICK[t].n; $('plgo').dataset.p = KNICK[t].p; ui('place'); moveKnick(at.x, at.z); $('plgo').focus({ preventScroll: true }); }
 function moveKnick(x, z) {
-  const s = GH.s, c = KNICK[s.t], [x0, z0, x1, z1] = kLim(), o = s.r % 2, hw = (o ? c.d : c.w) / 2, hd = (o ? c.w : c.d) / 2, m = c.rug ? 0.2 : 0.25, g = v => Math.round(v * 8) / 8; s.x = clamp(g(x), x0 + hw + m, x1 - hw - m); s.z = clamp(g(z), z0 + hd + 0.04, z1 - hd - m); const why = GH.bad = knickBad(s, GH.i); GH.g.position.set(s.x, 0, s.z); GH.g.rotation.y = s.r * HP; probeAt(s.x, s.z, GH.m.uP.value); GH.mat[0].material.color.copy(col(why ? '#e2402f' : '#4fb06a')); if (AR) return arSay(why);
-  $('plt').textContent = why ? `這裡不行：${why}` : c.rug ? '綠色就能放。地毯可以踩，不會擋路' : '綠色就能放'; $('plt').classList.toggle('no', !!why); $('plgo').disabled = !!why; const p = +$('plgo').dataset.p; $('plgo').textContent = p ? `放這裡　−${cash(p)}` : '放這裡';
+  const s = GH.s, c = KNICK[s.t], [x0, z0, x1, z1] = kLim(), o = s.r % 2, hw = (o ? c.d : c.w) / 2, hd = (o ? c.w : c.d) / 2, m = c.rug ? 0.2 : 0.25, g = v => Math.round(v * 8) / 8; s.x = clamp(g(x), x0 + hw + m, x1 - hw - m); s.z = clamp(g(z), z0 + hd + 0.04, z1 - hd - m); const why = GH.bad = knickBad(s, GH.i); GH.g.position.set(s.x, 0, s.z); GH.g.rotation.y = s.r * HP; probeAt(s.x, s.z, GH.m.uP.value); GH.mat[0].material.color.copy(col(why ? '#e2402f' : '#4fb06a')); sideUI(); if (AR) return arSay(why);
+  $('plt').textContent = why ? `這裡不行：${why}` : (c.rug ? '綠色就能放。地毯可以踩，不會擋路' : '綠色就能放') + (S.lots ? '。買下的地都能擺，拖到畫面邊邊會往旁邊移' : ''); $('plt').classList.toggle('no', !!why); $('plgo').disabled = !!why; const p = +$('plgo').dataset.p; $('plgo').textContent = p ? `放這裡　−${cash(p)}` : '放這裡';
+}
+/* 買了地以後，店分成本店和新賣場兩邊，一個畫面看不完：這顆按鈕換到另一邊，手上拿著擺飾就一起帶過去。
+   貨架只能擺在新賣場，拿著貨架時不用換 */
+const sideAt = () => (GH ? GH.s.x : AR ? AR.cam.x : 0) > RW;
+function sideUI() { const e = $(AR ? 'arside' : 'plside'); e.hidden = !S.lots || !!GH && !GH.dec; e.textContent = sideAt() ? '回本店' : '去新賣場'; }
+function sideGo() {
+  const to = sideAt() ? 0 : 1; if (!GH) { Snd.pop(); Object.assign(AR.cam, to ? { x: HX + 2.4, z: 3.4 } : { x: 3.2, z: 2.6 }); return sideUI(); }
+  const { t } = GH.s, p = findKnick(t, null, GH.i, to); if (!p) { Snd.play('huh', 0.6); return toast(`${to ? '新賣場' : '本店'}沒有放得下的位置，先挪出一點空位`, 2400); } Snd.pop(); GH.s.r = p.r; moveKnick(p.x, p.z); Object.assign(GH.cam, { x: p.x, z: p.z }); if (AR) arKeep();
 }
 function putKnick() {
   if (!GH || GH.bad) return; const { s } = GH, c = KNICK[s.t], n = charmN(); if (S.money < c.p) return; S.money -= c.p; S.b0 += c.p; S.dc.push({ t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }); closePlace(1); applyUps(); snd('place', () => Snd.find()); lulu.happy = 1.2; burst(s.x, 0.8, s.z, '#ffd36a', 22); charmUp(c.n, c.c, n); save();

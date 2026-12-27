@@ -34,7 +34,7 @@ const has = u => S.ups.includes(u), cap = () => has('u_ladder') ? 12 : 8, name =
 /* ---- 存檔 ---- */
 const KEEP = ['day', 'money', 'rep', 'stock', 'ups', 'served', 'solved', 'best', 'signs', 'perf', 'over', 'ev', 'fund', 'tape', 'yell', 'gold', 'over2', 'streak', 'r2seen', 'dseen', 'lots', 'sh', 'staff', 'ads', 'br', 'top', 'all', 'xseen', 'wr', 'fit', 'dc', 'ngt', 'nseen', 'pz', 'pzseen', 'web', 'eve', 'ppl', 'tops', 'inc', 'bx', 'cr'];
 function save() { const o = {}; KEEP.forEach(k => o[k] = S[k]); writeSave(o); }
-function newGame() { Object.assign(S, { day: 1, money: 600, rep: 2, stock: [4, 4, 4, 4, 4, 4, 0, 0], ups: [], served: 0, solved: 0, best: 0, signs: [], perf: 0, tape: 0, yell: 0, over: 0, ev: 'no', fund: 0, gold: [], over2: 0, streak: 0, r2seen: 0, dseen: 1, lots: 0, sh: [], staff: {}, ads: {}, br: [], top: 0, all: 0, xseen: 1, wr: [], fit: {}, dc: [], bx: [], ngt: 0, eve: 0, nseen: 0, pz: {}, pzseen: 0, web: { g: [] }, ppl: 0, tops: [], inc: {} }); joyNew(); lulu.marks = []; lulu.redraw(); save(); }
+function newGame() { Object.assign(S, { day: 1, money: 600, rep: 2, stock: [4, 4, 4, 4, 4, 4, 0, 0], ups: [], served: 0, solved: 0, best: 0, signs: [], perf: 0, tape: 0, yell: 0, over: 0, ev: 'no', fund: 0, gold: [], over2: 0, streak: 0, r2seen: 0, dseen: 1, lots: 0, sh: [], staff: {}, ads: {}, br: [], top: 0, all: 0, xseen: 1, wr: [], fit: {}, dc: [], bx: [], ngt: 0, eve: 0, nseen: 0, pz: {}, pzseen: 0, web: { g: [] }, ppl: 0, tops: [], inc: {}, cr: {} }); joyNew(); lulu.marks = []; lulu.redraw(); save(); }
 
 /* ---- 錢、口碑、目標 ---- */
 function earn(v) { S.money += v; D.in += v; S.best = Math.max(S.best, D.in); hud(); }

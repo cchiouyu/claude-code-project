@@ -21,7 +21,7 @@ function shelfRows() {
 }
 const knickRows = () => KNICK.map((c, t) => { const b = boxN(1, t), n = S.dc.filter(s => s.t === t).length + b; return `<li class="up${n >= KMAX ? ' own' : ''}"><img src="${knickIcon(t)}" alt=""><div><b>${c.n}${n ? `<i class="n">有 ${n} 個${boxT(b)}</i>` : ''}</b><small>魅力 +${c.c}${c.rug ? '，可以踩' : ''}</small></div>${n >= KMAX ? '<em>買滿了</em>' : `<button class="btn sm" data-k="buy" data-v="${t}"${S.money >= c.p ? '' : ' disabled'}>${S.money >= c.p ? cash(c.p) + ' 買' : '還差 ' + cash(c.p - S.money)}</button>`}</li>`; }).join('');
 function martList() {
-  $('prepn').innerHTML = mart === 'knick' ? charmLine() : mart === 'shelf' ? S.lots ? '買了就自己挑位置擺。每多一座賣東西的架子，每天多一位客人。' : '先到「擴店」買下隔壁的地，才有地方擺新貨架。' : '買一次就一直有用。';
+  $('prepn').innerHTML = mart === 'knick' ? charmLine() + (S.lots ? '買下的地都能擺。' : '') : mart === 'shelf' ? S.lots ? '買了就自己挑位置擺。每多一座賣東西的架子，每天多一位客人。' : '先到「擴店」買下隔壁的地，才有地方擺新貨架。' : '買一次就一直有用。';
   return subTabs('mart', MART, mart) + (mart === 'shelf' ? shelfRows() : mart === 'knick' ? knickRows() : devs().sort((a, b) => rank(a) - rank(b)).map(upRow).join(''));
 }
 /* 直接打開添購的某一頁 */

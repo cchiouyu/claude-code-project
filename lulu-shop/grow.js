@@ -54,7 +54,7 @@ function shelfGhost(s, i) {
   GH = { s, i, g, mat: [pl(c.w + 0.16, c.d + 0.16, 0, 0.6), pl(0.72, 0.62, c.d / 2 + 0.42, 0.75)], cam: { x: s.x, z: s.z }, drag: null }; GH.mat[1].material.map = arrT(); g.position.set(s.x, 0, s.z); g.rotation.y = s.r * HP; scene.add(g);
 }
 /* 買新的：先幫你挑一個位置，按「放這裡」才付錢 */
-function openPlace(t, at) { shelfGhost({ t, ...at }); S.st = 'place'; $('plh').textContent = '擺' + CATS[t].n; $('plgo').dataset.p = CATS[t].p; ui('place'); moveGhost(at.x, at.z); $('plgo').focus({ preventScroll: true }); }
+function openPlace(t, at) { shelfGhost({ t, ...at }); S.st = 'place'; $('plc').classList.remove('two'); sideUI(); $('plh').textContent = '擺' + CATS[t].n; $('plgo').dataset.p = CATS[t].p; ui('place'); moveGhost(at.x, at.z); $('plgo').focus({ preventScroll: true }); }
 const arrT = once(() => tx(cv(128, 128, g => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(64, 22); g.lineTo(108, 74); g.lineTo(80, 74); g.lineTo(80, 108); g.lineTo(48, 108); g.lineTo(48, 74); g.lineTo(20, 74); g.fill(); }))), sellV = i => { const s = S.sh[i], c = CATS[s.t]; return Math.round(c.p / 2) + S.stock[8 + i] * (c.cost || 0); };
 /* 靠牆會吸過去，其他地方一格 25 公分 */
 function moveGhost(x, z) {
@@ -133,7 +133,7 @@ const freeKiosk = () => S.sh ? S.sh.findIndex((s, i) => CATS[s.t].kiosk && !CATS
 function selfPay(c, i) { c.kz = i; const p = ZP[8 + i]; walk(c, p.x, p.z, () => { c.st = 'self'; c.face = FACE[8 + i]; c.t = 5 + c.cart.length * 1.4; }); }
 
 /* ================= 買地 ================= */
-function buyLot() { const n = lots(), p = LOTP[n]; if (n >= MAXL || S.money < p) return; S.money -= p; S.b0 += p; S.lots = n + 1; moreCast(); applyUps(); const mv = hallFix(); knickFix(); setTod(S.tod); const l = LOT(n); snd('build', () => Snd.find()); lulu.happy = 1.8; S.focus = { u: { at: [(l.x0 + l.x1) / 2, 0.6, (l.z0 + l.z1) / 2], id: 'lot' }, t: 4.5 }; peek(1); burst((l.x0 + l.x1) / 2, 1.2, (l.z0 + l.z1) / 2, '#ffd36a', 40); after(0.5, () => Snd.play('bark3', 0.8)); toast(n ? mv ? '店又變大了！剛好在柱子那邊的貨架，幫你挪開了' : '店又變大了！可以再擺更多貨架' : '隔壁是你的了！牆打通了，去「添購」買新的貨架來擺', 4600); if (!n) mart = 'shelf'; drawPrep(); save(); }
+function buyLot() { const n = lots(), p = LOTP[n]; if (n >= MAXL || S.money < p) return; S.money -= p; S.b0 += p; S.lots = n + 1; moreCast(); applyUps(); const mv = hallFix(); knickFix(); setTod(S.tod); const l = LOT(n); snd('build', () => Snd.find()); lulu.happy = 1.8; S.focus = { u: { at: [(l.x0 + l.x1) / 2, 0.6, (l.z0 + l.z1) / 2], id: 'lot' }, t: 4.5 }; peek(1); burst((l.x0 + l.x1) / 2, 1.2, (l.z0 + l.z1) / 2, '#ffd36a', 40); after(0.5, () => Snd.play('bark3', 0.8)); toast(n ? mv ? '店又變大了！剛好在柱子那邊的貨架，幫你挪開了' : '店又變大了！可以再擺更多貨架' : '隔壁是你的了！牆打通了，去「添購」買貨架和擺飾來擺', 4600); if (!n) mart = 'shelf'; drawPrep(); save(); }
 function hire(k) { if (!S.lots) return; S.staff[k] = S.staff[k] ? 0 : 1; crRec(k).r = 0; crSel = S.staff[k] ? k : ''; if (S.staff[k]) { const h = makeCrew(k); homeCrew(h); if (S.ngt) seats(); h.a.happy = 1.6; h.a.wave = 1.6; snd('hire', () => Snd.find()); toast(`${CREW[k].n}來上班了，每天薪水 ${cash(CREW[k].w)}`, 2600); } else { Snd.back(); toast(`${CREW[k].me}先回家休息了`, 2000); } drawPrep(); save(); }
 function buyAd(id) { const a = AD.find(a => a.id === id); if (!a || S.money < a.p || S.ads[id] > 0 || (a.web && !webOn())) return; S.money -= a.p; S.b0 += a.p; S.ads[id] = a.d; Snd.find(); toast(`${a.n}發出去了，${a.t}`, 2600); drawPrep(); save(); }
 /* 打烊時付薪水。錢不夠先取消加薪，連原本的薪水都付不出來，那幾位隔天不來 */
