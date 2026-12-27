@@ -5,7 +5,7 @@ const ZIPT = 20, SULKT = 10, ZIPK = 1.7;
 const POKE = [['哇！醒了醒了！', '馬上做、馬上做！', '好！衝了！', '收到！'], ['好痛！我在動了啦', '又來？好啦好啦', '最後一次喔！']], SULK = ['哼。', '我要休息一下。', '一直弄人家…', '不想做了。'], CREWYELL = ['動作快一點！', '別發呆，客人在等！', '打起精神來！', '再五分鐘就休息！'];
 SCOLD.crew = CREWYELL;
 const crewOn = h => !!h.aid && crew.includes(h) && h.a.root.visible && S.st === 'open', there = c => custs.includes(c) || crewOn(c), mob = () => S.st === 'open' ? [...custs, ...crew.filter(crewOn)] : custs;
-const crewName = h => CREW[h.k].me || CREW[h.k].n, crewPace = h => h.sulk > 0 ? 0 : h.zip > 0 ? ZIPK : 1;
+const crewName = h => CREW[h.k].me || CREW[h.k].n, crewPace = h => h.sulk > 0 || (darkOn() && h.k !== 'help') ? 0 : h.zip > 0 ? ZIPK : 1;
 function pokeCrew(h, w) {
   const n = crewName(h); if (h.sulk > 0) { say(h, '……', 1.4); Snd.play('huh', 0.5, 0.8); return; } h.pk = (h.pk || 0) + 1; D.poke = (D.poke || 0) + 1; Snd.play('huh', 0.7, 1.4);
   if (h.pk < 3) { h.zip = ZIPT; h.a.happy = 0.9; say(h, any(POKE[h.pk - 1]), 1.8); burst(h.x, 1.1, h.z, '#ffd36a', 16); snd('zip', () => Snd.cheer()); toast(`${n}打起精神了！${ZIPT} 秒內動作快很多` + (h.pk > 1 ? '。今天別再弄他了' : ''), 2800); return; }

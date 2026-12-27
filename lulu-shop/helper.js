@@ -14,6 +14,7 @@ const aideDone = (h, t = 0.7) => { h.work = null; h.t = t; if (!h.box) setHand(h
 
 /* 回傳 true：找到事做了 */
 function aideJob(h, go) {
+  if (darkOn()) return darkJob(h, go);
   if (h.work) { h.work(); return true; }
   const z = lowZ(2); if (z !== undefined) return aideFill(h, go, z);
   const mine = c => (P.go && P.go.c === c) || [ask, pay, stamp, track].some(q => q && q.c === c), c = custs.filter(c => hot(c) && !c.tea && !mine(c) && c.pat / c.max < 0.45).sort((a, b) => a.pat / a.max - b.pat / b.max)[0], by = c && aideBy(h, c);

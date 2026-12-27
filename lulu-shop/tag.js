@@ -3,7 +3,7 @@
 /* 回傳 [圖, 字, 顏色]；顏色 1 是綠的，2 是灰的。擴店的貨架有兩座一樣的，名字後面的編號不用寫 */
 function tagOf(c) {
   if (c.role || c.tag || ['rude', 'show', 'queue', 'pay'].includes(c.st) || (c.st === 'prob' && c.prob)) return null; if (c.hold > 0 && c.slip && c.a.sit) return ['', '滑倒了', 2];
-  if (c.out) return c.z < 0 ? null : c.a.base !== 'sad' && !c.a.panic ? ['2-5', '買好了', 1] : ['', '走了', 2];
+  if (c.out) return c.z < 0 || c.rk === 'thief' ? null : c.a.base !== 'sad' && !c.a.panic ? ['2-5', '買好了', 1] : ['', '走了', 2];
   if (c.st === 'auto') return ['', '結帳中']; if (c.kz >= 0) return ['', c.st === 'self' ? '自助結帳中' : '去自助結帳']; if (c.slot >= 0) return ['', '去排隊'];
   const z = c.list[0]; return z === undefined ? ['', c.wait ? '等排隊' : '想一想'] : [z + '-0', '逛' + ZONES[z][1].replace(/ \d+$/, '')];
 }

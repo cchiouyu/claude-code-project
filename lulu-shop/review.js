@@ -44,7 +44,7 @@ function noteRv(c, ok) {
   if (S.vent || c.role || c.out || !S.rv) return; const L = D.rv = D.rv || [], it = c.cart[0], o = { i: c.ci, s: 5 };
   if (!c.fan || (c.hag && ok)) { const k = c.fan ? 'hag' : c.rk; if (RVT['x' + k]) L.push({ i: { mess: 5, cut: 4, hag: 3, read: 2, pen: 7 }[k], s: 1, x: 1, k: 'x' + k }); return; }
   const zk = z => z > 7 ? 'g' + S.sh[z - 8].t : 'z' + z; if (it) o.z = (it.z > 7 ? zk(it.z) : it.z) + '-' + it.k; const help = c.did && RVT[c.did] ? c.did : '';
-  if (!ok) Object.assign(o, c.hurt ? { s: 1, k: 'hurt' } : c.rk === 'rage' ? { s: 1, k: c.warn ? 'rage' : 'short' } : c.dear && !c.slip ? { s: 3, k: 'dear' } : { s: 2, k: c.slip ? 'slip' : 'gone' });
+  if (!ok) Object.assign(o, c.dark ? { s: 2, k: 'dark' } : c.hurt ? { s: 1, k: 'hurt' } : c.rk === 'rage' ? { s: 1, k: c.warn ? 'rage' : 'short' } : c.dear && !c.slip ? { s: 3, k: 'dear' } : { s: 2, k: c.slip ? 'slip' : 'gone' });
   else {
     const B = [c.hurt && ['hurt', 3], c.slip && ['slip', 2], c.sh && ['short', 2], c.warn && ['warn', 1], c.yuck && ['yuck', 1]].filter(Boolean);
     const lose = B.reduce((a, b) => a + b[1], 0), nice = help ? 'help' : c.jig ? 'dance' : ''; // 小毛病遇到幫忙或跳舞，就不扣了

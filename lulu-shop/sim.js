@@ -32,9 +32,9 @@ const R2 = Math.random, any = a => a[R2() * a.length | 0], shuffle = a => { for 
 const has = u => S.ups.includes(u), cap = () => has('u_ladder') ? 12 : 8, name = it => KINDS[it.k][1] + ZONES[it.z][1], EV = () => EVS[S.ev] || EVS.no, MODAL = ['pay', 'ask', 'stamp', 'zone', 'kid'], look = c => LOOKS[c.ci].n + nick(c);
 
 /* ---- 存檔 ---- */
-const KEEP = ['day', 'money', 'rep', 'stock', 'ups', 'served', 'solved', 'best', 'signs', 'perf', 'over', 'ev', 'fund', 'tape', 'yell', 'gold', 'over2', 'streak', 'r2seen', 'dseen', 'lots', 'sh', 'staff', 'ads', 'br', 'top', 'all', 'xseen', 'wr', 'fit', 'dc', 'ngt', 'nseen', 'pz', 'pzseen', 'web', 'eve', 'ppl', 'tops'];
+const KEEP = ['day', 'money', 'rep', 'stock', 'ups', 'served', 'solved', 'best', 'signs', 'perf', 'over', 'ev', 'fund', 'tape', 'yell', 'gold', 'over2', 'streak', 'r2seen', 'dseen', 'lots', 'sh', 'staff', 'ads', 'br', 'top', 'all', 'xseen', 'wr', 'fit', 'dc', 'ngt', 'nseen', 'pz', 'pzseen', 'web', 'eve', 'ppl', 'tops', 'inc'];
 function save() { const o = {}; KEEP.forEach(k => o[k] = S[k]); writeSave(o); }
-function newGame() { Object.assign(S, { day: 1, money: 600, rep: 2, stock: [4, 4, 4, 4, 4, 4, 0, 0], ups: [], served: 0, solved: 0, best: 0, signs: [], perf: 0, tape: 0, yell: 0, over: 0, ev: 'no', fund: 0, gold: [], over2: 0, streak: 0, r2seen: 0, dseen: 1, lots: 0, sh: [], staff: {}, ads: {}, br: [], top: 0, all: 0, xseen: 1, wr: [], fit: {}, dc: [], ngt: 0, eve: 0, nseen: 0, pz: {}, pzseen: 0, web: { g: [] }, ppl: 0, tops: [] }); joyNew(); lulu.marks = []; lulu.redraw(); save(); }
+function newGame() { Object.assign(S, { day: 1, money: 600, rep: 2, stock: [4, 4, 4, 4, 4, 4, 0, 0], ups: [], served: 0, solved: 0, best: 0, signs: [], perf: 0, tape: 0, yell: 0, over: 0, ev: 'no', fund: 0, gold: [], over2: 0, streak: 0, r2seen: 0, dseen: 1, lots: 0, sh: [], staff: {}, ads: {}, br: [], top: 0, all: 0, xseen: 1, wr: [], fit: {}, dc: [], ngt: 0, eve: 0, nseen: 0, pz: {}, pzseen: 0, web: { g: [] }, ppl: 0, tops: [], inc: {} }); joyNew(); lulu.marks = []; lulu.redraw(); save(); }
 
 /* ---- 錢、口碑、目標 ---- */
 function earn(v) { S.money += v; D.in += v; S.best = Math.max(S.best, D.in); hud(); }
@@ -48,16 +48,16 @@ const crowd = add => clamp(Math.round(4 + Math.min(S.day, 5) + (S.rep - 2)) + (h
 function openShop() {
   clearShop(); D = day0(); S.shutW = 0;
   do S.kci = R2() * cast.length | 0; while (hired(S.kci) || S.kci === 7); /* 小灰鼠自己是小孩，不當家長 */ kidOf(S.kci); S.d0 = S.b0 = 0; S.clock = 0; S.len = (has('u_room') ? 172 : 150) + (hard().n + joyN()) * 8 + (shelfN() + adN() + charmN() + Math.max(0, pzN())) * 4.2; shut = 0; goals();
-  const n = crowd(joyN()); D.n = n; D.plan = planDirt(n); arr = Array.from({ length: n }, (_, i) => ({ t: 1.2 + (S.len * 0.84) * i / n + (i ? rr(-2, 2) : 0), i })).concat(planRude(n), planKid()).sort((a, b) => a.t - b.t); joyOpen(); webOpen();
+  const n = crowd(joyN()); D.n = n; D.plan = planDirt(n); arr = Array.from({ length: n }, (_, i) => ({ t: 1.2 + (S.len * 0.84) * i / n + (i ? rr(-2, 2) : 0), i })).concat(incPlan(planRude(n)), planKid()).sort((a, b) => a.t - b.t); joyOpen(); webOpen();
   Object.assign(P, { x: 4.56, z: 6.36, ry: Math.PI, go: null, box: null, next: null }); setTod(0.15); S.st = 'open'; ui('open'); Snd.bell(); after(0.4, () => { Snd.play('bark', 0.7); lulu.happy = 0.9; }); toast(S.day === 1 ? '開門了！第一位客人馬上來' : `第 ${S.day} 天，開門！今天大概有 ${n} 位客人`, 3200);
 }
-function clearShop() { clearKid(); clearDirt(); aideHome(); S.aim = 0; tapes.forEach(q => scene.remove(q.g)); tapes = []; cast.forEach(calmDown); custs.forEach(c => { clearDrop(c); c.a.root.visible = c.a.sh.visible = false; c.el.remove(); }); custs = []; lulu.sit = 0; rolls.forEach(dropRoll); rolls = []; endTrack(); arr = []; pay = ask = stamp = null; payG.clear(); setHand(lulu, null); P.go = P.box = P.next = null; tasks.length = 0; }
+function clearShop() { incOff(); clearKid(); clearDirt(); aideHome(); S.aim = 0; tapes.forEach(q => scene.remove(q.g)); tapes = []; cast.forEach(calmDown); custs.forEach(c => { clearDrop(c); c.a.root.visible = c.a.sh.visible = false; c.el.remove(); }); custs = []; lulu.sit = 0; rolls.forEach(dropRoll); rolls = []; endTrack(); arr = []; pay = ask = stamp = null; payG.clear(); setHand(lulu, null); P.go = P.box = P.next = null; tasks.length = 0; }
 const dropRoll = r => { scene.remove(r.g); r.el.remove(); };
 
 /* ---- 客人 ---- */
 const WANT = [3, 3, 2, 2.4, 1.6, 2.4, 1.9, 1.7], wantOf = z => z < 8 ? WANT[z] : CATS[S.sh[z - 8].t].wt || 0; // 每一種有多少人想買
 function plan(i, rk) {
-  if (rk) return { list: [rk === 'mess' ? S.stock.indexOf(Math.max(...S.stock)) : rk === 'pen' ? 5 : any(rk === 'read' ? [0, 1, 3, 4].filter(z => !blockedBy(z)) : [0, 1, 3, 5])] };
+  if (rk) return { list: [rk === 'thief' ? thfPick() : rk === 'mess' ? S.stock.indexOf(Math.max(...S.stock)) : rk === 'pen' ? 5 : any(rk === 'read' ? [0, 1, 3, 4].filter(z => !blockedBy(z)) : [0, 1, 3, 5])] };
   const A_ = zs(), w = [...WANT, ...S.sh.map(s => CATS[s.t].wt || 0)].map((v, z) => v * ((z < 8 ? (EV().z || []).includes(z) : (EV().g || []).includes(S.sh[z - 8].t)) ? 2.4 : 1) * pzW(z)), kd = shelfN(), same = (a, b) => a === b || ZONES[a][0] === ZONES[b][0], used = z => list.some(q => same(q, z)), list = []; let n = 1 + (R2() < 0.62 ? 1 : 0) + (R2() < 0.22 ? 1 : 0) + (has('u_maneki') && R2() < 0.55 ? 1 : 0) + (R2() < hard().b ? 1 : 0) + (has('u_room') && R2() < 0.4 ? 1 : 0) + (kd > 3 && R2() < 0.4 ? 1 : 0) + (kd > 9 && R2() < 0.4 ? 1 : 0); n = Math.min(kd ? 5 : 4, n);
   while (n--) { let s = A_.reduce((a, z) => a + (used(z) ? 0 : w[z]), 0) * R2(), z = 0; for (z of A_) { if (used(z)) continue; s -= w[z]; if (s <= 0) break; } if (!list.includes(z)) list.push(z); } let t = null; const can = Object.keys(PROB).filter(k => PROB[k].d <= S.day), now = can.filter(k => PROB[k].d === S.day);
   if (S.day === 1) { if (i === 0) return { list: [1] }; if (i === 1 || i === 3) t = 'find'; } else if (i >= 1 && i <= now.length) t = now[i - 1]; else if (R2() < (lv() ? 0.6 : 0.5) * Math.min(1, 21 / D.n)) t = any(S.day > 2 ? [...can, 'find', 'gift'] : can); /* 挑東西的問法最多種，多問一點 */
@@ -76,7 +76,7 @@ function spot(z, c) { for (const o of [0, 0.58, -0.58, 1.1, -1.1]) { const x = Z
 function walk(c, x, z, next) { c.at = { x, z }; c.path = path(c.x, c.z, x, z) || [[x, z]]; c.st = 'go'; c.next = next; }
 function visit(c) { if (!c.list.length) return c.rk === 'cut' ? cutIn(c) : c.cart.length ? toQueue(c) : leave(c, 0); const z = c.list[0], s = spot(z, c); walk(c, s.x, s.z, () => { c.st = 'browse'; c.t = rr(1.3, 2.6); c.face = FACE[z]; }); }
 function pickup(c) {
-  const z = c.list[0]; if (S.stock[z] < 1 && sib(z) !== undefined && (!c.prob || c.prob.on || c.prob.z !== z)) { c.list[0] = sib(z); return visit(c); } if (c.rk === 'mess' || c.rk === 'read' || (c.rk === 'pen' && S.stock[5] > 0)) return startRude(c, c.rk); if (!c.rk && squeeze(c)) return; if (c.rk && S.stock[z] < 1) { c.list = []; return visit(c); } if (c.prob && !c.prob.on) { if (c.prob.t !== 'lost' && S.stock[z] < 1) c.prob = null; else return trouble(c, c.prob); }
+  const z = c.list[0]; if (S.stock[z] < 1 && sib(z) !== undefined && (!c.prob || c.prob.on || c.prob.z !== z)) { c.list[0] = sib(z); return visit(c); } if (c.rk === 'mess' || c.rk === 'read' || c.rk === 'thief' || (c.rk === 'pen' && S.stock[5] > 0)) return startRude(c, c.rk); if (!c.rk && squeeze(c)) return; if (c.rk && S.stock[z] < 1) { c.list = []; return visit(c); } if (c.prob && !c.prob.on) { if (c.prob.t !== 'lost' && S.stock[z] < 1) c.prob = null; else return trouble(c, c.prob); }
   if (S.stock[z] < 1) return trouble(c, { t: 'out', z, k: 0 }); if (tooDear(c, z)) return; take(c, { z, k: R2() * 6 | 0 }); }
 function take(c, it) { S.stock[it.z]--; onSale(c, it.z); c.cart.push(it); c.list.shift(); const m = makeItem(it.z, it.k); m.scale.setScalar(0.8); m.position.y = -0.04; setHand(c.a, m); Snd.pop(); chipsN(); visit(c); }
 function trouble(c, p) {
@@ -102,7 +102,7 @@ function beside(c, cb) {
   const b = nearBy(P, c, 0.62, (x, z) => !custs.some(q => q !== c && Math.hypot(q.x - x, q.z - z) < 0.35)), d = Math.hypot(c.x - P.x, c.z - P.z), done = () => { P.face = Math.atan2(c.x - P.x, c.z - P.z); cb(); };
   /* 隔著桌子就在旁邊，或被別的客人擋住：不用繞過去，直接講。隔著牆不行 */ if (!b || (d < 1.25 && b.l > d + 0.8 && P.x > 0 === c.x > 0)) { P.go = null; return done(); } goTo(b.x, b.z, done, c);
 }
-function tapCust(c) { if (c.slot > 0) c = front() || c; /* 點隊伍裡的誰都一樣，從第一位開始結 */ if (S.st !== 'open' || !hot(c)) return; task(() => {
+function tapCust(c) { if (darkNo()) return; if (c.slot > 0) c = front() || c; /* 點隊伍裡的誰都一樣，從第一位開始結 */ if (S.st !== 'open' || !hot(c)) return; task(() => {
   if (c.st === 'queue') return goTo(DESK.x, DESK.z, () => { P.face = Math.PI; if (c.st === 'queue' && c.slot === 0) openPay(c); }, c); const p = c.prob; if (!p) return; if (p.t === 'out') return openZone(p.z); if (p.t === 'spill') return nextRoll();
   beside(c, () => { if (c.prob !== p) return; if (p.t === 'lost') { if (p.found) return giveBack(c); startTrack(c); } else openHelp(c); }); }); }
 function nextRoll() { const r = rolls.slice().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; if (r) tapRoll(r); }
@@ -116,7 +116,7 @@ function foundIt() { const { c, p, x, z } = track; p.found = 1; endTrack(); burs
 function giveBack(c) { if (!c.prob || c.prob.t !== 'lost') return; const w = LOSTN[c.prob.w]; setHand(lulu, null); solved(c, `${w}找回來了，${look(c)}鬆了一口氣`); }
 /* 補貨 */
 const canFill = z => Math.max(0, Math.min(5, cap() - S.stock[z], Math.floor(S.money / COST[z])));
-function restock(z) { const n = canFill(z); if (!n) return; task(() => { toast('去倉庫拿貨', 1300); { const d = storeDoor(P, z); goTo(d.x, d.z, () => { const m = canFill(z); if (!m) return; const v = m * COST[z]; S.money -= v; D.out += v; hud(); Snd.slide(); P.box = { z, n: m }; setHand(lulu, boxModel(z)); goTo(ZP[z].x, ZP[z].z); }); } }); }
+function restock(z) { const n = canFill(z); if (!n || darkNo()) return; task(() => { toast('去倉庫拿貨', 1300); { const d = storeDoor(P, z); goTo(d.x, d.z, () => { const m = canFill(z); if (!m) return; const v = m * COST[z]; S.money -= v; D.out += v; hud(); Snd.slide(); P.box = { z, n: m }; setHand(lulu, boxModel(z)); goTo(ZP[z].x, ZP[z].z); }); } }); }
 /* 架上又有貨了：等這一種的客人自己拿 */
 function backIn(z) { custs.forEach(c => { if (c.st === 'prob' && c.prob.t === 'out' && c.prob.z === z && S.stock[z] > 0) { c.prob = null; c.did = 'out'; c.a.base = 'smile'; c.a.happy = 0.8; rep(0.05); take(c, { z, k: R2() * 6 | 0 }); } }) }
 function deliver() { const { z, n: m } = P.box, n = Math.min(m, cap() - S.stock[z]); S.stock[z] += n; if (n < m) { const v = (m - n) * COST[z]; S.money += v; D.out -= v; hud(); } /* 放不下的退錢 */ P.box = null; P.go = null; P.face = FACE[z]; setHand(lulu, null); Snd.paper(); Snd.give(); chipsN(); toast(`${ZONES[z][1]}補了 ${n} ${ZONES[z][2]}`, 1800); backIn(z); const f = P.next; P.next = null; f && f(); }
@@ -124,7 +124,8 @@ function deliver() { const { z, n: m } = P.box, n = Math.min(m, cap() - S.stock[
 /* ---- 現在最急的事 ---- */
 const by = c => { if (P.go) return false; const a = c.st === 'queue' ? DESK : c; return Math.hypot(a.x - P.x, a.z - P.z) < 0.95; }; // 已經走到他旁邊了
 function urgent() {
-  const bad = rudes().sort((a, b) => !!RUDE[a.rk].q - !!RUDE[b.rk].q)[0], hits = bad && Math.ceil(bad.hp / powOf(S.aim || 1)); if (S.aim) return { why: `點要${WAY[S.aim].v}誰。` + (bad ? `奧客是${look(bad)}，` + (S.aim === 2 && bad.ear ? '他戴耳機聽不到，換一招' : `還要 ${hits} 下`) : kidOn() ? `不管小孩的是${look(KD.p)}` : S.vent ? '家長還沒進門' : '店裡沒有奧客喔') };
+  if (darkOn() && !S.aim) return darkAct(); const bad = rudes().sort((a, b) => badRank(a) - badRank(b))[0], hits = bad && Math.ceil(bad.hp / powOf(S.aim || 1)); if (S.aim) return { why: `點要${WAY[S.aim].v}誰。` + (bad ? `${bad.rk === 'thief' ? '小偷' : '奧客'}是${look(bad)}，` + (S.aim === 2 && bad.ear ? '他戴耳機聽不到，換一招' : `還要 ${hits} 下`) : kidOn() ? `不管小孩的是${look(KD.p)}` : S.vent ? '家長還沒進門' : '店裡沒有奧客喔') };
+  if (bad && bad.rk === 'thief') return { why: thfWhy(bad), label: '拿膠帶', f: tapeBtn, at: bad, now: 1 };
   if (bad && bad.ear) return { why: `${look(bad)}坐著不走，罵不到，換別招`, label: '拿膠帶', f: tapeBtn, at: bad, now: 1 }; if (bad && bad.rk === 'pen') return { why: `${look(bad)}一直試寫不買，罵他比較有用`, label: '罵他', f: yellBtn, at: bad, now: 1 };
   if (bad) return { why: `${look(bad)}在${RUDE[bad.rk].b}，選一招趕他走`, label: '拿膠帶', f: tapeBtn, at: bad, now: 1 };
   if (P.box) return { why: `把箱子送到${ZONES[P.box.z][1]}區`, label: '送過去', f: () => goTo(ZP[P.box.z].x, ZP[P.box.z].z), at: ZP[P.box.z] }; const wait = custs.filter(c => hot(c) && !(track && track.c === c)); if (track && !wait.some(c => c.pat / c.max < 0.45)) /* 找東西時，別人快等不下去了就先去顧 */ return { why: `找${LOSTN[track.p.w]}：按「嗅嗅」看方向，走過去`, label: '嗅嗅', f: sniff, c: track.c };
@@ -168,9 +169,9 @@ const tick = () => S.st !== 'open' ? 1 : !custs.length ? TICK.empty : quiet() ? 
 
 /* ---- 每一步 ---- */
 function simStep(dt) {
-  const run = S.st === 'open' ? 1 : MODAL.includes(S.st) ? 0.35 : 0; if (!run) return; if (!S.vent) S.clock += dt * run * tick(); if (pay && pay.stage !== 'end') pay.t += dt; if (pay && ['cash', 'exact', 'phone'].includes(pay.stage)) pay.c.a.give = pay.stage === 'phone' ? 2 : 1;
+  const run = S.st === 'open' ? 1 : MODAL.includes(S.st) ? 0.35 : 0; if (!run || darkStep(dt * run)) return; if (!S.vent) S.clock += dt * run * tick(); if (pay && pay.stage !== 'end') pay.t += dt; if (pay && ['cash', 'exact', 'phone'].includes(pay.stage)) pay.c.a.give = pay.stage === 'phone' ? 2 : 1;
   if (arr.length && arr[0].t <= S.clock && custs.filter(c => !c.role).length < (touch ? 5 : 6) + Math.min(4, S.lots || 0) && spawn(arr[0]) !== false) arr.shift();
-  rudeStep(dt * run); kidStep(dt * run); choreStep(dt * run); webStep(); const loud = noisy();
+  rudeStep(dt * run); kidStep(dt * run); choreStep(dt * run); webStep(); incStep(); const loud = noisy();
   for (const c of custs.slice()) { temper(c);
     if (c.st === 'browse') { c.t -= dt; if (c.t <= 0) c.wait ? toQueue(c) : pickup(c); } if (c.st === 'self' && (c.t -= dt * run) <= 0) { Snd.beep(); autoPaid(c); } if (c.st === 'queue') { const f = QUE.findIndex((_, s) => s < c.slot && !custs.some(q => q !== c && q.slot === s)); if (f >= 0) { if (!f) c.pat = Math.max(c.pat, c.max * 0.4); stand(c, f); } }
     if ((c.st === 'queue' || c.st === 'prob') && !(track && track.c === c && track.near < 1.2)) { const k = c.pat / c.max; c.pat -= dt * run * loud * (c.st === 'queue' && c.slot ? 0.5 : 1) * (P.go && P.go.c === c ? 0.3 : 1) * (S.st !== 'open' && ask && ask.c === c ? 0.6 : 1); if (k > 0.3 && c.pat / c.max <= 0.3 && !c.warn) { c.warn = 1; toast(`${look(c)}等到生氣了，再不理會變奧客`, 2600); Snd.play('huh', 0.5, 0.7); } if (c.pat <= 0 && !(stamp && stamp.c === c)) blowUp(c); } }

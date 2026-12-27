@@ -37,6 +37,7 @@ function startNew(c) {
   toast(c.rk === 'read' ? `${look(c)}坐在${ZONES[z][1]}架前面不走，要買的客人過不去。他戴耳機，罵他聽不到，先用膠帶丟他` : `${look(c)}一直試寫又不買，把筆都寫到沒水。他手腳很快，膠帶很難丟中，罵他比較有用`, 6000);
 }
 function newStep(c, dt) {
+  if (c.rk === 'thief') return thiefStep(c, dt);
   if ((c.nl = (c.nl ?? 1.6) - dt) <= 0) { c.nl = 5.2; if (!S.aim && S.st === 'open') say(c, any(c.rk === 'read' ? READL : PENL), 2); if (c.rk === 'read') Snd.paper(); }
   if (c.rk === 'pen' && !c.path && (c.nx -= dt) <= 0) { c.nx = 4; if (c.drop.length < 5 && S.stock[5] > 0) { knock(c); ink(c); } }
 }
