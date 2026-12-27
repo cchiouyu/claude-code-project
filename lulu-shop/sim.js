@@ -67,7 +67,7 @@ function plan(i, rk) {
 function whoNext(rk) { for (let n = 0; n < cast.length; n++) { const ci = castI++ % cast.length; if (!(custs.some(c => c.ci === ci) || ci === S.kci || hired(ci) || (KD && ci === 7) || (rk && skipFan(ci)))) return ci; } }
 function spawn({ i, rk, kid }) {
   if (kid) return kidCome(S.kci);   const ci = rvBack(rk) ?? whoNext(rk); if (ci === undefined) return false; const a = cast[ci], q = favor(ci, plan(i, rk), rk), dx = q.list[0] > 7 && R2() < 0.75 ? DX : 3.2, el = document.createElement('button'), c = { id: ++uid, ci, a, dx, x: dx + rr(-0.12, 0.12), z: -1.3, ry: 0, list: q.list, prob: q.p, rk, fan: !rk, hag: !rk && !chum(ci) && planHag(i), mess: rk ? 0 : (D.plan || {})[i], md: rr2(0.4, 2.2), cart: [], slot: -1, pat: 1, max: 1, t: 0, sp: 1.35, el };
-  calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = e => { if (S.aim) return aimEl(e, c); if (c.st === 'rude') return needTape(); Snd.pop(); tapCust(c); }; $('bubs').appendChild(el); custs.push(c); c.fan && chum(ci) ? snd('regular', Snd.bell) : Snd.bell(); rvHello(c); c.path = [[dx, -0.5], [dx, 0.62]]; c.st = 'go'; c.next = () => visit(c);
+  calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = e => { if (S.aim) return aimEl(e, c); if (c.st === 'rude') return needTape(); snd('cust', Snd.pop); tapCust(c); }; $('bubs').appendChild(el); custs.push(c); c.fan && chum(ci) ? snd('regular', Snd.bell) : Snd.bell(); rvHello(c); c.path = [[dx, -0.5], [dx, 0.62]]; c.st = 'go'; c.next = () => visit(c);
 }
 const free = (x, z) => { const i = Math.floor((x - NV.x0) / NV.s), j = (z - NV.z0) / NV.s | 0; return i >= 0 && j >= 0 && i < NV.w && j < NV.h && !NV.g[j * NV.w + i]; };
 /* 嚕嚕站得到這一點附近嗎（擺了東西以後，有些牆角進不去） */
@@ -103,7 +103,7 @@ function beside(c, cb) {
   /* 隔著桌子就在旁邊，或被別的客人擋住：不用繞過去，直接講。隔著牆不行 */ if (!b || (d < 1.25 && b.l > d + 0.8 && P.x > 0 === c.x > 0)) { P.go = null; return done(); } goTo(b.x, b.z, done, c);
 }
 function tapCust(c) { if (darkNo()) return; if (c.slot > 0) c = front() || c; /* 點隊伍裡的誰都一樣，從第一位開始結 */ if (S.st !== 'open' || !hot(c)) return; task(() => {
-  if (c.st === 'queue') return goTo(DESK.x, DESK.z, () => { P.face = Math.PI; if (c.st === 'queue' && c.slot === 0) openPay(c); }, c); const p = c.prob; if (!p) return; if (p.t === 'out') return openZone(p.z); if (p.t === 'spill') return nextRoll();
+  if (c.st === 'queue') return goTo(DESK.x, DESK.z, () => { P.face = Math.PI; if (c.st === 'queue' && c.slot === 0) openPay(c); }, c); const p = c.prob; if (!p) return; if (p.t === 'out') return openZone(p.z, 1); if (p.t === 'spill') return nextRoll();
   beside(c, () => { if (c.prob !== p) return; if (p.t === 'lost') { if (p.found) return giveBack(c); startTrack(c); } else openHelp(c); }); }); }
 function nextRoll() { const r = rolls.slice().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; if (r) tapRoll(r); }
 function tapRoll(r) { task(() => goTo(r.x, r.z)); }
@@ -148,7 +148,7 @@ function openPay(c) {
   if (!c.cart.length) return leave(c, 0); /* 沒東西可以刷，開了就關不掉 */
   c.st = 'pay'; S.st = 'pay'; S.aim = 0; P.go = null; const total = c.cart.reduce((s, i) => s + PRICE[i.z], 0); payG.clear(); setHand(c.a, null); const n = c.cart.length, gap = Math.min(0.15, 0.42 / Math.max(1, n - 1));
   pay = { c, total, got: 0, stage: 'scan', t: 0, miss: 0, given: 0, items: c.cart.map((it, i) => { const o = makeItem(it.z, it.k); o.position.set(4.53 + (i - (n - 1) / 2) * gap, 0.842, 5.56 + (i % 2) * 0.03); o.scale.setScalar(0.92); payG.add(o); const el = document.createElement('button'); el.className = 'dot big'; el.setAttribute('aria-label', '刷' + name(it)); el.onclick = () => scan(i); $('bubs').appendChild(el); return { it, o, el, y: o.position.y }; }) }; const b = bagModel(); b.position.set(4.83, 0.84, 5.6); payG.add(b); pay.bag = b;
-  Snd.paper(); $('payh').textContent = `幫${look(c)}結帳`; $('rec').innerHTML = ''; ui('pay'); payUI(); }
+  snd('panel', Snd.paper); $('payh').textContent = `幫${look(c)}結帳`; $('rec').innerHTML = ''; ui('pay'); payUI(); }
 function scan(i) { if (!pay || pay.stage !== 'scan') return; const q = i === undefined ? pay.items.find(q => !q.done) : pay.items[i]; if (!q || q.done) return; q.done = 1; q.el.remove(); q.fly = 0; q.from = q.o.position.clone(); pay.got += PRICE[q.it.z]; Snd.beep(); $('rec').insertAdjacentHTML('beforeend', `<li><span>${name(q.it)}</span><b>${cash(PRICE[q.it.z])}</b></li>`); if (pay.items.every(q => q.done)) { const T_ = pay.total, r = R2(); pay.stage = 'wait'; if (S.served === 0 && T_ < 100) pay.paid = 100; else if (r < 0.36) pay.how = 'phone'; else pay.paid = r < 0.5 ? T_ : r < 0.82 ? Math.ceil((T_ + 1) / 100) * 100 : T_ < 500 ? 500 : Math.ceil((T_ + 1) / 1000) * 1000; pay.change = (pay.paid || 0) - T_; after(0.5, () => { payNext(); }); } payUI(); }
 /* 找錢沒有防呆：多找的自己賠；少找一次客人翻臉，再少找一次就變奧客 */
 function coin(v) { if (!pay || pay.stage !== 'cash' || pay.given > 9000) return; pay.given += v; Snd.tick(v); payUI(); }

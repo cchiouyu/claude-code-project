@@ -93,7 +93,7 @@ function quizFor(p) { const l = Object.keys(QZ).filter(v => QZ[v].t === p.t && Q
 const probT = p => QZ[p.v] || PROB[p.t];
 /* 打開題目。同一位客人關掉再打開，還是同一題 */
 function quiz(c) {
-  const p = c.prob; if (!QZ[p.v]) quizFor(p); const q = p.q || (p.q = QZ[p.v].make(p, look(c))); ask = { c, o: q.o, bad: q.bad }; S.st = 'ask'; P.go = null; Snd.paper(); $('askh').textContent = q.h; $('askt').textContent = q.q; $('askm').textContent = '';
+  const p = c.prob; if (!QZ[p.v]) quizFor(p); const q = p.q || (p.q = QZ[p.v].make(p, look(c))); ask = { c, o: q.o, bad: q.bad }; S.st = 'ask'; P.go = null; snd('panel', Snd.paper); $('askh').textContent = q.h; $('askt').textContent = q.q; $('askm').textContent = '';
   $('askp').hidden = !q.pic; $('askp').innerHTML = (q.pic || []).map(({ i, c, at }) => c === 'zm' ? `<i class="zm" style="background-image:url(${icons[i]});background-position:${at.map(v => ((v / 100 * 4 - 0.5) / 3 * 100).toFixed(1) + '%').join(' ')}"></i>` : `<img src="${icons[i]}" alt=""${c ? ` class="${c}"` : ''}>`).join('');
   $('askg').className = 'grid n' + q.o.length; $('askg').innerHTML = q.o.map((o, i) => `<button data-i="${i}"><img src="${o.img || icons[o.z + '-' + o.k]}" alt=""><span>${o.l}</span></button>`).join(''); ui('ask'); $('askg').firstChild.focus({ preventScroll: true });
 }

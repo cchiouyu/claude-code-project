@@ -22,7 +22,7 @@ function shootKid() {
 }
 
 /* ---- 進門、搗亂 ---- */
-function actor(ci, a, o) { const el = document.createElement('button'), c = { id: ++uid, ci, a, x: 3.2, z: -1.3, ry: 0, list: [], cart: [], drop: [], slot: -1, pat: 1, max: 1, t: 0, sp: 1.3, el, face: Math.PI, ...o }; calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, nod: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = e => { if (S.aim) return aimEl(e, c); Snd.pop(); openKid(); }; $('bubs').appendChild(el); custs.push(c); return c; }
+function actor(ci, a, o) { const el = document.createElement('button'), c = { id: ++uid, ci, a, x: 3.2, z: -1.3, ry: 0, list: [], cart: [], drop: [], slot: -1, pat: 1, max: 1, t: 0, sp: 1.3, el, face: Math.PI, ...o }; calmDown(a); a.root.visible = a.sh.visible = true; Object.assign(a, { hold: 0, holdT: 0, happy: 0, sadT: 0, wave: 0, tilt: 0, nod: 0, base: 'smile' }); setHand(a, null); el.className = 'bub'; el.hidden = true; el.innerHTML = BUB; el.onclick = e => { if (S.aim) return aimEl(e, c); snd('cust', Snd.pop); openKid(); }; $('bubs').appendChild(el); custs.push(c); return c; }
 function kidCome(ci) {
   const p = actor(ci, cast[ci], { role: 'pa', x: 3.08 }), k = actor(ci, kidOf(ci), { role: 'kid', x: 3.42, z: -1.1, sp: 2.9, t: 1e9 }); KD = { p, k, hits: 0, talk: 0, n: 0, left: 48, art: [], junk: [], bands: null, ph: null }; Snd.bell(); after(0.5, () => Snd.giggle()); k.a.base = 'joy';
   p.path = [[3.08, -0.5], [3.08, 0.62]]; p.st = 'go'; p.next = () => walk(p, ...PASPOT, () => { p.at = null; p.st = 'pa'; p.face = Math.PI; p.lx = 0.42; KD.ph = phoneModel(); setHand(p.a, KD.ph); p.tag = '滑手機'; k.tag = '搗亂'; toast(S.vent ? '小孩在搗亂，想怎麼處理都可以' : `${look(p)}只顧滑手機，小孩在搗亂`, 2800); glance(k, 'kid'); });
@@ -71,7 +71,7 @@ const ACTS = [
   { ic: 'broom', n: '掃地出門', d: () => '用掃把，真的掃', f: doSweep }, { ic: 'kid', n: '請小孩收拾', d: () => '收完送一張貼紙', f: doTidy }];
 function openKid() { if (!kidOn() || S.st !== 'open') return; const c = KD.p; task(() => beside(c, () => { if (kidOn() && KD.p === c && S.st === 'open') showKid(); })); }
 function showKid(note) {
-  S.st = 'kid'; KD.busy = 0; P.go = null; P.face = aim2(P, KD.p); Snd.paper(); const n = KD.k.drop.length, a = KD.art.length, m = [n ? `弄亂 ${n} 件東西` : '', a ? `在地上畫了 ${a} 幅畫` : ''].filter(Boolean).join('，'); $('kidh').textContent = `${look(KD.p)}的小孩在搗亂`; $('kidt').textContent = note || (m ? m + '。' : '') + (KD.hits ? '家長還是不肯走。' : '家長還在滑手機。');
+  S.st = 'kid'; KD.busy = 0; P.go = null; P.face = aim2(P, KD.p); snd('panel', Snd.paper); const n = KD.k.drop.length, a = KD.art.length, m = [n ? `弄亂 ${n} 件東西` : '', a ? `在地上畫了 ${a} 幅畫` : ''].filter(Boolean).join('，'); $('kidh').textContent = `${look(KD.p)}的小孩在搗亂`; $('kidt').textContent = note || (m ? m + '。' : '') + (KD.hits ? '家長還是不肯走。' : '家長還在滑手機。');
   $('kidg').innerHTML = ACTS.map((o, i) => `<button data-i="${i}"><img src="${icons[o.ic]}" alt=""><span><b>${o.n}</b><small>${o.d()}</small></span></button>`).join(''); ui('kid'); $('kidg').firstChild.focus({ preventScroll: true });
 }
 function closeKid() { if (S.st === 'kid') { S.st = 'open'; ui('open'); } }
