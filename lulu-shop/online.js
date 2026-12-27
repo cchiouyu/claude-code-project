@@ -31,11 +31,11 @@ function webStep() {
 const goodName = k => k[0] === 'g' ? CATS[+k.slice(1)].n : ZONES[+k][1];
 /* 嚕嚕去包：走到桌子前面按一下「包貨」，WPT 秒後進度條跑滿就寄出，沒有別的事就接著包下一張。走開就停下來，包到一半的會留著。
    白兔手上那一張排最後；只剩那一張的時候，按下去嚕嚕會接過來包 */
-const WPT = 1.4, atWeb = () => { const t = webAt(); return Math.hypot(t.x - P.x, t.z - P.z) < 0.55; };
+const WPT = 3, atWeb = () => { const t = webAt(); return Math.hypot(t.x - P.x, t.z - P.z) < 0.55; };
 const webTaken = o => { const h = crewOf('pack'); return h && S.staff.pack && h.ord === o ? 1 : 0; }, webCan = o => o.s || webZ(o.k, o.n) !== undefined;
 const webNext = () => (D.oq || []).filter(webCan).sort((a, b) => webTaken(a) - webTaken(b) || (b.p || 0) - (a.p || 0))[0];
 function webAct() {
-  if (!webOn()) return null; const n = webLeft(); if (!n) return null; if (WB.job) return { why: `包貨中，網路訂單還有 ${n} 張`, label: '包貨中…', f: webTap, at: webAt(), half: 1, pk: 1 };
+  if (!webOn()) return null; const n = webLeft(); if (!n) return null; if (WB.job) return { why: `包貨中，網路訂單還有 ${n} 張`, label: '包貨中…', f: webTap, at: webAt(), half: 1 };
   const at = atWeb() && !P.go, end = !arr.length && !custs.length, o = webNext(); if (!at && S.staff.pack && n < 4 && (o || !end)) return null;
   if (!o) { const k = D.oq[0].k, z = zs().filter(z => pzKey(z) === k).sort((a, b) => S.stock[b] - S.stock[a])[0]; return z === undefined ? null : { why: `網路訂單 ${n} 張，${goodName(k)}不夠，補貨才能包`, label: '補' + goodName(k), f: () => openZone(z), at: ZP[z] }; }
   return { why: end ? `要打烊了，還有 ${n} 張網路訂單沒包` : `網路訂單 ${n} 張等著包`, label: at ? '包貨' : '去包貨', f: at ? webTap : webGo, at: webAt() };
@@ -48,10 +48,11 @@ function webTake(o) {
   if (webTaken(o)) { const h = crewOf('pack'); h.ord = h.path = h.cb = null; h.t = 0.8; setHand(h.a, null); say(h, '好，換你包！', 1.4); }
   if (!o.s) { const z = webZ(o.k, o.n); S.stock[z] -= o.n; o.s = 1; o.z = z; chipsN(); } WB.job = o; WB.k = 0; P.face = webFace();
 }
-/* 每一步：進度條往前跑。中間分三段，各點一次頭、響一聲，第三聲是拉膠帶封箱 */
+/* 每一步：進度條往前跑。中間分三段，各點一次頭、響一聲，第三聲是拉膠帶封箱。
+   手機跑不動的時候遊戲時間會變慢（loop 一格最多算 0.05 秒），用 S.lag 補回來，才會真的是 WPT 秒 */
 function webPack(dt) {
   const o = WB.job; if (!o || S.st !== 'open') return; if (!(D.oq || []).includes(o) || !atWeb() || P.go || P.box) { WB.job = null; return; }
-  o.p = Math.min(1, (o.p || 0) + dt / WPT); S.pkT = S.t; const k = o.p < 0.4 ? 1 : o.p < 0.8 ? 2 : 3;
+  o.p = Math.min(1, (o.p || 0) + dt * (S.lag || 1) / WPT); S.pkT = S.t; const k = o.p < 0.4 ? 1 : o.p < 0.8 ? 2 : 3;
   if (k > WB.k) { WB.k = k; lulu.nodT = 0.3; P.face = webFace(); snd('wrap', () => Snd.paper(), k); const t = webAt(); burst(t.x + Math.sin(webFace()) * 0.45, 0.95, t.z + Math.cos(webFace()) * 0.45, '#e8c48a', 6); }
   if (o.p < 1) return; WB.job = null; webShip(o, lulu); const q = webNext(); if (q && !webTaken(q) && !custs.some(hot) && !rudes().length && !kidOn() && !darkOn() && !S.aim) webTake(q);
 }
@@ -84,8 +85,8 @@ function webPost(show) {
   const i = webI(), on = i >= 0 && !!SHM[i]; if (on && !WB.g) webPile(); if (WB.g) WB.g.visible = on && SHM[i].visible; if (on) { WB.g.position.copy(SHM[i].position); WB.g.rotation.y = SHM[i].rotation.y; const p = (D && D.oq || []).reduce((m, o) => Math.max(m, o.p || 0), 0); WB.box.visible = p > 0; WB.box.scale.set(1, 0.4 + 0.6 * Math.min(1, p), 1); }
   if (!WB.el) { const b = WB.el = document.createElement('button'); b.className = 'chip'; b.id = 'webq'; b.innerHTML = '<span>網路訂單</span><b></b><u><i></i></u>'; b.hidden = true; b.on = false; b.onclick = () => { b.blur(); Snd.pop(); webGo(); }; $('zones').appendChild(b); }
   const n = on ? webLeft() : 0; if (WB.el.n !== n) { WB.el.n = n; WB.el.children[1].textContent = n; }
-  /* 進度條：嚕嚕在包就跑嚕嚕的，牌子和右下的按鈕都有；白兔在包，只有牌子上有 */
-  const h = crewOf('pack'), o = WB.job || (n && h && S.staff.pack && h.ord && h.ord.p ? h.ord : null), v = o ? Math.min(1, o.p || 0).toFixed(3) : 0, me = !!(WB.job && act && act.pk); WB.el.classList.toggle('pk', !!o); if (o) WB.el.lastChild.firstChild.style.transform = `scaleX(${v})`; $('act').classList.toggle('pk', me); if (me) $('act').style.setProperty('--p', v);
+  /* 進度條：桌上那塊牌子裡小小一條，嚕嚕在包就跑嚕嚕的，不然跑白兔的。（以前用 pk 當名字，跟收集冊的 .pk 撞名，牌子被撐到整個畫面寬） */
+  const h = crewOf('pack'), o = WB.job || (n && h && S.staff.pack && h.ord && h.ord.p ? h.ord : null), v = o ? Math.min(1, o.p || 0).toFixed(3) : 0; WB.el.classList.toggle('packing', !!o); if (o) WB.el.lastChild.firstChild.style.transform = `scaleX(${v})`;
   const p = on && SHM[i].position, [x, y, b] = on ? scr(p.x, 1.35, p.z) : [0, 0, 1]; place(WB.el, !!(show && n && !S.aim && !b), x, y);
 }
 

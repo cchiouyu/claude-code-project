@@ -154,7 +154,7 @@ function overlay(dt) {
   const p = fx.geometry.attributes.position; let n = 0; fx.v.forEach((v, i) => { if (v[3] <= 0) return; n = 1; v[3] -= dt * 1.1; v[1] -= dt * 4; p.setXYZ(i, p.getX(i) + v[0] * dt, v[3] > 0 ? p.getY(i) + v[1] * dt : -9, p.getZ(i) + v[2] * dt); }); if (n) p.needsUpdate = true;
   if (!calm) { const a = parts.geometry.attributes.position; for (let i = 0; i < a.count; i++) { a.setY(i, a.getY(i) + Math.sin(S.t * 0.4 + i) * 0.0006); a.setX(i, a.getX(i) + Math.cos(S.t * 0.3 + i * 2) * 0.0005); } a.needsUpdate = true; } if (stamp) drawStamp(); post.u.fade.value = lerp(post.u.fade.value, Math.max(S.fadeT ?? 0, darkDim()), 1 - Math.exp(-dt * 9)); post.u.tm.value = calm ? 0 : S.t % 10;
 }
-let lt = 0, fr = 0; function loop(t) { requestAnimationFrame(loop); if (document.hidden) { lt = t; return; } const raw = t - lt, dt = Math.min(0.05, raw / 1000); lt = t; guard(pace, dt); guard(camera, dt); guard(overlay, dt); ren.shadowMap.needsUpdate = sun.intensity > 0.02 && fr++ % 2 === 0; ren.info.reset(); post.draw(); tune(raw); }
+let lt = 0, fr = 0; function loop(t) { requestAnimationFrame(loop); if (document.hidden) { lt = t; return; } const raw = t - lt, dt = Math.min(0.05, raw / 1000); lt = t; S.lag = clamp(raw / 50, 1, 5); guard(pace, dt); guard(camera, dt); guard(overlay, dt); ren.shadowMap.needsUpdate = sun.intensity > 0.02 && fr++ % 2 === 0; ren.info.reset(); post.draw(); tune(raw); }
 
 /* ---- 操作 ---- */
 function controls() {
