@@ -2,7 +2,7 @@
    每種動物有名字、喜歡的東西（z 是 ZONES 的編號）和五封信。結帳、幫忙、一起跳舞都會加心意（S.fans），
    滿了就升一級（S.flv），當天晚上收到一封信和禮物。S.mail 是還沒看的信。
    來亂的奧客就算長得一樣，也是別人（c.fan 是 0），不加心意，也不會叫出名字。 */
-const LVUP = [5, 18, 45, 90, 160], PERK = ['知道名字和喜好', '不插隊、不殺價', '願意多等三成時間', '有時多買一件喜歡的', '收集冊的熟客貼紙'], GIFT = ['送你 $50', '送你 $100', '送你 1 包貼紙', '送你 $300', '送你自己的貼紙'];
+const LVUP = [5, 18, 45, 90, 160], PERK = ['知道名字和喜好', '不插隊、不殺價', '願意多等三成時間', '有時多買一件喜歡的', '每天早上送你 $100'], GIFT = ['送你 $50', '送你 $100', '送你 1 包貼紙', '送你 $300', '送你自己的貼紙'];
 const FANS = [
   { n: '棉棉', z: 0, l: ['我叫棉棉。每次來都不好意思說話，因為你一直搖尾巴，我怕我會笑出來。', '我有一本日記，每天貼一小段紙膠帶。今天貼的是柴犬那一卷。', '昨天心情不好，本來不想寫日記。後來想到店裡的燈還亮著，就寫了一行。', '日記本快用完了。我翻回第一頁，貼的就是在這裡買的第一卷紙膠帶。', '新的日記本，第一頁想留給你。請幫我蓋一個腳印，蓋歪也沒關係。'] },
   { n: '阿竹', z: 5, l: ['我是阿竹，最近在找工作。履歷寫了七張，每一張都有錯字。', '今天去面試，對方問我專長。我說很會搬東西，也很會睡午覺。', '沒有上。可是在這裡買的筆很好寫，我決定再寫一張。', '面試的人說我的字很好看。我跟他說，是筆好。', '我錄取了！第一天上班，我把那支筆別在口袋上。謝謝你每次都等我慢慢挑。'] },
@@ -31,8 +31,8 @@ function fanNear() { const l = FANS.map((f, i) => ({ i, d: flv(i) > 4 ? 99 : LVU
 let mailNow = null, mailThen = null;
 /* then：看完要做的事，沒有的話就接著準備明天 */
 function openMail(m, then) {
-  mailNow = m; mailThen = then || null; faces(); const [k, a, b] = m; let h, t, g, im, go = '收下'; if (k === 'z' || k === 'o') [h, t, g, im, go] = fesMail(m); if (k === 'f') { S.mailN++; h = `${fanName(a)}的信`; t = FANS[a].l[b - 1]; g = `${GIFT[b - 1]}。${b < 5 ? '從現在起：' : '拿到：'}${PERK[b - 1]}`; im = icons['fan-' + a]; if (b === 3) S.packs++; else if (b < 5) S.money += [50, 100, 0, 300][b - 1]; }
-  if (k === 'b') { const s = PAGES[BAD].s[a]; h = `奧客圖鑑：${s.n}`; t = s.q; g = '收集冊多了一張'; im = icons[s.ic]; } if (k === 'p') { const p = PAGES[a]; joyCount(); h = `「${p.n}」變強了！`; t = `從現在起，${perkAt(p, Math.max(0, page(p.id) - 1))}。`; g = '收集冊的好處，會一直有效'; im = icons[p.ic]; } S.st = 'mail'; save(); $('mailh').textContent = h; $('mailt').textContent = t; $('mailg').textContent = g; $('mailgo').textContent = go; $('maili').src = im; $('mail').classList.toggle('bad', k === 'b'); ui('mail'); k === 'p' || (k === 'z' && a) ? snd('page', () => Snd.cheer()) : snd(k === 'b' ? 'sticker' : 'letter', () => { Snd.paper(); Snd.give(); }, 1); if (k === 'f') after(0.5, () => snd('gift')); $('mailgo').focus({ preventScroll: true });
+  mailNow = m; mailThen = then || null; faces(); const [k, a, b] = m; let h, t, g, im, go = '收下'; if (k === 'z' || k === 'o') [h, t, g, im, go] = fesMail(m); if (k === 'f') { S.mailN++; h = `${fanName(a)}的信`; t = FANS[a].l[b - 1]; g = `${GIFT[b - 1]}。從現在起：${PERK[b - 1]}`; im = icons['fan-' + a]; if (b === 3) S.packs++; else if (b < 5) S.money += [50, 100, 0, 300][b - 1]; }
+  if (k === 'b') { const s = PAGES[BAD].s[a]; h = `奧客圖鑑：${s.n}`; t = s.q; joyCount(); g = `收集冊多了一張：每趕走一個奧客，現在多拿 ${cash(boon('bad'))}`; im = icons[s.ic]; } if (k === 'p') { const p = PAGES[a]; joyCount(); h = `「${p.n}」變強了！`; t = `從現在起，${p.d(boon(p.id))} ${p.z >= 0 ? '' : p.u(boon(p.id))}。`; g = '收集冊的好處，會一直有效'; im = icons[p.ic]; } S.st = 'mail'; save(); $('mailh').textContent = h; $('mailt').textContent = t; $('mailg').textContent = g; $('mailgo').textContent = go; $('maili').src = im; $('mail').classList.toggle('bad', k === 'b'); ui('mail'); k === 'p' || (k === 'z' && a) ? snd('page', () => Snd.cheer()) : snd(k === 'b' ? 'sticker' : 'letter', () => { Snd.paper(); Snd.give(); }, 1); if (k === 'f') after(0.5, () => snd('gift')); $('mailgo').focus({ preventScroll: true });
 }
 function closeMail() { if (S.st !== 'mail') return; mailNow = null; const f = mailThen; mailThen = null; if (f) return f(); S.st = 'day'; nextDay(); }
 

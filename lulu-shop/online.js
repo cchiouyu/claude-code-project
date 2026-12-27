@@ -36,7 +36,7 @@ function webTap() {
   o.p = (o.p || 0) + 1; lulu.nodT = 0.3; snd('wrap', () => Snd.paper(), o.p); const t = webAt(); burst(t.x + Math.sin(webFace()) * 0.45, 0.95, t.z + Math.cos(webFace()) * 0.45, '#e8c48a', 6); if (o.p > 2) webShip(o, lulu);
 }
 function webShip(o, a) {
-  D.oq = D.oq.filter(q => q !== o); const z = zs().find(z => pzKey(z) === o.k), v = z === undefined ? 0 : PRICE[z] * o.n, t = webAt(), f = webFace(); earn(v); D.ow = (D.ow || 0) + 1; D.oi = (D.oi || 0) + v; S.web.n = (S.web.n || 0) + 1; a.happy = 0.7; Snd.drawer(); pow({ x: t.x + Math.sin(f) * 0.4, y: 1.25, z: t.z + Math.cos(f) * 0.4 }, '寄出 +' + cash(v)); WB.n = WB.n % 8 + 1; webPile(); goals();
+  D.oq = D.oq.filter(q => q !== o); const z = zs().find(z => pzKey(z) === o.k), v = z === undefined ? 0 : PRICE[z] * o.n, t = webAt(), f = webFace(); earn(v); D.ow = (D.ow || 0) + 1; D.oi = (D.oi || 0) + v; S.web.n = (S.web.n || 0) + 1; a.happy = 0.7; Snd.drawer(); pow({ x: t.x + Math.sin(f) * 0.4, y: 1.25, z: t.z + Math.cos(f) * 0.4 }, '寄出 +' + cash(v)); if (z !== undefined && ALBZ[z]) albGain(ALBZ[z], boon(ALBZ[z]) * o.n, t); WB.n = WB.n % 8 + 1; webPile(); goals();
 }
 /* 打烊：沒包完的取消 */
 function webClose() { const l = D.oq || []; if (!l.length) return; for (const o of l) if (o.s && S.stock[o.z] !== undefined) S.stock[o.z] = Math.min(cap(), S.stock[o.z] + o.n); D.ox = l.length; rep(-0.03 * Math.min(5, l.length)); D.oq = []; }

@@ -121,7 +121,7 @@ function cashJob(h, dt) {
   h.t -= dt; const n = Math.floor((1 - h.t / h.t0) * (h.c.cart.length + 0.5)); if (n > h.n && n <= h.c.cart.length) { h.n = n; Snd.beep(); h.a.nodT = 0.3; } if (h.t <= 0) { const c = h.c; h.c = null; h.a.happy = 0.6; autoPaid(c); }
 }
 /* 不經過玩家的結帳 */
-function autoPaid(c) { const v0 = c.cart.reduce((s, i) => s + PRICE[i.z], 0) + (has('u_gacha') ? 30 : 0), v = Math.round(v0 * (c.off || 1) / 10) * 10; earn(v); S.served++; S.ppl = Math.max(S.ppl, ++D.served); D.auto = (D.auto || 0) + 1; D.chg++; /* 收銀員和機器找的也算沒找錯，熟客拜託的事才做得到 */ rep(c.warn ? 0.01 : 0.035); Snd.drawer(); pow({ x: c.x, y: 1.1, z: c.z }, '+' + cash(v)); const b = bagModel(); b.scale.setScalar(0.85); b.position.y = -0.1; setHand(c.a, b); c.a.happy = 1; c.a.wave = 1.2; leave(c, 1); c.hold = 0.8; goals(); }
+function autoPaid(c) { const v0 = c.cart.reduce((s, i) => s + PRICE[i.z], 0) + (has('u_gacha') ? 30 : 0), v = Math.round(v0 * (c.off || 1) / 10) * 10; earn(v); S.served++; S.ppl = Math.max(S.ppl, ++D.served); D.auto = (D.auto || 0) + 1; D.chg++; /* 收銀員和機器找的也算沒找錯，熟客拜託的事才做得到 */ rep(c.warn ? 0.01 : 0.035); Snd.drawer(); pow({ x: c.x, y: 1.1, z: c.z }, '+' + cash(v)); goldPop(c, saleUp(c)); const b = bagModel(); b.scale.setScalar(0.85); b.position.y = -0.1; setHand(c.a, b); c.a.happy = 1; c.a.wave = 1.2; leave(c, 1); c.hold = 0.8; goals(); }
 /* 自助結帳機 */
 const freeKiosk = () => S.sh ? S.sh.findIndex((s, i) => CATS[s.t].kiosk && !CATS[s.t].pack && !custs.some(c => c.kz === i)) : -1;
 function selfPay(c, i) { c.kz = i; const p = ZP[8 + i]; walk(c, p.x, p.z, () => { c.st = 'self'; c.face = FACE[8 + i]; c.t = 5 + c.cart.length * 1.4; }); }

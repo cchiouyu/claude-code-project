@@ -6,7 +6,7 @@
    貼紙包和收集冊在 album.js，熟客在 fans.js。三個檔案的紀錄都在 joy0()。 */
 /* 新的聲音在 audio.js；還沒有的話先用舊的（f） */
 const snd = (n, f, ...a) => Snd[n] ? Snd[n](...a) : f && f();
-const joy0 = () => ({ combo: 0, cbest: 0, luck: '', luckDay: 0, lk3: [], lkDay: 0, evDay: 0, packs: 0, first: 0, alb: {}, dust: 0, bad6: {}, fans: {}, flv: {}, mail: [], fansD: 0, albY: 0, rv: null, fes: null });
+const joy0 = () => ({ combo: 0, cbest: 0, luck: '', luckDay: 0, lk3: [], lkDay: 0, evDay: 0, packs: 0, first: 0, alb: {}, dust: 0, bad6: {}, fans: {}, flv: {}, mail: [], fansD: 0, albY: 0, albT: 0, rv: null, fes: null });
 KEEP.push(...Object.keys(joy0()));
 function joyNew() { Object.assign(S, joy0(), { rv: rv0(), fes: fes0() }); joyCount(); reprice(); }
 /* 舊紀錄沒有這些欄位，補上去 */
@@ -28,7 +28,7 @@ const LUCK = [
   { id: 'dance', n: '跳舞日', ic: 'dance', k: '賺錢', h: '跳舞可以賺錢', g: () => '按「跳舞」，旁邊的客人跟著跳，一位給 $30', s: '跟著跳一位 $30', jig: 30 },
   { id: 'clean', n: '大掃除', ic: 'mop', k: '賺錢', h: '掃地可以賺錢', g: e => `掃乾淨一處拿 $40，大約拿 ${e}`, b: () => '地板會多髒 3 處', s: '掃一處 $40', mop: 40, dirt: 3 },
   { id: 'love', n: '熟客日', ic: 'fan-0', k: '熟客', h: '跟客人變熟的速度加倍', g: () => '愛心滿一格，就會收到信和禮物', no: () => FANS.every((_, i) => flv(i) > 4), s: '愛心加倍', love: 2 },
-  { id: 'pack', n: '貼紙日', ic: '1-0', k: '貼紙', h: '打烊多拿 1 包貼紙', g: () => '一包三張，收集冊會更快升級', b: e => `少 2 位客人，大約少賺 ${e}`, s: '多 1 包貼紙', add: -2, pack: 1 },
+  { id: 'pack', n: '貼紙日', ic: '1-0', k: '貼紙', h: '打烊多拿 1 包貼紙', g: () => '一包三張，每張都讓店變強', b: e => `少 2 位客人，大約少賺 ${e}`, s: '多 1 包貼紙', add: -2, pack: 1 },
   { id: 'washi', n: '紙膠帶祭', ic: '0-2', k: '賺錢', h: '紙膠帶每卷多賣 $60', g: e => `很多人來買，大約多賺 ${e}。紙膠帶先補滿`, s: '紙膠帶 +$60', z: [0], zp: { 0: 60 } },
   { id: 'stamps', n: '蓋章活動', ic: '2-0', k: '賺錢', h: '印章每個多賣 $40', g: e => `很多人來買，大約多賺 ${e}。印章先補滿`, s: '印章 +$40', z: [2], zp: { 2: 40 } },
   { id: 'smile', n: '笑一個', ic: 'lulu', k: '口碑', h: '口碑漲得快一倍', g: () => '口碑越高，每天客人越多', b: e => `每樣少賣 $10，大約少賺 ${e}`, no: () => S.rep > 4.7, s: '口碑漲兩倍', rep: 2, price: -10 }];
@@ -46,7 +46,7 @@ const joyN = () => S.vent ? 0 : lk('add') + fes('add', 0);
 for (const k in EVS) { const { w = 1, z = [] } = EVS[k]; Object.defineProperties(EVS[k], { w: { get: () => S.vent ? w : w * lk('w', 1) * (1 + boon('shop') / 100) * fes('w', 1) }, z: { get: () => z.concat(lk('z', [])) } }); }
 /* 售價和進價：原價加上今天的主意和收集冊的好處。永遠是 10 的倍數，才好找錢 */
 const BASE = { p: PRICE.slice(), c: COST.slice() };
-const albUp = () => ({ 0: boon('washi'), 1: boon('sticker'), 2: boon('stamp'), 3: boon('card'), 4: boon('note'), 6: boon('out'), 7: boon('out') }); // 收集冊讓每一種多賣多少
+const ALBZ = { 0: 'washi', 1: 'sticker', 2: 'stamp', 3: 'card', 4: 'note', 6: 'out', 7: 'out' }, albUp = () => { const o = {}; for (const z in ALBZ) o[z] = boon(ALBZ[z]); return o; }; // 收集冊讓每一種多賣多少
 function reprice() { const l = luckOf(), up = albUp(); BASE.p.forEach((p, z) => { PRICE[z] = Math.max(10, p + pzAdd(z) + (l.price || 0) + ((l.zp || {})[z] || 0) + (up[z] || 0)); COST[z] = Math.round(BASE.c[z] * (l.cost || 1)); }); pzShow(); }
 /* 開店前：先選今天的主意，選好才進貨。go：接著要做的事 */
 let luckGo = null;
@@ -65,23 +65,25 @@ function joyOpen() {
   const l = luckOf(); D.lk = l.id; D.tip = 0; D.pk = 0; seen = { D, left: 0, jig: 0, mop: 0 };
   for (let i = 0; i < (l.rude || 0); i++) arr.push({ t: S.len * (0.22 + 0.36 * i + R2() * 0.14), i: 99, rk: any(['mess', 'cut']) }); arr.sort((a, b) => a.t - b.t);
   shuffle(Array.from({ length: D.n }, (_, i) => i).filter(i => i && !D.plan[i])).slice(0, l.dirt || 0).forEach(i => { D.plan[i] = any(['mud', 'drink', 'paper']); });
-  const f = boon('fans'); if (f && S.fansD !== S.day) { S.fansD = S.day; earn(f); D.tip += f; D.alb = (D.alb || 0) + f; }
+  const f = boon('fans'); if (f && S.fansD !== S.day) { S.fansD = S.day; earn(f); D.tip += f; albGain('fans', f); after(1.6, () => goldPop(P, f, '熟客送來')); }
 }
 const tipIn = (v, at) => { earn(v); D.tip = (D.tip || 0) + v; at && pow({ x: at.x, y: 1.3, z: at.z }, '+' + cash(v)); };
+
+/* 這位客人買的東西，收集冊和今天的卡各多賺了多少。嚕嚕、收銀員、自助結帳都要算。回傳收集冊多賺的 */
+function saleUp(c) { if (S.vent) return 0; const l = luckOf(), up = albUp(); let a = 0; for (const i of c.cart) { a += up[i.z] || 0; albGain(ALBZ[i.z], up[i.z] || 0); D.lkE = (D.lkE || 0) + (l.price || 0) + ((l.zp || {})[i.z] || 0); } return a; }
 
 /* ---- 連續好評 ---- */
 function joyPaid(c, fast, bad) {
   c.fast = fast; c.ct = pay.t; c.sh = !!pay.short; c.lostm = !!pay.lost; // 寫評價時會用到
-  like(c, c.cart.some(i => FANS[c.ci] && i.z === FANS[c.ci].z) ? 3 : 2); const l = luckOf(), up = albUp(), a = S.vent ? 0 : c.cart.reduce((t, i) => t + (up[i.z] || 0), 0), ex = [], tip = fast ? lk('tip') : 0, ft = fes('tip', 0);
-  D.alb = (D.alb || 0) + a; D.lkE = (D.lkE || 0) + tip + c.cart.reduce((t, i) => t + (l.price || 0) + ((l.zp || {})[i.z] || 0), 0); // 收集冊和今天的卡各多賺了多少
-  if (a) ex.push(`收集冊 +${cash(a)}`); if (tip) { tipIn(tip); ex.push(`小費 +${cash(tip)}`); } if (ft) { tipIn(ft); ex.push(`點燈節 +${cash(ft)}`); } const m = ex.join('，'); if (bad) return comboOff(), m; if (c.warn) return m;
+  like(c, c.cart.some(i => FANS[c.ci] && i.z === FANS[c.ci].z) ? 3 : 2); const a = saleUp(c), ex = [], tip = fast ? lk('tip') : 0, ft = fes('tip', 0);
+  D.lkE = (D.lkE || 0) + tip; if (a) ex.push(`收集冊 +${cash(a)}`); if (tip) { tipIn(tip); ex.push(`小費 +${cash(tip)}`); } if (ft) { tipIn(ft); ex.push(`點燈節 +${cash(ft)}`); } const m = ex.join('，'); if (bad) return comboOff(), m; if (c.warn) return m;
   S.combo++; S.cbest = Math.max(S.cbest, S.combo); D.cmax = Math.max(D.cmax || 0, S.combo); if (S.combo % 5) return snd('combo', null, S.combo), m;
   const v = Math.min(100, S.combo * 4), k = S.combo % 20 === 0; tipIn(v); if (k) { S.packs++; D.pk = (D.pk || 0) + 1; } after(0.3, () => { snd('combo', () => Snd.cheer(), S.combo); toast(`連續好評 ${S.combo} 位！小費 ${cash(v)}` + (k ? '，再多一包貼紙' : ''), 3000); }); return m;
 }
 function comboOff() { if (S.combo > 2) { const e = $('combo'); e.classList.remove('off'); void e.offsetWidth; e.classList.add('off'); snd('comboBreak'); } S.combo = 0; }
 function comboUI() {
-  const on = !S.vent && S.st === 'open' && (S.combo > 0 || D.cmax > 0 || !!luckOf().n), k = on ? S.combo + '|' + S.luck + S.day : ''; if (comboUI.k === k) return; const up = on && S.combo > (comboUI.n || 0) && comboUI.k; comboUI.k = k; comboUI.n = S.combo; $('combo').hidden = !on; if (!on) return;
-  $('combob').textContent = S.combo; $('combop').innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="${i < S.combo % 5 || (S.combo && S.combo % 5 === 0) ? 'on' : ''}"></i>`).join(''); $('combol').textContent = luckOf().s || ''; $('combo').setAttribute('aria-label', `連續好評 ${S.combo} 位，每 5 位有小費`); if (up) { const e = $('combo'); e.classList.remove('up', 'off'); void e.offsetWidth; e.classList.add('up'); }
+  const on = !S.vent && S.st === 'open' && (S.combo > 0 || D.cmax > 0 || D.alb > 0 || !!luckOf().n), k = on ? S.combo + '|' + S.luck + S.day + '|' + (D.alb || 0) : ''; if (comboUI.k === k) return; const up = on && S.combo > (comboUI.n || 0) && comboUI.k; comboUI.k = k; comboUI.n = S.combo; $('combo').hidden = !on; if (!on) return;
+  $('combob').textContent = S.combo; $('combop').innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="${i < S.combo % 5 || (S.combo && S.combo % 5 === 0) ? 'on' : ''}"></i>`).join(''); $('combol').textContent = luckOf().s || ''; perkHud(); $('combo').setAttribute('aria-label', `連續好評 ${S.combo} 位，每 5 位有小費`); if (up) { const e = $('combo'); e.classList.remove('up', 'off'); void e.offsetWidth; e.classList.add('up'); }
 }
 /* 每一格：有人氣走就斷掉；跳舞和打掃的獎金 */
 function joyStep() {
@@ -96,7 +98,7 @@ const TMR = { no: '是平常的一天', rain: '會下雨，客人少，地板容
 function joyNight() {
   const l = LUCK.find(l => l.id === D.lk) || {}, nice = !D.left && D.served >= 5, n = 1 + (nice ? 1 : 0) + (l.pack || 0); S.packs += n; S.mailN = 0; S.keep = 0; fansNight(); rvNight(); fesNight(); S.ev = rollEv(); S.evDay = S.day;
   const e = l.cost ? D.out * (1 / l.cost - 1) : D.lkE || 0; S.albY = D.alb || 0;
-  const L = $('daylist'); L.firstElementChild.insertAdjacentHTML('afterend', rows([...(D.tip ? [['其中小費和獎金', cash(D.tip)]] : []), ...(D.alb ? [['收集冊多賺的', cash(D.alb)]] : []), ...(l.n ? [[`早上選「${l.n}」`, e ? `${l.cost ? '省' : e < 0 ? '少賺' : '多賺'} ${cash(Math.abs(e))}` : l.s]] : [])]));
+  const L = $('daylist'); L.firstElementChild.insertAdjacentHTML('afterend', rows([...(D.tip ? [['其中小費和獎金', cash(D.tip)]] : [])]) + perkDay() + rows([...(l.n ? [[`早上選「${l.n}」`, e ? `${l.cost ? '省' : e < 0 ? '少賺' : '多賺'} ${cash(Math.abs(e))}` : l.s]] : [])]));
   L.insertAdjacentHTML('afterbegin', rows([...(D.cmax ? [['連續好評', `${S.combo} 位` + (S.combo < S.cbest ? `，最高 ${S.cbest} 位` : '，新紀錄')]] : []), ['拿到的貼紙包', `${n + (D.pk || 0)} 包` + (nice ? '（沒人氣走 +1）' : '')], ...fesRow()]));
   const nw = UPS.filter(u => u.dy === S.day && !has(u.id)).map(u => u.n), near = fanNear(); $('dayn3').textContent = [`明天${TMR[S.ev]}。`, nw.length ? `會進新東西：${nw.join('、')}。` : '', fesTmr(), near].filter(Boolean).join(''); if (!S.fin) $('daygo').textContent = S.rv.day.length ? '看今天的評價' : S.mail.length ? '看今天收到的信' : '拆貼紙包'; setTimeout(() => S.st === 'day' && snd('tomorrow'), 1100);
 }
