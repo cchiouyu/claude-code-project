@@ -7,7 +7,7 @@ let dirt = [], wiped = [], mopG = null, mopB = null;
 
 /* ---- 哪位客人會弄髒（key 是第幾位客人） ---- */
 function planDirt(n) {
-  const o = {}; if (S.day === 1) return { 2: 'mud' }; const rain = S.ev === 'rain', k = clamp(Math.round(n * 0.24), 2, 5) + (rain ? 2 : 0), l = rain ? ['mud', 'drink', 'mud', 'mud', 'paper', 'mud', 'mud'] : shuffle(['mud', 'drink', 'paper']).concat(shuffle(['drink', 'paper']));
+  const o = {}; if (S.day === 1) return { 2: 'mud' }; const rain = S.ev === 'rain', k = clamp(Math.round(n * 0.24), 2, 5 + (S.lots || 0)) + (rain ? 2 : 0), l = rain ? ['mud', 'drink', 'mud', 'mud', 'paper', 'mud', 'mud'] : shuffle(['mud', 'drink', 'paper']).concat(shuffle(['drink', 'paper'])); while (l.length < k) l.push(any(['mud', 'drink', 'paper']));
   for (let i = 0; i < k; i++) o[Math.min(n - 1, (i + 0.15 + R2() * 0.7) * n / k | 0)] = l[i]; return o;
 }
 const okSpot = (x, z) => x > 0.45 && z > 0.45 && free(x, z) && free(x + 0.16, z) && free(x - 0.16, z) && dirt.every(d => Math.hypot(d.x - x, d.z - z) > 0.75) && ZP.every(p => Math.hypot(p.x - x, p.z - z) > 0.42);
@@ -31,13 +31,18 @@ function makeDirt(k, x, z, ry, c) {
 }
 function choreStep(dt) {
   if (S.vent) return; for (const c of custs) {
-    if (c.mess && !c.out && dirt.length < 5) { const k = c.mess; if (k === 'mud') { const r = Math.hypot(c.x - 3.2, c.z - 0.62); if (c.z > 0.7 && (r > c.md || c.st === 'browse')) { const p = okSpot(c.x, c.z) ? [c.x, c.z] : c.st === 'browse' ? dirtSpot(c, 0.4, 1) : 0; if (p) { c.mess = 0; makeDirt(k, p[0], p[1], c.ry, c); } else if (c.st === 'browse') c.mess = 0; } } else if (c.st === 'browse' && c.t < 1.1 && c.x > 0.4) { const p = dirtSpot(c, 0.42, 0.9); c.mess = 0; if (p) makeDirt(k, p[0], p[1], 0, c); } }
+    if (c.mess && !c.out && dirt.length < 5 + Math.min(3, S.lots || 0)) { const k = c.mess; if (k === 'mud') { const r = Math.hypot(c.x - (c.dx || 3.2), c.z - 0.62); if (c.z > 0.7 && (r > c.md || c.st === 'browse')) { const p = okSpot(c.x, c.z) ? [c.x, c.z] : c.st === 'browse' ? dirtSpot(c, 0.4, 1) : 0; if (p) { c.mess = 0; makeDirt(k, p[0], p[1], c.ry, c); } else if (c.st === 'browse') c.mess = 0; } } else if (c.st === 'browse' && c.t < 1.1 && c.x > 0.4) { const p = dirtSpot(c, 0.42, 0.9); c.mess = 0; if (p) makeDirt(k, p[0], p[1], 0, c); } }
     if (c.role === 'kid' || c.st !== 'go' || !c.path || c.hold > 0) continue; for (const d of dirt) { if (d.hp < 1 || (c === d.c && d.t < 5) || Math.hypot(c.x - d.x, c.z - d.z) > (d.k === 'mud' ? 0.3 : 0.34)) continue; if (d.k === 'drink') { if (d.t > 1.5 && !c.slip) { slip(c, d); break; } } else if (d.t > 6 && !c.yuck) yuck(c, d); }
   } for (const d of dirt) d.t += dt;
 }
 /* 踩到奶茶：一屁股坐下去，過一下自己站起來 */
-function slip(c, d) { const a = c.a; c.slip = 1; c.hold = 1.6; a.sit = 1; a.hit = 0.45; a.happy = 0; a.sadT = 2.2; D.slip++; if (d.n++ < 4) rep(-0.06); Snd.slip(); burst(c.x, 0.5, c.z, '#ffffff', 12); pow({ x: c.x, y: 0.7, z: c.z }, '滑倒！'); after(0.3, () => custs.includes(c) && say(c, any(['哎喲！', '好滑！', '我的屁股…']), 1.5)); after(1.35, () => { if (custs.includes(c) && c.st !== 'rude') a.sit = 0; }); toast(`${look(c)}踩到奶茶滑倒了，口碑掉了一點。快去拖乾淨`, 3000); }
-function yuck(c, d) { c.yuck = 1; c.a.sadT = 1.4; if (d.n++ < 4) rep(-0.03); say(c, any(d.k === 'mud' ? ['地板好髒…', '踩到泥巴了'] : ['地上都是紙屑…', '地板好髒…']), 1.7); if ((S.yk = (S.yk || 0) + 1) < 4) toast(`${look(c)}嫌地板髒，口碑掉了一點。有空就去${DIRT[d.k].v}乾淨`, 2600); }
+function slip(c, d) {
+  const a = c.a, w = glance(c, 'slip') ? 0.45 : 0; c.slip = 1; c.hold = 2.5 + w; D.slip++; if (d.n++ < 4) rep(-0.06); const on = () => custs.includes(c);
+  const fall = () => { a.sit = 1; a.fall = 0.6; a.happy = 0; a.sadT = 2.2; Snd.slip(); burst(c.x, 0.5, c.z, '#ffffff', 12); if (!glanceOn()) pow({ x: c.x - Math.cos(CAM.yaw) * 0.75, y: 0.5, z: c.z - Math.sin(CAM.yaw) * 0.75 }, '滑倒！'); };
+  if (w) after(w, () => on() && fall()); else fall(); /* 等畫面切過去再滑，才看得到 */
+  after(w + 0.3, () => on() && say(c, any(['哎喲！', '好滑！', '我的屁股…']), 1.5)); after(w + 2.2, () => { if (on() && c.st !== 'rude') a.sit = 0; }); toast(`${look(c)}踩到奶茶滑倒了，口碑掉了一點。快去拖乾淨`, 3000);
+}
+function yuck(c, d) { c.yuck = 1; if (glance(c, 'dirt')) c.hold = 1.9; c.a.sadT = 1.4; if (d.n++ < 4) rep(-0.03); say(c, any(d.k === 'mud' ? ['地板好髒…', '踩到泥巴了'] : ['地上都是紙屑…', '地板好髒…']), 1.7); if ((S.yk = (S.yk || 0) + 1) < 4) toast(`${look(c)}嫌地板髒，口碑掉了一點。有空就去${DIRT[d.k].v}乾淨`, 2600); }
 
 /* ---- 打掃 ---- */
 const dirtNear = () => { const f = d => Math.hypot(d.x - P.x, d.z - P.z); return P.go && dirt.includes(P.go.d) ? P.go.d : dirt.slice().sort((a, b) => f(a) - f(b))[0]; }, atDirt = d => Math.hypot(d.x - P.x, d.z - P.z) < 0.85;
@@ -56,7 +61,7 @@ function swipe(d) {
 function holdMop(br) { const o = lulu.hand.children[0]; S.mopOff = S.t + 1; if (mopG && o === mopG && mopG.br === br) return; if (o !== mopG || !mopG) mopB = o || null; mopG = br ? broomModel() : mopModel(); mopG.br = br; setHand(lulu, mopG); }
 function dropMop() { if (!mopG) return; if (lulu.hand.children[0] === mopG) setHand(lulu, mopB); mopG = mopB = null; lulu.hand.rotation.set(0, 0, 0); }
 /* 打烊前等你掃地。站著不動 15 秒就直接關門 */
-function closing(dt) { if (!dirt.length) return true; if (!P.go && lulu.amp < 0.2 && S.t > (S.mopT || 0) + 0.8) S.shutW += dt; return S.shutW > 15; }
+function closing(dt) { if (!dirt.length && !webLeft()) return true; if (!P.go && lulu.amp < 0.2 && S.t > Math.max(S.mopT || 0, S.pkT || 0) + 0.8) S.shutW += dt; return S.shutW > 15; }
 function dropDirt(d) { scene.remove(d.g); d.el.remove(); if (d.m) { d.m.geometry.dispose(); d.m.material.dispose(); } if (d.bits) d.bits.children.forEach(m => m.geometry.dispose()); }
 function clearDirt() { dirt.concat(wiped).forEach(dropDirt); dirt = []; wiped = []; if (lulu) { dropMop(); danceOff(); } }
 function chorePost(dt) {

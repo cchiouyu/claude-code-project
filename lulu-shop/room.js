@@ -1,4 +1,4 @@
-/* 打通隔壁：房間、裡面的家具、後來才進的東西，還有工讀生。
+/* 打通左邊的小房間：房間、裡面的家具、後來才進的東西。
    房間蓋在左牆（x < 0）外面，光另外算在 light2.bin，沒買之前全部收起來。 */
 const XR = { x0: -4.2, z0: 3.7, a: 5.6, b: 7.1, h: 2.1 }, GX = {}, PR2 = { nx: 9, nz: 8, x0: -4.0, z0: 3.8, s: 0.5, d: null };
 const hr = n => GX[n] || (GX[n] = { wood: new Batch(0.95), cloth: new Batch(0.42), wall: new Batch(1.4), paper: new Batch(), gloss: new Batch(), metal: new Batch(), glow: new Batch(0, 0) });
@@ -80,22 +80,9 @@ function finishRoom() {
 }
 /* 買了才開牆；太陽的影子範圍也跟著放大 */
 function openRoom() {
-  const on = has('u_room'); if (RX.on === on) return; RX.on = on; for (const [g, full, cut] of RX.cut) g.setIndex(on ? cut : full); RX.g.visible = on; const c = sun.shadow.camera, w = on ? 8.6 : 6.5; c.left = -w; c.right = w; c.updateProjectionMatrix();
+  const on = has('u_room'); if (RX.on === on) return; RX.on = on; for (const [g, full, cut] of RX.cut) g.setIndex(on ? cut : full); RX.g.visible = on;
 }
 /* 鏡頭在哪一邊，就收起擋住視線的牆 */
 function cullRoom(q, out, mode) {
   const on = has('u_room') && !out, low = q.y < RH, inX = mode === 'fp' ? P.x < 0 : CAM.t.x < -0.05, ok = inX || q.x > 0; GR.xi.visible = on; GR.xl.visible = on && q.x > XR.x0; GR.xb.visible = on && q.z < RD; GR.xf.visible = on && q.z > XR.z0 && ok; GR.xr.visible = on && inX && q.x < -0.05; GR.xc.visible = on && low; GR.l.visible = q.x > 0 && !(on && inX && !low); GR.u_room.visible = on && ok; for (const u of ['u_tote', 'u_mug', 'u_desk']) GR[u].visible = has(u) && !out && (u !== 'u_mug' || q.z < RD); if (out) RX.g.visible = false; else RX.g.visible = has('u_room'); if (sky) RX.view.color.copy(sky.material.color);
-}
-
-/* ================= 工讀生 ================= */
-const AIDE = { x: 2.1, z: 6.5, ci: 1 }, hired = ci => ci === AIDE.ci && has('u_helper'); // 貓熊來上班，就不會再當客人
-let aide = null; // box = 牠手上那箱 {z, n}，錢已經付了
-function makeAide() { const a = dressLulu(makeAnimal(LOOKS[AIDE.ci].id, { layers: touch ? 4 : 7, bare: 1 })); a.sh = blob(0.52, 0.52, 0.45); scene.add(a.sh); scene.add(a.root); a.root.scale.setScalar(0.84); a.hold = a.holdT = 0; a.root.visible = a.sh.visible = false; aide = { a, ci: AIDE.ci, aid: 1 }; aideHome(); }
-function aideHome() { if (!aide) return; Object.assign(aide, { x: AIDE.x, z: AIDE.z,  ry: Math.PI, face: Math.PI, path: null, work: null, box: null, t: 1 }); setHand(aide.a, null); aide.a.happy = 0; }
-const lowZ = (top, min = 1) => zs().filter(z => S.stock[z] <= top && canFill(z) >= min && !(P.box && P.box.z === z)).sort((a, b) => S.stock[a] - S.stock[b])[0];
-function aideStep(dt) {
-  if (!aide) return; const h = aide, on = has('u_helper') && !S.vent && !OUT.includes(S.st) && S.st !== 'day'; h.a.root.visible = h.a.sh.visible = on; if (!on) return; let v = 0; const busy = S.st === 'open' || MODAL.includes(S.st), go = (x, z, f) => { h.path = path(h.x, h.z, x, z) || [[x, z]]; h.cb = f; h.face = null; };
-  if (h.path) { if (busy) { v = 1.7; if (follow(h, v, dt)) { h.path = null; const f = h.cb; h.cb = null; f && f(); } } }
-  else if (busy && (h.t -= dt) <= 0) { h.t = 0.7; if (!aideJob(h, go) && Math.hypot(h.x - AIDE.x, h.z - AIDE.z) > 0.3) go(AIDE.x, AIDE.z, () => h.face = Math.PI); } /* 做什麼看 helper.js */
-  h.ry = turn(h.ry, h.path ? h.want ?? h.ry : h.face ?? h.ry, 1 - Math.exp(-dt * 10)); const a = h.a; a.root.position.set(h.x, 0, h.z); a.root.rotation.y = h.ry; a.sh.position.set(h.x, 0.004, h.z); a.hold = lerp(a.hold, a.holdT, 1 - Math.exp(-dt * 9)); a.hand.rotation.y = a.mop > 0 ? Math.sin(a.mop / 0.4 * TAU) * 0.55 : 0; probeAt(h.x, h.z, a.uP.value); animate(a, dt, v, S.t);
 }

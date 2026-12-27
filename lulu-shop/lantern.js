@@ -6,7 +6,7 @@
 const FT = {
   help: ['幫客人解決問題', '個', d => d.solved], mop: ['把髒地板清乾淨', '處', d => d.mop], ink: ['蓋章蓋在正中間', '次', d => d.ink], chg: ['找錢沒找錯', '次', d => d.chg],
   jig: ['找客人一起跳舞', '位', d => d.jig], rude: ['趕走奧客', '個', d => d.tape + d.yell] };
-const FX = { w: { v: 1.3, t: '客人的耐心多三成', s: '耐心多三成' }, add: { v: 2, t: '多 2 位客人', s: '再多 2 位' }, tip: { v: 20, t: '每位客人多給 $20', s: '每位多給 $20' }, love: { v: 2, t: '客人的心意加倍', s: '心意加倍' } }; // s 是短的寫法
+const FX = { w: { v: 1.3, t: '客人的耐心多 30%', s: '耐心多 30%' }, add: { v: 2, t: '多 2 位客人', s: '再多 2 位' }, tip: { v: 20, t: '每位客人多給 $20', s: '每位多給 $20' }, love: { v: 2, t: '客人的心意加倍', s: '心意加倍' } }; // s 是短的寫法
 /* 照 FANS 的順序。t 是第一次和第二次來拜託時說的話 */
 const ORD = [
   { z: 0, n: 14, k: 'jig', m: 5, e: 'love', c: '#e8839a', t: ['我想在每根電線桿上綁一圈紙花。花我自己做，綁的時候要用很多紙膠帶。', '上次的紙花，有人拿回家當項鍊。這次我多做一點，讓大家都可以戴。'] },
@@ -40,7 +40,7 @@ function fesMorn(go) {
 /* 回傳標題、內容、下面那一行、圖、按鈕 */
 function fesMail([k, a, b, c]) {
   if (k === 'z') return [a ? `亮了 ${a} 盞燈籠` : '點燈節結束了', ['這次沒有燈籠亮，大家拿手機照路，還是走完了整條巷子。下次再一起準備。', '只亮了一盞，大家都擠在那盞下面聊天，聊到很晚才回家。', '巷子亮了一半。有人說這樣剛剛好，另一半可以看星星。', '三盞都亮了。最後一盞的位置，有人放了一支手電筒。', '四盞燈籠都亮了，整條巷子像白天一樣。大家說好，下次還要在你們店門口集合。'][a], [b ? `收到貨款 ${cash(b)}` : '', c ? `貼紙包 ${c} 包` : '', a > 3 ? '一盞燈籠留在店裡' : ''].filter(Boolean).join('、') || `下一次點燈節是第 ${S.fes.d} 天`, icons.lulu, '收下'];
-  const o = S.fes.o[a], q = ORD[o.i], [, w, u] = ZONES[q.z], f = FT[q.k]; return [`${fanName(o.i)}來拜託你`, q.t[S.fes.n >> 1 & 1], `第 ${S.fes.d} 天點燈節以前，準備${w} ${fesN(o)} ${u}，再${f[0]} ${fesM(o)} ${f[1]}。燈籠亮了，那天${FX[q.e].t}。裝箱的錢晚上會還你，再多給一半。`, icons['fan-' + o.i], '好，交給我'];
+  const o = S.fes.o[a], q = ORD[o.i], [, w, u] = ZONES[q.z], f = FT[q.k]; return [`${fanName(o.i)}來拜託你`, q.t[S.fes.n >> 1 & 1], `第 ${S.fes.d} 天點燈節以前，準備${w} ${fesN(o)} ${u}，再${f[0]} ${fesM(o)} ${f[1]}。燈籠亮了，那天${FX[q.e].t}。裝箱的錢晚上會還你，再多給 50%。`, icons['fan-' + o.i], '好，交給我'];
 }
 
 /* ---- 開店前的「點燈節」那一頁 ---- */
@@ -51,7 +51,7 @@ function fesTab() {
   const on = fesOn(), e = $('tab2'); if (!on && tab === 2) tab = 0; e.hidden = !on; if (!on) return; if (tab === 2) fesSeen = S.day; e.setAttribute('aria-selected', tab === 2); e.classList.toggle('new', tab !== 2 && fesSeen !== S.day && S.fes.o.some((o, j) => fesIn(j) && o.g < fesN(o)));
 }
 function fesList() {
-  const left = S.fes.d - S.day; return `<li class="fh"><p>${left ? `第 ${S.fes.d} 天是點燈節，還有 ${left} 天。` : `今天就是點燈節！${fesLit() < 4 ? '現在裝箱還來得及。' : ''}`}東西和事情都做到，就亮一盞燈籠。</p><p class="fb">裝箱的錢，點燈節晚上會還你。燈籠亮了，再多給一半。</p></li>` + S.fes.o.map((o, j) => {
+  const left = S.fes.d - S.day; return `<li class="fh"><p>${left ? `第 ${S.fes.d} 天是點燈節，還有 ${left} 天。` : `今天就是點燈節！${fesLit() < 4 ? '現在裝箱還來得及。' : ''}`}東西和事情都做到，就亮一盞燈籠。</p><p class="fb">裝箱的錢，點燈節晚上會還你。燈籠亮了，再多給 50%。</p></li>` + S.fes.o.map((o, j) => {
     if (!fesIn(j)) return `<li class="fo lock"><i style="--c:#b9a889"></i><div><b>？</b><small>第 ${S.fes.d - 4 + j} 天早上會有人來</small></div></li>`;
     const q = ORD[o.i], [, w, u] = ZONES[q.z], f = FT[q.k], N = fesN(o), M = fesM(o), v = fesF(o), can = fesCan(o), dot = (d, t) => `<small${d ? ' class="ok"' : ''}>${t}</small>`;
     return `<li class="fo${o.ok ? ' lit' : ''}"><i style="--c:${q.c}"></i><div><b>${fanName(o.i)}</b>${o.ok ? dot(1, '燈籠亮了') : dot(o.g >= N, `${w} ${o.g}／${N} ${u}`) + dot(v >= M, `${f[0]} ${v}／${M} ${f[1]}`)}<small>${o.ok ? '點燈節那天，' : '亮了：'}${FX[q.e].t}</small></div>${o.ok || o.g >= N ? `<em>${o.ok ? '' : '裝好了'}</em>` : `<button class="btn sm" data-o="${j}"${can ? '' : ' disabled'}>${can ? `裝 ${can} ${u}<br>−${cash(can * COST[q.z])}` : S.money < COST[q.z] ? '錢不夠' : '先把架上補滿'}</button>`}</li>`;

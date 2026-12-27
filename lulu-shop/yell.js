@@ -15,9 +15,9 @@ const sass = o => { if (!o.sass && R2() < 0.34) return o.sass = 1; o.sass = 0; r
 
 function scold(c) {
   if (!c || !can(c) || S.t < (S.yellT || 0) || (pay && ['end', 'wait'].includes(pay.stage))) return; if (c.role && !kidOn()) return; S.yellT = S.t + 1.25; S.aimT = 14;
-  const k = c.role ? c.role : c.st === 'rude' ? c.rk : pay && pay.c === c && pay.stage === 'haggle' ? 'hag' : 'ok'; if (!P.go && S.st === 'open') P.face = aim2(P, c);
+  const k = c.aid ? 'crew' : c.role ? c.role : c.st === 'rude' ? c.rk : pay && pay.c === c && pay.stage === 'haggle' ? 'hag' : 'ok'; if (!P.go && S.st === 'open') P.face = aim2(P, c);
   lulu.madT = 1.2; lulu.setMood('angry'); lulu.F.open.visible = true; after(0.6, () => { lulu.F.open.visible = false; }); Snd.play('bark', 0.9, 1.06); after(0.2, () => Snd.play('bark2', 0.9, 1)); after(0.42, () => Snd.play('bark3', 0.7, 1.05)); if (S.st === 'open') burst(P.x, 1.1, P.z, '#ffffff', 10); say(LU, '汪！汪汪！', 1.9, `（${line(k)}）`);
-  c.a.hit = 0.45; after(0.62, () => { if (!custs.includes(c) || c.out) return; c.a.hit = 0.3; if (!c.role || c.role === 'pa') jolt(c); if (c.role === 'kid') scoldKid(c); else if (c.role) scoldPa(c); else if (c.st === 'rude') scoldBad(c); else if (pay && pay.c === c && pay.stage === 'haggle') scoldHag(c); else scoldGood(c); });
+  c.a.hit = 0.45; after(0.62, () => { if (!there(c) || c.out) return; c.a.hit = 0.3; if (c.aid) return pokeCrew(c, 2); if (!c.role || c.role === 'pa') jolt(c); if (c.role === 'kid') scoldKid(c); else if (c.role) scoldPa(c); else if (c.st === 'rude') scoldBad(c); else if (pay && pay.c === c && pay.stage === 'haggle') scoldHag(c); else scoldGood(c); });
 }
 /* 旁邊的客人嚇一跳，少一點耐心 */
 function jolt(c) { custs.forEach(q => { if (q === c || q.out || q.role || !['queue', 'prob'].includes(q.st) || Math.hypot(q.x - c.x, q.z - c.z) > 1.7) return; q.a.hit = 0.3; q.pat = Math.max(q.max * 0.05, q.pat - q.max * 0.06); }); }

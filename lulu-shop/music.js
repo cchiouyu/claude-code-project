@@ -85,7 +85,7 @@ const Music = (() => {
   }
 
   /* ---- 和弦：根音、烏克麗麗按法（G C E A 四條弦）---- */
-  const CH = { C: [48, [67, 60, 64, 72]], Cmaj7: [48, [67, 60, 64, 71]], C6: [48, [67, 60, 64, 69]], C7: [48, [67, 60, 64, 70]], E7: [40, [68, 62, 64, 71]], Am7: [45, [67, 60, 64, 69]], Am: [45, [69, 60, 64, 72]], F: [41, [69, 60, 65, 69]], Fmaj7: [41, [69, 64, 65, 72]], Fm6: [41, [68, 62, 65, 72]], Dm7: [50, [69, 62, 65, 72]], Dm: [50, [69, 62, 65, 69]], G7: [43, [67, 62, 65, 71]], Em7: [40, [67, 62, 64, 71]], Em: [40, [67, 64, 67, 71]], A7: [45, [67, 61, 64, 69]], D7: [50, [69, 62, 66, 72]], D: [50, [69, 62, 66, 69]], B7: [47, [69, 63, 66, 71]] };
+  const CH = { C: [48, [67, 60, 64, 72]], Cmaj7: [48, [67, 60, 64, 71]], C6: [48, [67, 60, 64, 69]], C7: [48, [67, 60, 64, 70]], E7: [40, [68, 62, 64, 71]], Am7: [45, [67, 60, 64, 69]], Am: [45, [69, 60, 64, 72]], F: [41, [69, 60, 65, 69]], Fmaj7: [41, [69, 64, 65, 72]], Fm6: [41, [68, 62, 65, 72]], Dm7: [50, [69, 62, 65, 72]], Dm: [50, [69, 62, 65, 69]], G7: [43, [67, 62, 65, 71]], Em7: [40, [67, 62, 64, 71]], Em: [40, [67, 64, 67, 71]], A7: [45, [67, 61, 64, 69]], D7: [50, [69, 62, 66, 72]], D: [50, [69, 62, 66, 69]], B7: [47, [69, 63, 66, 71]], F7: [41, [69, 63, 65, 69]], Gm7: [43, [67, 62, 65, 70]], C11: [48, [67, 62, 65, 70]], Bbmaj7: [46, [70, 62, 65, 69]], Bbm6: [46, [67, 61, 65, 70]] };
   const NN = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }, midi = s => { const q = /^([A-G])([#b]?)(\d)$/.exec(s); if (!q) throw new Error('看不懂的音：' + s); return 12 * (+q[3] + 1) + NN[q[1].toLowerCase()] + (q[2] === '#' ? 1 : q[2] === 'b' ? -1 : 0); };
   function score(txt, n) { const bars = txt.trim().split('|').map(s => s.trim().split(/\s+/)), a = []; bars.forEach((b, i) => { if (b.length !== n) throw new Error(`第 ${i + 1} 小節有 ${b.length} 格，要 ${n} 格：${b.join(' ')}`); a.push(...b); }); return a.map((s, i) => { if (s === '-' || s === '.') return null; let d = 1; while (a[i + d] === '-') d++; return [midi(s), d]; }); }
   const chords = txt => txt.trim().split('|').map(s => s.trim().split(',').map(n => { if (!CH[n]) throw new Error('沒有這個和弦：' + n); return CH[n]; }));
@@ -146,6 +146,20 @@ const Music = (() => {
         if (i === 0 || i === 5) drum(x, 'kick', 0.5); if (i === 2 || i === 6) drum(x, 'brush', 0.75); drum(x, 'hat', i % 2 ? 0.3 : 0.5); mel(x, ['mari', 'piano', 'whis'][pass % 3], { o: pass % 3 ? 12 : 0, v: pass % 3 === 1 ? 0.62 : 0.8, l: pass % 3 === 2 ? 1 : 2.2 }); if (bar % 4 === 3 && i === 4) note('box', p[p.length - 1] + 24, x.t, 2, hum(0.4));
       }
     },
+    /* 晚上休息：主題放慢、換到 F 調，沒有鼓。會待很久，所以旋律時有時無，不要膩 */
+    night: {
+      bpm: 66, vol: 1.15, n: 8, ch: chords('Fmaj7 | Dm7 | Bbmaj7 | Bbm6 | Am7 | Dm7 | Gm7 | C11,C7 | Fmaj7 | Dm7 | Bbmaj7 | Bbm6 | Am7,D7 | Gm7,C7 | Fmaj7 | Fmaj7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | F7 | Bbmaj7 | Bbm6 | Am7 | D7 | Gm7 | C11 | Fmaj7 | Fmaj7'),
+      mel: score(`C5 C5 . A4 A4 - - - | F5 - - - E5 - C5 - | D5 - - - - - . . | Db5 - - - Bb4 - G4 - | C5 C5 . A4 A4 - - - | A4 - C5 - F5 - E5 - | D5 - - - - - Bb4 - | C5 - - - - - . . |
+        C5 C5 . A4 A4 - - - | F5 - - - G5 - A5 - | F5 - - - D5 - - - | Db5 - - - F5 - - - | E5 - - - C5 - A4 - | Bb4 - D5 - E5 - D5 - | C5 - - - - - - - | . . . . . . . . |
+        D5 - - - F5 - A5 - | G5 - - - E5 - - - | G5 - E5 - C5 - - - | F5 - - - - - . . | Bb4 - D5 - F5 - - - | E5 - - - D5 - C5 - | A4 - - - C5 - - - | Eb5 - - - - - . . |
+        D5 - - - F5 - A5 - | G5 - - - F5 - Db5 - | C5 - - - E5 - - - | D5 - C5 - A4 - - - | Bb4 - - - A4 - G4 - | C5 - - - D5 - - - | C5 - - - - - - - | . . . . . . . .`, 8),
+      play(x) {
+        const { i, bar, pass } = x, B = bar >> 3, p = inv(x.ch, 57), k = pass % 3, u = x.ch[1]; if (i === 0 || (i === 4 && x.half)) { p.forEach((m, j) => note('ep', m, x.t + j * 0.03, x.s * (x.half ? 3.8 : 7.4), hum(0.44))); bass(x, x.ch[0], x.half ? 3.6 : 7, 0.75); }
+        /* 烏克麗麗一根一根撥；每一遍換人唱，中間那遍前半只有伴奏 */
+        if (k !== 1 || B > 1) note('uke', u[[1, 2, 0, 3, 2, 0, 3, 0][i]], x.t + jit(), x.s * 3, hum(i % 4 ? 0.55 : 0.72)); if (k === 0) mel(x, 'piano', { o: 0, v: 0.7, l: 1.5 }); if (k === 1 && B > 1) mel(x, 'mari', { o: 0, v: 0.62, l: 2.5 }); if (k === 2) mel(x, 'whis', { o: 12, v: 0.55 });
+        if ((k === 1 && B < 2 && i === 4 && bar % 2) || (bar % 16 === 15 && i % 2 === 0)) note('box', p[(i >> 1) % p.length] + 24, x.t, 2, hum(0.42)); if (B === 2 && i === 0) u.slice(1, 3).forEach(m => note('pad', m, x.t, x.s * 7.6, 0.6));
+      }
+    },
     /* 奧客來了：躡手躡腳 */
     sneak: {
       bpm: 104, vol: 1.1, sw: 0.18, n: 8, ch: chords('Am | Am | Dm | Am | F | E7 | Am | E7 | Am | Am | Dm | Am | F | E7 | Am | Am'),
@@ -155,6 +169,12 @@ const Music = (() => {
         const { i, bar, pass } = x, r = x.ch[0], p = inv(x.ch, 64); if (i % 2 === 0) note('pizz', [r, fifth(x.ch), r, i === 6 ? x.nx[0] - 1 : r][i >> 1] + (r < 44 ? 12 : 0), x.t, 0.4, hum(0.9)); if (i === 0) bass(x, r, 1, 0.7); if (i === 2 || i === 6) { drum(x, 'snap', 0.95); p.slice(0, 3).forEach(m => note('pizz', m, x.t + jit(), 0.3, hum(0.34))); }
         if (i % 2) drum(x, 'shake', 0.5); if (i === 7 && bar % 2) drum(x, 'wood', 0.8, 1); if (i === 5 && bar % 4 === 1) { drum(x, 'wood', 0.7, 1.25); } mel(x, 'clar', { v: 1, l: 0.75 }); if (pass % 2 || bar > 7) mel(x, 'mari', { o: 12, v: 0.5 });
       }
+    },
+    /* 停電：店裡的音樂停了，只剩時鐘滴答和踮腳尖的撥弦，是主題的小調版 */
+    dark: {
+      bpm: 100, vol: 1.1, n: 8, ch: chords('Am | Am | Dm | E7 | Am | F | Dm,E7 | Am'),
+      mel: score(`E4 E4 . C4 C4 . A4 - | . . . . . . . . | F4 F4 . D4 D4 . A4 - | G#4 - . . . . . . | E4 E4 . C4 C4 . A4 - | C5 - . A4 - . F4 - | D4 - F4 - E4 - G#4 - | A4 - - . . . . .`, 8),
+      play(x) { const { i, bar } = x; if (i % 2 === 0) note('wood', i % 4 ? 1.3 : 1.65, x.t, 0, i % 4 ? 0.34 : 0.46); if (i === 0) { bass(x, x.ch[0], 3, 0.45); x.ch[1].slice(1).forEach(m => note('pad', m, x.t, x.s * 7, 0.6)); } mel(x, 'pizz', { v: 0.85 }); if (bar % 4 === 1 && i === 4) note('box', 88, x.t, 1.2, hum(0.35)); }
     },
     /* 小孩滿店跑：馬戲團 */
     kid: {
@@ -184,20 +204,20 @@ const Music = (() => {
   /* ---- 看遊戲狀態選曲 ---- */
   let forced = null; const PAUSE = ['menu', 'goals', 'how'], WHERE = { title: 'title', end: 'finale', cert: 'finale', day: 'day', calm: 'day', mail: 'day', pack: 'day', prep: 'morning', luck: 'morning' }, SHOP = ['open', 'pay', 'ask', 'stamp', 'zone', 'kid', 'scene', 'bill'];
   function scene() {
-    if (forced) return forced; if (typeof S === 'undefined' || !S.st || S.st === 'load') return 'title'; const st = S.st; if (WHERE[st]) return WHERE[st]; if (!SHOP.includes(st)) return cur || 'title'; /* 選單、換場、沒看過的畫面：照放原來那首 */
-    if (S.vent) return 'vent';
+    if (forced) return forced; if (typeof S === 'undefined' || !S.st || S.st === 'load') return 'title'; const st = S.st; if (S.ngt && !['title', 'end', 'cert', 'load'].includes(st)) return 'night'; if (WHERE[st]) return WHERE[st]; if (!SHOP.includes(st)) return cur || 'title'; /* 選單、換場、沒看過的畫面：照放原來那首 */
+    if (S.vent) return 'vent'; if (typeof darkOn !== 'undefined' && darkOn()) return 'dark';
     try { if (rudes().length) return 'sneak'; if (KD && !KD.over) return 'kid'; } catch { } return S.ev === 'rain' ? 'rain' : 'open';
   }
   const busy = () => { try { return S.clock / S.len > 0.72 || custs.length > 5; } catch { return false; } };
-  const FAST = ['sneak', 'kid', 'vent', 'finale', 'day'];
+  const FAST = ['sneak', 'kid', 'vent', 'finale', 'day', 'dark'];
 
   /* ---- 排譜 ---- */
   let cur = null, pos = 0, total = 0, sd = 0.28, rush = false, dance = false, off = false, soft = -1; const memo = {};
-  function start(id) { if (cur) memo[cur] = pos; cur = id; const s = SONGS[id], L = s.ch.length * s.n; /* 回到同一首時從上次那一段接著，不要每次都從頭 */ pos = ['open', 'rain'].includes(id) && memo[id] ? Math.ceil(memo[id] / (s.n * 8)) * s.n * 8 % (L * 12) : 0; total = Math.ceil(total / 8) * 8; }
+  function start(id) { if (cur) memo[cur] = pos; cur = id; const s = SONGS[id], L = s.ch.length * s.n; /* 回到同一首時從上次那一段接著，不要每次都從頭 */ pos = ['open', 'rain', 'night'].includes(id) && memo[id] ? Math.ceil(memo[id] / (s.n * 8)) * s.n * 8 % (L * 12) : 0; total = Math.ceil(total / 8) * 8; }
   /* 跳舞：不管現在哪一首，都疊上鼓和跳跳的貝斯；關掉配樂時也聽得到 */
   function groove(x) { const { i, t } = x, b = x.n === 6 ? i % 2 === 0 : i % 2 === 0; if (b) note('kick', 1, t, 0, 1, 's'); if (i % 4 === 2) { note('clap', 1, t, 0, 1, 's'); } note('hat', 1, t, 0, i % 2 ? 1.3 : 0.7, 's'); if (i % 2) note('bass', x.ch[0] < 40 ? x.ch[0] + 24 : x.ch[0] + 12, t, x.s * 0.7, 0.55, 's'); if (i === 7) note('tamb', 1, t, 0, 1.2, 's'); }
   function step(t) {
-    const want = scene(), s0 = SONGS[cur]; if (want !== cur && (!cur || pos % (FAST.includes(want) ? 2 : s0.n) === 0)) start(want); const s = SONGS[cur], L = s.ch.length, bar = Math.floor(pos / s.n) % L, i = pos % s.n; if (i === 0) rush = cur === 'open' && !forced && busy() || forced === 'open' && forceRush; sd = 60 / (s.bpm * (rush ? 1.08 : 1)) / 2;
+    const want = scene(), s0 = SONGS[cur]; if (want !== cur && (!cur || pos % (cur === 'dark' ? 1 : FAST.includes(want) || cur === 'night' ? 2 : s0.n) === 0)) start(want); const s = SONGS[cur], L = s.ch.length, bar = Math.floor(pos / s.n) % L, i = pos % s.n; if (i === 0) rush = cur === 'open' && !forced && busy() || forced === 'open' && forceRush; sd = 60 / (s.bpm * (rush ? 1.08 : 1)) / 2;
     const cs = s.ch[bar], ch = cs.length > 1 && i >= s.n / 2 ? cs[1] : cs[0], nx = i < s.n / 2 && cs.length > 1 ? cs[1] : s.ch[(bar + 1) % L][0], x = { id: cur, n: s.n, t: t + (i % 2 ? sd * (s.sw || 0) : 0), s: sd, i, bar, pass: Math.floor(pos / s.n / L), ch, nx, half: cs.length > 1, rush, m: s.mel[bar * s.n + i] };
     vol = s.vol || 1; if (!off) s.play(x); if (dance) groove(x); pos++; total++; return sd;
   }
