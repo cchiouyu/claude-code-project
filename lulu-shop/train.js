@@ -37,7 +37,9 @@ function crewRows(li) {
   if (S.ngt) $('prepn').textContent = '店員越強，嚕嚕越輕鬆。訓練付一次就一直有效，每位一晚上一堂課。';
   return (has('u_helper') ? crewRow(li, 'help') : GROWR('u_helper')) + `<li class="hd">${S.lots ? `下面這幾位每天打烊時付薪水。現在全部一天 ${cash(wages())}` : '下面這幾位，要先買下隔壁的地才需要'}</li>` + PAID.map(k => crewRow(li, k)).join('');
 }
-function crewOpen(k) { crSel = crSel === k ? '' : k; crSel ? Snd.pop() : Snd.back(); drawPrep(); crewFocus('cr', k); }
+function crewOpen(k) { crSel = crSel === k ? '' : k; crSel ? Snd.pop() : Snd.back(); drawPrep(); crewFocus('cr', k); if (crSel) crewSee(); }
+/* 打開的那一塊下面被切到的話，往上捲，讓那位店員在最上面 */
+function crewSee() { const l = $('plist'), c = l.querySelector('.cr'); if (!c) return; const r = l.getBoundingClientRect(), up = c.previousElementSibling || c; if (c.getBoundingClientRect().bottom > r.bottom) l.scrollTop += up.getBoundingClientRect().top - r.top; }
 const crewFocus = (g, v) => { const e = $('plist').querySelector(`[data-g="${g}"][data-v="${v}"]`); e && e.focus({ preventScroll: true }); };
 function crewTrain(v) {
   const [k, j] = v.split('.'), i = +j, q = crRec(k), n = crLv(k, i), p = TRP[n]; if (!crewHas(k) || n >= ABMAX || crTaught(k) || S.money < p) return;
