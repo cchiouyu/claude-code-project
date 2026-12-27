@@ -23,8 +23,8 @@ function moodStep(c, dt) {
 /* 結完帳要走了：決定表情。c.wt 只看等多久（評價用），c.fc 是畫出來的（少找錢、被誤會、殺價沒成功的人，最好也只有哭臉） */
 function moodSet(c) {
   if (S.vent || c.role) return; const slow = Math.min(0.5, Math.max(0, (c.ct || 0) - 8 - c.cart.length * 3) / 60), k = (c.lo ?? 1) - (c.wq || 0) / 44 - slow, n = MOODK.findIndex(v => k >= v);
-  c.wt = n < 0 ? 3 : n; c.fc = Math.max(c.wt, c.sh || c.a.cap || (c.hag && !c.off) ? 2 : c.hag ? 1 : 0); D.fc = D.fc || [0, 0, 0, 0]; D.fc[c.fc]++;
+  c.wt = n < 0 ? 3 : n; c.fc = Math.max(c.wt, c.sh || c.a.cap || (c.hag && !c.off) ? 2 : c.hag ? 1 : 0); D.moods = D.moods || [0, 0, 0, 0]; D.moods[c.fc]++;
   if (c.fc > 1) { c.a.happy = c.a.wave = 0; c.a.base = c.fc > 2 ? 'angry' : 'sad'; }
 }
 /* 打烊單的一行：每種表情幾位 */
-const moodSum = () => D.fc ? [['結完帳的表情', D.fc.map((n, i) => n ? moodImg(i) + n : '').join('')]] : [];
+const moodSum = () => D.moods ? [['結完帳的表情', D.moods.map((n, i) => n ? moodImg(i) + n : '').join('')]] : [];
