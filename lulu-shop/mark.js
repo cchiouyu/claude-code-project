@@ -1,9 +1,10 @@
-/* 對付奧客的另外兩招：拿印章蓋他（S.aim 3）、拿貼紙貼他（S.aim 4）。先按按鈕，再點人，跟丟膠帶一樣（rude.js 的 grab）。
+/* 教訓奧客的另外兩招：拿印章蓋他（S.aim 3）、拿貼紙貼他（S.aim 4）。先選一招，再點人，跟丟膠帶一樣（rude.js 的 grab）。
    印章：嚕嚕要走到他旁邊才蓋得到，一定蓋得中，一下抵兩下。貼紙：遠遠就能貼，他閃不掉，一下算一下，但出手比較慢。
    印泥和貼紙真的會留在客人身上，跟著他一起動，一路帶到門外；下一次來店裡才會乾淨（calmDown → wipe）。 */
-const WAY = [, { v: '丟', w: '砸' }, { v: '罵', w: '罵' }, { v: '蓋', w: '蓋印章' }, { v: '貼', w: '貼貼紙' }];
+/* v 是動詞，n 是按鈕上的名字，ic 是圖。每一招的好處和代價寫在 index.html 的 #tray；5 是勸導 */
+const WAY = [, { v: '丟', n: '丟膠帶', ic: '0-0' }, { v: '罵', n: '罵人', ic: 'roar' }, { v: '蓋', n: '蓋印章', ic: '2-1' }, { v: '貼', n: '貼貼紙', ic: '1-0' }, { v: '勸', n: '勸導', ic: 'soft' }];
 const powOf = k => k === 3 ? 2 : k === 4 || k === 2 ? 1 : hitP();
-const stampBtn = () => grab(3), stickBtn = () => grab(4);
+const stampBtn = () => trick(3), stickBtn = () => trick(4);
 
 /* ---- 圖：紅印泥 8 款、貼紙 12 款 ---- */
 const MK = { n: 0 };
@@ -67,9 +68,9 @@ function showStep(dt) { const m = mkShow; if (!m) return; m.t += dt; const a = m
 /* ---- 出手 ---- */
 let press = null;
 function stampHim(c, n = 0) {
-  if (c && c.role === 'kid') { S.aimT = 14; Snd.back(); return toast('小孩不懂事，不能蓋。找家長算帳', 2200); } if (!c || !mark(c) || (c.role && !kidOn()) || press || (pay && ['end', 'wait'].includes(pay.stage))) return; S.aimT = 14;
-  if (S.st === 'pay' || Math.hypot(c.x - P.x, c.z - P.z) < 0.85) return slam(c); if (n > 3) return toast('他一直走來走去，等他站定再蓋', 1800); if (P.box) return toast('先把手上這箱放好', 1500);
-  if (!n) { Snd.pop(); toast('拿著印章走過去…', 1100); } beside(c, () => { if (S.st === 'open' && there(c) && !c.out) Math.hypot(c.x - P.x, c.z - P.z) < (n ? 1.7 : 1) /* 擠不過去就伸長手 */ ? slam(c) : stampHim(c, n + 1); });
+  if (c && c.role === 'kid') { S.aimT = 14; Snd.back(); return toast('不能蓋小孩，找家長算帳', 2000); } if (!c || !mark(c) || (c.role && !kidOn()) || press || (pay && ['end', 'wait'].includes(pay.stage))) return; S.aimT = 14;
+  if (S.st === 'pay' || Math.hypot(c.x - P.x, c.z - P.z) < 0.85) return slam(c); if (n > 3) return toast('等他站定再蓋', 1500); if (P.box) return toast('先把手上這箱放好', 1500);
+  if (!n) { Snd.pop(); few('stamp', '拿著印章走過去…', 1100); } beside(c, () => { if (S.st === 'open' && there(c) && !c.out) Math.hypot(c.x - P.x, c.z - P.z) < (n ? 1.7 : 1) /* 擠不過去就伸長手 */ ? slam(c) : stampHim(c, n + 1); });
 }
 function slam(c) { const a = c.a, g = new T.Group(), m = makeItem(2, 1); markArt(); m.scale.setScalar(S.st === 'pay' ? 1.25 : 1.5); g.add(m); scene.add(g); if (S.st === 'open') { P.go = null; P.face = aim2(P, c); if (!c.path && !a.sit) { c.face = aim2(c, P); } } c.hold = Math.max(c.hold || 0, 0.45); press = { g, c, s: inkSpot(a), t: 0, a: S.st === 'pay' ? new T.Vector3(4.86, 1.05, 6.05) : new T.Vector3(P.x, 1.15, P.z) }; lulu.thr = 0.34; lulu.madT = 0.9; Snd.whoosh(); }
 function markStep(dt) {

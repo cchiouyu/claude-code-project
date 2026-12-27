@@ -6,11 +6,11 @@
 const lv = () => S.over && !S.vent ? S.day - S.over : 0;
 /* n 客人多幾位，b 多買一樣的機會，w 耐心剩幾成，r 奧客幾個。人不再越來越多，一天才不會越拖越長 */
 const hard = () => { const l = lv(); return l ? { n: 1, b: 0.15 * Math.min(4, l), w: Math.max(0.55, 0.95 - 0.05 * l), r: Math.ceil(Math.min(9, 5 + (l >> 1)) * (has('u_lights') ? 0.5 : 1)) } : { n: 0, w: 1, r: 0, b: 0 }; };
-const day0 = () => ({ in: 0, out: S.d0 || 0, buy: S.b0 || 0, served: 0, solved: 0, left: 0, tape: 0, yell: 0, oops: 0, kids: 0, loss: 0, mop: 0, slip: 0, jig: 0, chg: 0, bad: 0, rep0: S.rep, got: [] });
+const day0 = () => ({ in: 0, out: S.d0 || 0, buy: S.b0 || 0, served: 0, solved: 0, left: 0, tape: 0, yell: 0, oops: 0, kids: 0, loss: 0, mop: 0, slip: 0, talk: 0, tkr: 0, chg: 0, bad: 0, rep0: S.rep, got: [] });
 
 /* ---- 目標 ---- */
 const GOALS2 = [
-  { t: '一天趕走 5 個奧客', v: () => D.tape + D.yell || 0, n: 5, s: () => '砸走、罵走都算，殺價的和家長也算' },
+  { t: '一天處理 5 個奧客', v: () => D.tape + D.yell + (D.tkr || 0) || 0, n: 5, s: () => '教訓走、勸好都算，殺價的和家長也算' },
   { t: '蓋章連續 3 次正中間', v: () => S.streak || 0, n: 3, s: () => '沒蓋正就重算，可以跨天' },
   { t: '一整天找錢都沒找錯', end: 1, no: () => D.bad, v: () => D.bad ? 0 : D.chg || 0, n: 3, s: () => D.bad ? `今天找錯 ${D.bad} 次，明天再挑戰` : '找多找少都算錯，至少要找 3 次' },
   { t: '一整天沒有客人氣走', end: 1, no: () => D.left, v: () => D.left ? 0 : D.served || 0, n: 10, s: () => D.left ? `今天氣走 ${D.left} 位，明天再挑戰` : '至少要結帳 10 位' },
@@ -21,7 +21,7 @@ const goalNote = g => g.no && g.no() ? '今天沒過' : goalV(g);
 function goldUI() { discs.forEach((d, i) => { d.gold.visible = (S.gold || []).includes(i); }); }
 
 /* ---- 每天早上的說明 ---- */
-const NEWS2 = { 1: '第二輪開始。今天會有人把店裡當圖書館，坐在架子前面不走，客人過不去。他戴耳機罵不到，先用膠帶丟他。', 2: '今天會有人一直試寫又不買，把原子筆寫到沒水。他手腳很快，膠帶很難丟中，罵他比較有用。' };
+const NEWS2 = { 1: '第二輪開始。今天會有人把店裡當圖書館，坐在架子前面不走，客人過不去。他戴耳機罵不到，先用膠帶丟他，或走過去勸。', 2: '今天會有人一直試寫又不買，把原子筆寫到沒水。他手腳很快，膠帶很難丟中，罵他比較有用。' };
 const news2 = () => { const h = hard(); return lv() ? [NEWS2[lv()], `第二輪第 ${lv()} 天：客人多 ${h.n} 位、買得更多，耐心少 ${Math.round((1 - h.w) * 100)}%，大約 ${h.r} 個奧客。`] : []; };
 
 /* ---- 新的奧客 ---- */
@@ -31,10 +31,10 @@ const READL = ['這裡好安靜', '冷氣好舒服～', '再看十頁就好', '�
 function planHard() { const n = hard().r, l = []; while (l.length < n) l.push(...shuffle(lv() < 2 ? ['mess', 'cut'] : ['pen', 'mess', 'cut'])); l.length = n; l[0] = 'read'; if (n > 3) l[3] = 'read'; if (lv() === 2) l[1] = 'pen'; return l.map((rk, i) => ({ t: S.len * (0.07 + 0.78 * (i + R2() * 0.6) / n), i: 99, rk })); }
 const blockedBy = z => custs.find(c => c.st === 'rude' && c.rk === 'read' && c.list[0] === z);
 /* 架子被坐著的人擋住：少買這一樣 */
-function squeeze(c) { const z = c.list[0], b = blockedBy(z); if (!b) return false; if (c.prob && !c.prob.on && c.prob.z === z) c.prob = null; c.list.shift(); say(c, any(['過不去…算了', '他擋住了，不買了', '借過…不理我']), 1.8); D.blk = (D.blk || 0) + 1; c.a.sadT = 1.6; rep(-0.02); if (!b.told) { b.told = 1; toast(`${look(b)}擋住${ZONES[z][1]}，${look(c)}過不去，少買一樣`, 2800); } visit(c); return true; }
+function squeeze(c) { const z = c.list[0], b = blockedBy(z); if (!b) return false; if (c.prob && !c.prob.on && c.prob.z === z) c.prob = null; c.list.shift(); say(c, any(['過不去…算了', '他擋住了，不買了', '借過…不理我']), 1.8); D.blk = (D.blk || 0) + 1; c.a.sadT = 1.6; rep(-0.02); if (!b.told) { b.told = 1; few('blk', `${look(b)}擋住${ZONES[z][1]}，客人少買一樣`, 2600); } visit(c); return true; }
 function startNew(c) {
   const a = c.a, z = c.list[0]; if (c.rk === 'read') { c.ear = 1; a.sit = 1; c.face = FACE[z] + Math.PI; a.ear = earModel(a); a.hd.add(a.ear); setHand(a, bookModel()); } else setHand(a, makeItem(5, R2() * 6 | 0)); Snd.play('huh', 0.7, 0.8); burst(c.x, 1.1, c.z, '#ff6a4a', 10);
-  toast(c.rk === 'read' ? `${look(c)}坐在${ZONES[z][1]}架前面不走，要買的客人過不去。他戴耳機，罵他聽不到，先用膠帶丟他` : `${look(c)}一直試寫又不買，把筆都寫到沒水。他手腳很快，膠帶很難丟中，罵他比較有用`, 6000);
+  few('new-' + c.rk, c.rk === 'read' ? `${look(c)}戴耳機，罵他聽不到。用膠帶丟，或去勸他` : `${look(c)}一直試寫不買。他會閃膠帶，用罵的`, 3600);
 }
 function newStep(c, dt) {
   if (c.rk === 'thief') return thiefStep(c, dt);
@@ -42,7 +42,7 @@ function newStep(c, dt) {
   if (c.rk === 'pen' && !c.path && (c.nx -= dt) <= 0) { c.nx = 4; if (c.drop.length < 5 && S.stock[5] > 0) { knock(c); ink(c); } }
 }
 /* 耳機被砸掉 */
-function earOff(c) { const a = c.a; c.ear = 0; a.base = 'angry'; if (!a.ear) return; const m = a.ear; a.ear = null; a.hd.remove(m); const g = new T.Group(); m.position.y = -HY0; g.add(m); g.position.set(c.x, 0.75, c.z); scene.add(g); tapes.push({ g, air: 0, life: 2.4, t: 1, v: [rr2(-0.8, 0.8), 2.1, rr2(-0.8, 0.8)] }); toast('耳機掉了！現在罵他也聽得到', 2400); }
+function earOff(c) { const a = c.a; c.ear = 0; a.base = 'angry'; if (!a.ear) return; const m = a.ear; a.ear = null; a.hd.remove(m); const g = new T.Group(); m.position.y = -HY0; g.add(m); g.position.set(c.x, 0.75, c.z); scene.add(g); tapes.push({ g, air: 0, life: 2.4, t: 1, v: [rr2(-0.8, 0.8), 2.1, rr2(-0.8, 0.8)] }); toast('耳機掉了！現在罵他聽得到', 2200); }
 function ink(c) { const x = c.x + rr2(-0.35, 0.35), z = c.z + rr2(-0.35, 0.35), m = new T.Mesh(new T.PlaneGeometry(0.66, 0.66), new T.MeshBasicMaterial({ map: inkT(c.drop.length % 3), transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.set(-HP, 0, Math.PI + rr2(-0.9, 0.9)); m.position.set(x, 0.009, z); m.renderOrder = 2; scene.add(m); (c.ink = c.ink || []).push(m); Snd.scribble(); }
 function clearInk(c) { (c.ink || []).forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); c.ink = []; }
 const inkT = (() => { const c = []; return i => c[i] || (c[i] = tx(cv(256, 256, g => { const q = ['#24408e', '#b8271f', '#2b2b30']; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 5; for (let r = 0; r < 4; r++) { g.strokeStyle = q[(i + r) % 3]; g.beginPath(); const y = 44 + r * 54, a = 10 + ((i * 7 + r * 5) % 9); for (let t = 0; t <= 60; t++) { const k = t / 60; g.lineTo(26 + k * 200 + Math.cos(t * 0.9) * a, y + Math.sin(t * 0.9 * (r % 2 ? 1 : 0.6)) * a * 1.3); } g.stroke(); } txt(g, ['哈囉', '永', 'ABC'][i], [186, 60, 176][i], [60, 170, 200][i], 62, q[(i + 1) % 3]); }))); })();

@@ -1,13 +1,13 @@
 /* 訂價：每一種商品三種價錢，開店前在「訂價」那一頁選，選了就一直照那個價錢賣，直到你改。
-   特價：便宜一成（至少便宜 10 元），想買的人多一倍，每一種多吸引一位客人（最多三位）。
-   貴一點：多賺兩成，但是十位有幾位會嫌貴放回去（評價越好，嫌的人越少）；每兩種就少一位客人。
+   特價：便宜 10%（至少便宜 10 元），想買的人多一倍，每一種多吸引一位客人（最多三位）。
+   貴一點：多賺 20%，但是十位有幾位會嫌貴放回去（評價越好，嫌的人越少）；每兩種就少一位客人。
    今天搶手的東西（天氣、活動、早上選的主意）賣貴一點沒有人嫌。
    S.pz：{ 種類: -1 或 1 }，沒寫的就是平常價。種類是 0～7，擴店的貨架是 g 加編號，同一種貨架價錢一樣。 */
 /* 「怎麼玩」裡的小圖：一張吊牌 */
 icons.tag = cv(160, 160, g => { g.translate(80, 84); g.rotate(-0.3); g.lineWidth = 7; g.lineJoin = 'round'; g.strokeStyle = '#7a4a2c'; g.beginPath(); g.moveTo(-46, 58); g.lineTo(-46, -26); g.lineTo(-20, -58); g.lineTo(20, -58); g.lineTo(46, -26); g.lineTo(46, 58); g.closePath(); g.fillStyle = '#fbe3a4'; g.fill(); g.stroke(); g.beginPath(); g.arc(0, -34, 9, 0, 7); g.fillStyle = '#fffdf6'; g.fill(); g.stroke(); g.fillStyle = '#d8543f'; g.font = '900 62px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 20); }).toDataURL();
 const PZDAY = 3, PZN = { '-1': '特價', 0: '平常', 1: '貴一點' };
 const pzKey = z => z < 8 ? String(z) : 'g' + (S.sh[z - 8] || {}).t, pzOn = () => !S.vent && S.day >= PZDAY, pzOf = z => pzOn() && (S.pz || {})[pzKey(z)] || 0;
-/* 跟平常價差多少：特價少一成，貴一點多兩成，湊成整十元 */
+/* 跟平常價差多少：特價少 10%，貴一點多 20%，湊成整十元 */
 const pzGap = (z, k) => k ? k * Math.max(10, Math.round(BASE.p[z] * (k > 0 ? 0.02 : 0.01)) * 10) : 0, pzAdd = z => pzGap(z, pzOf(z));
 const pzHot = z => z < 8 ? (EV().z || []).includes(z) : (EV().g || []).includes(S.sh[z - 8].t);
 const dearN = () => { const r = rvAvg(); return r >= 4.2 ? 1 : r >= 3.5 ? 2 : 3; }; // 十位客人有幾位嫌貴
@@ -20,7 +20,7 @@ const pzN = () => { if (!pzOn()) return 0; const l = pzKinds(); return Math.min(
 /* ---- 客人的反應 ---- */
 /* 走到架子前面，嫌貴就不買了。回傳 true：他放回去了 */
 function tooDear(c, z) {
-  if (c.rk || c.prob || !c.fan || pzOf(z) < 1 || R2() < pzKeep(z)) return false; c.list.shift(); c.dear = 1; D.dear = (D.dear || 0) + 1; c.a.sadT = 1.6; say(c, any(['有點貴…', '再想想好了', '下次再買吧']), 1.8); if (D.dear === 1) toast(`${look(c)}嫌${ZONES[z][1]}貴，沒有買`, 2400); after(1.1, () => custs.includes(c) && c.st === 'browse' && visit(c)); c.t = 9; return true;
+  if (c.rk || c.prob || !c.fan || pzOf(z) < 1 || R2() < pzKeep(z)) return false; c.list.shift(); c.dear = 1; D.dear = (D.dear || 0) + 1; c.a.sadT = 1.6; say(c, any(['有點貴…', '再想想好了', '下次再買吧']), 1.8); if (D.dear === 1) few('dear', `${look(c)}嫌${ZONES[z][1]}貴，沒有買`, 2400, 5); after(1.1, () => custs.includes(c) && c.st === 'browse' && visit(c)); c.t = 9; return true;
 }
 function onSale(c, z) { if (pzOf(z) > -1 || c.sale || c.rk) return; c.sale = 1; if (R2() < 0.4) say(c, any(['特價耶！', '好便宜！', '賺到了！']), 1.5); }
 

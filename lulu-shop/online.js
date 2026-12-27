@@ -1,25 +1,31 @@
-/* 網路商店：買一張包貨桌擺進新賣場就開張。晚上選三樣東西放上網，隔天訂單會一張一張進來，包好寄出去才收錢。
+/* 網路商店：買一張包貨桌擺進新賣場就開張。晚上選幾種東西放上網，隔天訂單會一張一張進來，包好寄出去才收錢。
    嚕嚕自己走到桌子前面按三下就包好一箱；請了白兔包貨員，牠會自己去架上拿、回來包。打烊前沒包完的，客人會取消，口碑掉一點。
    一天幾張訂單（webN）：基本 5 張，加上魅力、評價、網路廣告。賣的是架上的東西，價錢跟店裡一樣，所以特價在網路上也有用。
+   能上架幾種看網店等級：開張是 1 級、3 種，一共寄出的箱數到 WEBUP 就升一級，每級多 1 種，最多 8 種。
+   第 4 種開始是「順便買」：訂單的主角還是最貴的 3 種，其他每一種都有機會（webAdd）一起放進同一箱。所以上架越多一定越賺，訂單和要包的箱數不會變多。
    S.web：{ g: 上架的種類（跟訂價的 pzKey 一樣）, n: 一共寄出幾箱 }。
-   當天的事放在 D：op 還沒進來的訂單時間、oq 等著包的訂單、ow 寄出幾張、oi 收入、ox 被取消幾張。
-   一張訂單：{ k: 種類, n: 幾個, i: 款式, z: 從哪一架拿的, s: 1 東西已經拿來了, p: 包到第幾下 } */
-const WEBT = CATS.findIndex(c => c.pack), WEBMAX = 3, WB = { g: null, pile: [], box: null, n: 0, el: null };
+   當天的事放在 D：op 還沒進來的訂單時間、oq 等著包的訂單、ow 寄出幾張、oi 收入、oa 順便多買幾樣、ou 升到幾級、ox 被取消幾張。
+   一張訂單：{ k: 種類, n: 幾個, x: [順便買的種類], i: 款式, z: 從哪一架拿的, s: 1 東西已經拿來了, p: 包到第幾下 } */
+const WEBT = CATS.findIndex(c => c.pack), WEBL0 = 3, WEBUP = [30, 80, 160, 280, 450], WB = { g: null, pile: [], box: null, n: 0, el: null };
 const webI = () => S.vent || !S.sh ? -1 : S.sh.findIndex(s => s.t === WEBT), webOn = () => webI() >= 0, webAt = () => ZP[8 + webI()], webFace = () => FACE[8 + webI()];
 const webG = () => (S.web && S.web.g || []).filter(k => zs().some(z => pzKey(z) === k)), webLeft = () => webOn() && D.oq ? D.oq.length : 0;
+/* 網店幾級、可以上架幾種、再寄幾箱升級（滿級是 0） */
+const webSent = () => S.web && S.web.n || 0, webLv = () => 1 + WEBUP.filter(n => webSent() >= n).length, webMax = () => WEBL0 + webLv() - 1, webNeed = () => webLv() > WEBUP.length ? 0 : WEBUP[webLv() - 1] - webSent();
 /* 這一種從哪一架拿：夠 n 個的裡面，剩最多的那一座 */
 const webZ = (k, n) => zs().filter(z => pzKey(z) === k && S.stock[z] >= n).sort((a, b) => S.stock[b] - S.stock[a])[0];
-const webW = k => { const z = zs().find(z => pzKey(z) === k); return wantOf(z) * pzW(z) * pzKeep(z); };
+const webZ1 = k => zs().find(z => pzKey(z) === k), webW = k => { const z = webZ1(k); return wantOf(z) * pzW(z) * pzKeep(z); };
 function webN() { if (!webOn() || !webG().length) return 0; return 5 + Math.min(5, Math.floor(charm() / 20)) + Math.max(0, Math.floor((rvAvg() - 2) * 1.5)) + (S.ads.web > 0 ? 6 : 0); }
+/* 上架的由貴到便宜。前 3 種是訂單的主角，後面的是順便買；webAdd：一張訂單順便買這一種的機會，大約 10%～20% */
+const webTop = () => webG().sort((a, b) => PRICE[webZ1(b)] - PRICE[webZ1(a)]), webMain = () => webTop().slice(0, WEBL0), webMore = () => webTop().slice(WEBL0), webAdd = k => Math.min(0.35, webW(k) * 0.07), webGain = k => { const z = webZ1(k); return PRICE[z] - COST[z]; };
 /* 照現在上架的東西，網路上一天大約賺多少（進貨的錢已經扣掉） */
-function webEst() { const g = webG(), w = g.map(webW), s = w.reduce((a, b) => a + b, 0) || 1; return webN() * 1.25 * g.reduce((a, k, i) => { const z = zs().find(z => pzKey(z) === k); return a + w[i] / s * (PRICE[z] - COST[z]); }, 0); }
+function webEst() { const g = webMain(), w = g.map(webW), s = w.reduce((a, b) => a + b, 0) || 1; return webN() * (1.25 * g.reduce((a, k, i) => a + w[i] / s * webGain(k), 0) + webMore().reduce((a, k) => a + webAdd(k) * webGain(k), 0)); }
 
 /* ---- 白天 ---- */
 function webOpen() { const n = webN(); D.oq = []; D.op = Array.from({ length: n }, (_, i) => S.len * (0.05 + 0.75 * (i + R2() * 0.6) / n)); WB.n = 0; webPile(); const h = crewOf('pack'); if (h) h.ord = null; }
 function webStep() {
   if (!webOn() || !D.op) return; while (D.op.length && S.clock > D.op[0]) {
-    D.op.shift(); const g = webG(), w = g.map(webW); if (!g.length) continue; let s = w.reduce((a, b) => a + b, 0) * R2(), i = 0; while (i < g.length - 1 && (s -= w[i]) > 0) i++; const o = { k: g[i], n: R2() < 0.25 ? 2 : 1, i: R2() * 6 | 0 }; D.oq.push(o); snd('order', () => { Snd.beep(); setTimeout(() => Snd.beep(), 140); });
-    if (!(D.oN = (D.oN || 0) + 1, D.oN > 1)) { const z = zs().find(z => pzKey(z) === o.k); toast(`叮咚！${any(CITY)}的客人在網路上訂了 ${o.n} ${ZONES[z][2]}${goodName(o.k)}` + (S.staff.pack ? '' : '。有空去包貨桌包起來'), 3400); }
+    D.op.shift(); const g = webMain(), w = g.map(webW); if (!g.length) continue; let s = w.reduce((a, b) => a + b, 0) * R2(), i = 0; while (i < g.length - 1 && (s -= w[i]) > 0) i++; const o = { k: g[i], n: R2() < 0.25 ? 2 : 1, x: webMore().filter(k => R2() < webAdd(k)), i: R2() * 6 | 0 }; D.oq.push(o); snd('order', () => { Snd.beep(); setTimeout(() => Snd.beep(), 140); });
+    if (!(D.oN = (D.oN || 0) + 1, D.oN > 1)) { const z = zs().find(z => pzKey(z) === o.k); few('order', `叮咚！${any(CITY)}的客人訂了 ${o.n} ${ZONES[z][2]}${goodName(o.k)}` + (S.staff.pack ? '' : '，去包貨桌包'), 3000, 5); }
   }
 }
 const goodName = k => k[0] === 'g' ? CATS[+k.slice(1)].n : ZONES[+k][1];
@@ -31,16 +37,19 @@ function webAct() {
 }
 function webGo() { if (S.st !== 'open' || S.aim) return; if (atWeb() && !P.go) return webTap(); task(() => { const t = webAt(); goTo(t.x, t.z, () => { P.face = webFace(); webTap(); }); }); }
 function webTap() {
-  if (S.st !== 'open' || S.t < (S.pkT || 0)) return; if (P.box) return toast('先把手上這箱放好', 1500); const o = webMine().sort((a, b) => (b.p || 0) - (a.p || 0) || (webZ(b.k, b.n) !== undefined) - (webZ(a.k, a.n) !== undefined))[0]; if (!o) return; S.pkT = S.t + 0.26; danceOff(); P.face = webFace();
+  if (S.st !== 'open' || S.t < (S.pkT || 0)) return; if (P.box) return toast('先把手上這箱放好', 1500); const o = webMine().sort((a, b) => (b.p || 0) - (a.p || 0) || (webZ(b.k, b.n) !== undefined) - (webZ(a.k, a.n) !== undefined))[0]; if (!o) return; S.pkT = S.t + 0.26; P.face = webFace();
   if (!o.s) { const z = webZ(o.k, o.n); if (z === undefined) return toast(`${goodName(o.k)}不夠了，先補貨才能寄`, 2200); S.stock[z] -= o.n; o.s = 1; o.z = z; chipsN(); }
   o.p = (o.p || 0) + 1; lulu.nodT = 0.3; snd('wrap', () => Snd.paper(), o.p); const t = webAt(); burst(t.x + Math.sin(webFace()) * 0.45, 0.95, t.z + Math.cos(webFace()) * 0.45, '#e8c48a', 6); if (o.p > 2) webShip(o, lulu);
 }
 function webShip(o, a) {
-  D.oq = D.oq.filter(q => q !== o); const z = zs().find(z => pzKey(z) === o.k), v = z === undefined ? 0 : PRICE[z] * o.n, t = webAt(), f = webFace(); earn(v); D.ow = (D.ow || 0) + 1; D.oi = (D.oi || 0) + v; S.web.n = (S.web.n || 0) + 1; a.happy = 0.7; Snd.drawer(); pow({ x: t.x + Math.sin(f) * 0.4, y: 1.25, z: t.z + Math.cos(f) * 0.4 }, '寄出 +' + cash(v)); WB.n = WB.n % 8 + 1; webPile(); goals();
+  D.oq = D.oq.filter(q => q !== o); const z = zs().find(z => pzKey(z) === o.k), t = webAt(), f = webFace(), lv = webLv(); let v = z === undefined ? 0 : PRICE[z] * o.n;
+  /* 順便買的，寄出時架上有才放進去，沒有就算了，不會卡住訂單 */
+  for (const k of o.x || []) { const q = webZ(k, 1); if (q === undefined) continue; S.stock[q]--; v += PRICE[q]; D.oa = (D.oa || 0) + 1; if (ALBZ[q]) albGain(ALBZ[q], boon(ALBZ[q]), t); chipsN(); tipOnce('webx', `網路客人順便多買了${goodName(k)}`); }
+  earn(v); D.ow = (D.ow || 0) + 1; D.oi = (D.oi || 0) + v; S.web.n = (S.web.n || 0) + 1; a.happy = 0.7; Snd.drawer(); pow({ x: t.x + Math.sin(f) * 0.4, y: 1.25, z: t.z + Math.cos(f) * 0.4 }, '寄出 +' + cash(v)); if (z !== undefined && ALBZ[z]) albGain(ALBZ[z], boon(ALBZ[z]) * o.n, t); WB.n = WB.n % 8 + 1; webPile(); if (webLv() > lv) { D.ou = webLv(); snd('webUp', () => Snd.find()); toast(`網店 ${webLv()} 級了！今晚可以上架 ${webMax()} 種`, 3000); } goals();
 }
 /* 打烊：沒包完的取消 */
 function webClose() { const l = D.oq || []; if (!l.length) return; for (const o of l) if (o.s && S.stock[o.z] !== undefined) S.stock[o.z] = Math.min(cap(), S.stock[o.z] + o.n); D.ox = l.length; rep(-0.03 * Math.min(5, l.length)); D.oq = []; }
-const webSum = () => [...(D.ow ? [['網路訂單', `寄出 ${D.ow} 箱，收 ${cash(D.oi)}`]] : []), ...(D.ox ? [['來不及包、被取消的訂單', `${D.ox} 張`]] : [])];
+const webSum = () => [...(D.ow ? [['網路訂單', `寄出 ${D.ow} 箱，收 ${cash(D.oi)}` + (D.oa ? `，順便多買 ${D.oa} 樣` : '')]] : []), ...(D.ou ? [['網店升級了', `現在可以上架 ${webMax()} 種`]] : []), ...(D.ox ? [['來不及包、被取消的訂單', `${D.ox} 張`]] : [])];
 
 /* 白兔：去架上拿 → 回桌子 → 包四下 */
 function packJob(h) {
@@ -65,12 +74,16 @@ function webPost(show) {
 
 /* ---- 晚上：擴店裡的「網店」 ---- */
 function webTidy() { S.pz = S.pz || {}; S.web = S.web || {}; if (!Array.isArray(S.web.g)) S.web.g = []; }
-/* 剛開張：先幫你上架最貴的三樣 */
-function webStart() { webTidy(); if (!S.web.g.length) S.web.g = pzKinds().sort((a, b) => PRICE[b] - PRICE[a]).slice(0, WEBMAX).map(pzKey); }
-function webPick(k) { webTidy(); const g = S.web.g = webG(), i = g.indexOf(k); if (i >= 0) g.splice(i, 1); else if (g.length < WEBMAX) g.push(k); else { Snd.play('huh', 0.5); return toast(`一次最多上架 ${WEBMAX} 樣，先拿下來一樣`, 2200); } i >= 0 ? Snd.back() : Snd.stamp(1); const t = $('plist').scrollTop; drawPrep(); $('plist').scrollTop = t; save(); }
+/* 剛開張：先幫你上架最貴的幾種 */
+function webStart() { webTidy(); if (!S.web.g.length) S.web.g = pzKinds().sort((a, b) => PRICE[b] - PRICE[a]).slice(0, webMax()).map(pzKey); }
+function webPick(k) { webTidy(); const g = S.web.g = webG(), i = g.indexOf(k); if (i >= 0) g.splice(i, 1); else if (g.length < webMax()) g.push(k); else { Snd.play('huh', 0.5); return toast(`最多上架 ${webMax()} 種，先拿下來一種`, 2200); } i >= 0 ? Snd.back() : Snd.stamp(1); const t = $('plist').scrollTop; drawPrep(); $('plist').scrollTop = t; save(); }
+/* 還能再上架幾種（店裡要有那麼多種可以放） */
+const webRoom = () => webOn() ? Math.max(0, Math.min(webMax(), pzKinds().length) - webG().length) : 0;
+/* 網店等級：現在幾種，再寄幾箱多一種 */
+function webLvUI() { const l = webLv(), a = l > 1 ? WEBUP[l - 2] : 0, n = webNeed(), s = webSent(); return `<li class="wide wlv"><b>網店 ${l} 級，可以上架 ${webMax()} 種</b>` + (n ? `<span class="bar"><u style="transform:scaleX(${((s - a) / (WEBUP[l - 1] - a)).toFixed(3)})"></u></span><small>已經寄出 ${s} 箱，再寄 ${n} 箱就能多上架 1 種</small>` : `<small>已經是最高級了，一共寄出 ${s} 箱</small>`) + '</li>'; }
 function webList(li, btn) {
   const c = CATS[WEBT]; if (!S.lots) return `<li class="hd">先買下隔壁的地，才有地方擺包貨桌</li>` + li(shelfIcon(WEBT), '開網路商店', c.t, `<em>${cash(c.p)}</em>`, ' lock');
-  if (!webOn()) return li(shelfIcon(WEBT), '開網路商店', '擺一張包貨桌就開張。網友下單，包好寄出去就收錢', btn('buy', WEBT, c.p, cash(c.p) + ' 開店'));
-  const g = webG(), n = webN(), e = webEst(), q = e < 300 ? 10 : 50; return `<li class="hd">${g.length ? `明天大約 ${n} 張訂單，大約賺 ${cash(Math.round(e / q) * q)}` : '還沒有東西上架，不會有訂單'}</li><li class="wide"><div class="mine cl">${pzKinds().sort((a, b) => PRICE[b] - PRICE[a]).map(z => { const k = pzKey(z), on = g.includes(k); return `<button data-g="web" data-v="${k}" class="${on ? 'on' : ''}" aria-pressed="${on}"><img src="${icons[z + '-' + (z + S.day) % 6]}" alt=""><span>${goodName(k)}</span><em>${on ? '上架中' : cash(PRICE[z])}</em></button>`; }).join('')}</div></li><li class="hd">最多上架 ${WEBMAX} 樣。魅力越高、評價越好，訂單越多</li>`
-    + staffRow(li, 'pack') + adRow(li, btn, AD.find(a => a.web));
+  if (!webOn()) return li(shelfIcon(WEBT), '開網路商店', '擺一張包貨桌就開張。網友下單，包好寄出去就收錢', boxN(0, WEBT) ? '<em>到「佈置」擺回去</em>' : '<button class="btn sm" data-g="mart" data-v="shelf">去買包貨桌</button>');
+  const g = webG(), n = webN(), e = webEst(), q = e < 300 ? 10 : 50; return webLvUI() + `<li class="hd">${g.length ? `明天大約 ${n} 張訂單，大約賺 ${cash(Math.round(e / q) * q)}` : '還沒有東西上架，不會有訂單'}${g.length && webRoom() ? `。還能再選 ${webRoom()} 種` : ''}</li><li class="wide"><div class="mine cl">${pzKinds().sort((a, b) => PRICE[b] - PRICE[a]).map(z => { const k = pzKey(z), on = g.includes(k); return `<button data-g="web" data-v="${k}" class="${on ? 'on' : ''}" aria-pressed="${on}"><img src="${icons[z + '-' + (z + S.day) % 6]}" alt=""><span>${goodName(k)}</span><em>${on ? '上架中' : cash(PRICE[z])}</em></button>`; }).join('')}</div></li><li class="hd">上架越多種，客人越常順便多買。魅力越高、評價越好，訂單越多</li>`
+    + crewRow(li, 'pack') + adRow(li, btn, AD.find(a => a.web));
 }

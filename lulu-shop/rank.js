@@ -1,7 +1,7 @@
 /* 城裡的排行榜。主畫面上面那顆「第 N 名」隨時可以點；營業中打開，時間會停。
    四種排法，對手各有各的強項（數字在 grow.js 的 RIV）。S.ppl 是一天最多接待幾位客人，S.tops 是領過第一名禮物的排法。
    收入第一名可以開分店（round2.js 發證書），其他三種送貼紙包。 */
-const TOPN = 5, asset = () => S.money + sumP(LOTP.slice(0, lots())) + sumP(S.sh.map(s => CATS[s.t].p)) + sumP(UPS.filter(u => has(u.id)).map(u => u.p)) + sumP((S.dc || []).map(s => KNICK[s.t].p)) + sumP((S.wr || []).map(w => (wearOf(w) || { p: 0 }).p)) + sumP((S.br || []).map((b, i) => brP(i)));
+const TOPN = 5, asset = () => S.money + sumP(LOTP.slice(0, lots())) + sumP(S.sh.map(s => CATS[s.t].p)) + sumP(UPS.filter(u => has(u.id)).map(u => u.p)) + sumP((S.dc || []).map(s => KNICK[s.t].p)) + sumP((S.bx || []).map(q => (q.k ? KNICK : CATS)[q.t].p)) + sumP((S.wr || []).map(w => (wearOf(w) || { p: 0 }).p)) + sumP((S.br || []).map((b, i) => brP(i)));
 function sumP(l) { return l.reduce((a, b) => a + b, 0); }
 const RKS = [
   { k: 'in', n: '收入', c: 1, v: () => S.best, f: cash, up: 10, d: '比一天最多收進多少錢。', to: v => `一天收進 ${v}` },
@@ -31,7 +31,7 @@ function closeRank() { if (S.st !== 'rank') return; Snd.back(); S.st = paused ||
 /* 主畫面的小牌子寫收入的名次；別的排法拿到第一名、禮物還沒領，就亮紅點。營業中收入贏過別家，跳出來說一聲 */
 function rankChip() {
   const r = ranking(), e = $('rkb'); e.hidden = !!S.vent; $('rkn').textContent = r; e.setAttribute('aria-label', `城裡排行榜，收入第 ${r} 名`); e.classList.toggle('new', RKS.some(rankWin));
-  if (r < rkLast && inDay()) { e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); toast(`今天的收入贏過「${RIV[RIV.length - r][0]}」，城裡第 ${r} 名了！`, 2600); snd('rankUp', () => Snd.find()); } rkLast = r;
+  if (r < rkLast && inDay()) { e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); toast(`收入贏過「${RIV[RIV.length - r][0]}」，城裡第 ${r} 名了！`, 2600); snd('rankUp', () => Snd.find()); } rkLast = r;
 }
 /* 窄的視窗用滑鼠玩時，獎盃在左邊第三排：客人的泡泡最高只能到它下面。手機的獎盃在搖桿上面，不用讓 */
 let bubT = 170;
