@@ -11,7 +11,7 @@ function seats(who) {
   }
 }
 function night() {
-  clearShop(); dropMid(); S.ngt = 1; S.eve = 0; S.pb = ZONES.map(() => 0); S.d0 = 0; S.b0 = 0; tab = 5; WD.k = 'lulu'; WD.t = null; discs.forEach((d, i) => d.on = S.signs.includes(i) ? 1 : 0); lulu.marks = []; lulu.redraw(); staffIn(); applyUps(); knickFix(); goldUI(); setTod(1); CAM.fp = 0; Object.assign(CAM, { yaw: 0, pitch: cam.aspect < 0.8 ? 0.86 : 0.72, dist: 6.2 }); D = day0(); reprice(); joyFix(); faces(); joyBtns(); save(); hub(); if (!S.nseen) { S.nseen = 1; save(); }
+  clearShop(); dropMid(); S.ngt = 1; S.eve = 0; S.pb = ZONES.map(() => 0); S.d0 = 0; S.b0 = 0; tab = 5; WD.k = 'lulu'; WD.t = null; discs.forEach((d, i) => d.on = S.signs.includes(i) ? 1 : 0); lulu.marks = []; lulu.redraw(); staffIn(); applyUps(); knickFix(); goldUI(); setTod(1); CAM.fp = 0; Object.assign(CAM, { yaw: 0, pitch: cam.aspect < 0.8 ? 0.86 : 0.72, dist: 6.2 * NEAR }); D = day0(); reprice(); joyFix(); faces(); joyBtns(); save(); hub(); if (!S.nseen) { S.nseen = 1; save(); }
 }
 /* 休息時的主畫面 */
 function hub() {
