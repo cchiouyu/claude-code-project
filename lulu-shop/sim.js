@@ -172,7 +172,7 @@ const tick = () => S.st !== 'open' ? 1 : !custs.length ? TICK.empty : quiet() ? 
 function simStep(dt) {
   const run = S.st === 'open' ? 1 : MODAL.includes(S.st) ? 0.35 : 0; if (!run || darkStep(dt * run)) return; if (!S.vent) S.clock += dt * run * tick(); if (pay && pay.stage !== 'end') pay.t += dt; if (pay && ['cash', 'exact', 'phone'].includes(pay.stage)) pay.c.a.give = pay.stage === 'phone' ? 2 : 1;
   if (arr.length && arr[0].t <= S.clock && custs.filter(c => !c.role).length < (touch ? 5 : 6) + Math.min(4, S.lots || 0) && spawn(arr[0]) !== false) arr.shift();
-  rudeStep(dt * run); kidStep(dt * run); choreStep(dt * run); webStep(); incStep(); const loud = noisy();
+  rudeStep(dt * run); kidStep(dt * run); choreStep(dt * run); webStep(); webPack(dt * run); incStep(); const loud = noisy();
   for (const c of custs.slice()) { temper(c); moodStep(c, dt * run);
     if (c.st === 'browse') { c.t -= dt; if (c.t <= 0) c.wait ? toQueue(c) : pickup(c); } if (c.st === 'self' && (c.t -= dt * run) <= 0) { Snd.beep(); autoPaid(c); } if (c.st === 'queue') { const f = QUE.findIndex((_, s) => s < c.slot && !custs.some(q => q !== c && q.slot === s)); if (f >= 0) { if (!f) c.pat = Math.max(c.pat, c.max * 0.4); stand(c, f); } }
     if ((c.st === 'queue' || c.st === 'prob') && !(track && track.c === c && track.near < 1.2)) { const k = c.pat / c.max; c.pat -= dt * run * loud * (c.st === 'queue' && c.slot ? 0.5 : 1) * (P.go && P.go.c === c ? 0.3 : 1) * (S.st !== 'open' && ask && ask.c === c ? 0.6 : 1); if (k > 0.3 && c.pat / c.max <= 0.3 && !c.warn) { c.warn = 1; few('mad', `${look(c)}等到生氣了，再不理會變奧客`, 2600, 5); Snd.play('huh', 0.5, 0.7); } if (c.pat <= 0 && !(stamp && stamp.c === c)) blowUp(c); } }
