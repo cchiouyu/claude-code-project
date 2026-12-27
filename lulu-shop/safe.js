@@ -2,13 +2,14 @@
 
 /* ================= 存檔 ================= */
 /* 讀檔時補齊壞掉或缺少的欄位；主檔讀不到就用前一天的備份（shop-bak） */
-const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0, combo: 0, cbest: 0, packs: 0, dust: 0, albY: 0, albT: 0, lots: 0, top: 0, all: 0, xseen: 0, ngt: 0, eve: 0, nseen: 0, pzseen: 0, ppl: 0 }, SAVE_ARR = ['ups', 'signs', 'gold', 'lk3', 'mail', 'sh', 'br', 'wr', 'dc', 'tops', 'bx'], SAVE_OBJ = ['staff', 'ads', 'fit', 'pz', 'web', 'inc'];
+const SAVE_NUM = { money: 0, rep: 2, served: 0, solved: 0, best: 0, perf: 0, tape: 0, yell: 0, fund: 0, streak: 0, combo: 0, cbest: 0, packs: 0, dust: 0, albY: 0, albT: 0, lots: 0, top: 0, all: 0, xseen: 0, ngt: 0, eve: 0, nseen: 0, pzseen: 0, ppl: 0 }, SAVE_ARR = ['ups', 'signs', 'gold', 'lk3', 'mail', 'sh', 'br', 'wr', 'dc', 'tops', 'bx'], SAVE_OBJ = ['staff', 'ads', 'fit', 'pz', 'web', 'inc', 'cr'];
 function fixSave(s) {
   if (!s || typeof s !== 'object' || !Array.isArray(s.stock) || !(s.day >= 1)) return null;
   if (!Number.isFinite(s.ppl)) s.ppl = Math.round((s.served || 0) / Math.max(1, s.day - 1)); /* 舊紀錄沒記一天最多幾位客人，先用平均 */
   for (const k in SAVE_NUM) if (!Number.isFinite(s[k])) s[k] = SAVE_NUM[k];
   for (const k of SAVE_ARR) if (!Array.isArray(s[k])) s[k] = [];
   for (const k of SAVE_OBJ) if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
+  fixCrew(s.cr);
   /* 「跳舞日」換成「好好說」了 */ s.lk3 = s.lk3.map(i => i === 'dance' ? 'talk' : i); if (s.luck === 'dance') s.luck = 'talk';
   s.stock = s.stock.map(v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0); return s;
 }

@@ -34,12 +34,12 @@ const PADG = once(() => { const g = new T.PlaneGeometry(1, 1), m = c => new T.Me
 function arPads() { AR.pads.clear(); for (const q of arList()) { if (GH && arK() === q.k && GH.i === q.i) continue; const o = arBox(q); PADG().forEach(([g, mt, w], j) => { const m = new T.Mesh(g, mt); m.rotation.x = -HP; m.position.set((o.x0 + o.x1) / 2, 0.01 + j * 0.002, (o.z0 + o.z1) / 2); m.scale.set(o.x1 - o.x0 + w, o.z1 - o.z0 + w, 1); m.renderOrder = 1 + j * 0.5; AR.pads.add(m); }); } }
 function arText(t, no) { $('art').textContent = t; $('art').classList.toggle('no', !!no); }
 function arUI() {
-  const on = !!GH, k = on && arK(), n = arList().length; $('arh').textContent = on ? arName(k, GH.i) : '佈置'; $('arz').disabled = !AR.hist.length && !(on && GH.bad); $('arbuy').hidden = on; for (const e of ['arturn', 'arbox', 'arsell']) $(e).hidden = !on; $('arb').hidden = on || !S.bx.length;
-  if (on) { $('arsellp').textContent = '+' + cash(k ? kSell(GH.s.t) : sellV(GH.i)); arText(GH.bad ? `這裡不行：${GH.bad}。換個地方，或按「還原」` : k ? `按住拖到新的位置。擺著有魅力 +${KNICK[GH.s.t].c}` : `按住拖到新的位置。箭頭那一面是${CATS[GH.s.t].pack ? '包貨的人' : '客人'}站的地方`, GH.bad); }
+  const on = !!GH, k = on && arK(), n = arList().length; $('arh').textContent = on ? arName(k, GH.i) : '佈置'; $('arz').disabled = !AR.hist.length && !(on && GH.bad); $('arbuy').hidden = on; for (const e of ['arturn', 'arbox', 'arsell']) $(e).hidden = !on; $('arb').hidden = on || !S.bx.length; sideUI();
+  if (on) { $('arsellp').textContent = '+' + cash(k ? kSell(GH.s.t) : sellV(GH.i)); arText(GH.bad ? `這裡不行：${GH.bad}。換個地方，或按「還原」` : k ? `按住拖到新的位置${S.lots ? '，買下的地都能擺' : ''}。魅力 +${KNICK[GH.s.t].c}` : `按住拖到新的位置。箭頭那一面是${CATS[GH.s.t].pack ? '包貨的人' : '客人'}站的地方`, GH.bad); }
   else { arText(n ? '有黃框的都能搬：按住就能拖，點一下可以轉向或收起來。拖空的地方看別處' : S.bx.length ? '東西都收起來了，點下面的擺回去' : '店裡還沒有能搬的東西，先按「買新的」'); $('arb').innerHTML = S.bx.map((q, j) => `<button data-j="${j}"><img src="${q.k ? knickIcon(q.t) : shelfIcon(q.t)}" alt=""><span>擺出${(q.k ? KNICK : CATS)[q.t].n}</span></button>`).join(''); }
 }
 /* 拖的時候每動一格就會叫（moveGhost、moveKnick） */
-const arSay = why => { arText(why ? `這裡不行：${why}` : '綠色就放得下', why); $('arz').disabled = !why && !AR.hist.length; };
+const arSay = why => { arText(why ? `這裡不行：${why}` : S.lots ? '綠色就放得下。拖到畫面邊邊會往旁邊移' : '綠色就放得下', why); $('arz').disabled = !why && !AR.hist.length; };
 
 /* ---- 選、拖、放 ---- */
 function arSel(q) {
@@ -77,13 +77,13 @@ function arUndo() {
 /* ---- 手指和鍵盤（play.js 的 controls 會叫） ---- */
 function arDown(x, y) { const q = arPick(x, y), p = floorAt(x, y); if (!q) { AR.pan = p && [x, y]; return; } if (!(GH && arK() === q.k && GH.i === q.i)) { Snd.pop(); arSel(q); } AR.dn = 1; if (p) { GH.hx = GH.s.x - p.x; GH.hz = GH.s.z - p.z; } }
 function arMove(x, y, mv) {
-  if (AR.dn && GH) { if (mv > 6) { GH.drag = [x, y]; ghostAt(x, y); } return; } if (!AR.pan) return; const a = floorAt(...AR.pan), b = floorAt(x, y), [x0, z0, x1, z1] = kLim(); if (a && b) { AR.cam.x = clamp(AR.cam.x + a.x - b.x, x0, x1); AR.cam.z = clamp(AR.cam.z + a.z - b.z, z0, z1); } AR.pan = [x, y];
+  if (AR.dn && GH) { if (mv > 6) { GH.drag = [x, y]; ghostAt(x, y); } return; } if (!AR.pan) return; const a = floorAt(...AR.pan), b = floorAt(x, y), [x0, z0, x1, z1] = kLim(); if (a && b) { AR.cam.x = clamp(AR.cam.x + a.x - b.x, x0, x1); AR.cam.z = clamp(AR.cam.z + a.z - b.z, z0, z1); sideUI(); } AR.pan = [x, y];
 }
 function arUp(x, y, mv) {
   const dn = AR.dn, pan = AR.pan; AR.dn = 0; AR.pan = null; if (GH) GH.drag = null; if (dn) { if (mv > 6) arKeep(); return; } if (mv > 6 || !pan) return; if (GH) { Snd.back(); return arSel(); }
   const r = arRay(x, y); if (SOL.all.some(o => (!o.up || has(o.up)) && Math.max(o.x1 - o.x0, o.z1 - o.z0) < 4 && arHit(r, o, 1))) toast('這是固定在店裡的，搬不動。有黃框的才能搬', 2200);
 }
 function arKey(e, k) {
-  if (k) { e.preventDefault(); const dx = { a: 0.25, d: -0.25 }[k] || 0, dz = { w: 0.25, s: -0.25 }[k] || 0; if (GH) { moveGhost(GH.s.x + dx, GH.s.z + dz); arKeep(); } else { const [x0, z0, x1, z1] = kLim(); AR.cam.x = clamp(AR.cam.x + dx * 2, x0, x1); AR.cam.z = clamp(AR.cam.z + dz * 2, z0, z1); } }
+  if (k) { e.preventDefault(); const dx = { a: 0.25, d: -0.25 }[k] || 0, dz = { w: 0.25, s: -0.25 }[k] || 0; if (GH) { moveGhost(GH.s.x + dx, GH.s.z + dz); arKeep(); } else { const [x0, z0, x1, z1] = kLim(); AR.cam.x = clamp(AR.cam.x + dx * 2, x0, x1); AR.cam.z = clamp(AR.cam.z + dz * 2, z0, z1); sideUI(); } }
   else if (e.code === 'KeyR' && !e.repeat) arTurn(); else if (e.code === 'KeyZ' && !e.repeat) arUndo(); else if (e.code === 'Escape') { if (GH) { Snd.back(); arSel(); } else arDone(); }
 }
