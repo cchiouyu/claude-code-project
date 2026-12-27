@@ -107,7 +107,7 @@ function payNext() {
 }
 const flat = (v, note, d) => { pay.total = pay.paid = pay.got = v; pay.how = null; pay.change = 0; $('rec').insertAdjacentHTML('beforeend', `<li><span>${note}</span><b>${d}</b></li>`); $('rec').scrollTop = 999; };
 function deal(k) {
-  if (!pay || pay.stage !== 'haggle') return; const a = pay.c.a; if (k) { const v = Math.max(10, Math.floor(pay.total / 20) * 10); flat(v, '算他半價', '−' + cash(pay.total - v)); a.rage = 0; a.base = 'smile'; a.happy = 1; Snd.back(); return payNext(); }
+  if (!pay || pay.stage !== 'haggle') return; const a = pay.c.a; if (k) { const v = Math.max(10, Math.floor(pay.total / 20) * 10); flat(v, '算他半價', '−' + cash(pay.total - v)); pay.c.off = 0.5; /* 殺價成功，走的時候心情比較好（mood.js） */ a.rage = 0; a.base = 'smile'; a.happy = 1; Snd.back(); return payNext(); }
   pay.no++; pay.stage = 'wait'; payUI(); Snd.growl(2); payMsg(pay.no < 2 ? '「小氣！別家都有打折！」' : '「哼，原價就原價！」'); after(1.3, () => { if (!pay) return; if (pay.no < 2) { pay.stage = 'haggle'; payUI(); } else { a.rage = 0; a.base = 'sad'; payNext(); } });
 }
 function scared(w = 1) { S.aim = 0; const a = pay.c.a, v = Math.ceil((pay.total + 1) / 50) * 50; S.tape = (S.tape || 0) + 1; D.tape++; caught('hag'); rep(0.05); w > 2 ? coverAll(a, w) : capOn(a); a.rage = 0; a.base = 'sad'; lulu.happy = 1; Snd.play('whine', 0.6, 1.4); after(0.2, () => Snd.cheer()); flat(v, '他說不用找了', '+' + cash(v - pay.total)); pay.stage = 'exact'; payUI(); payMsg(`「對、對不起！${cash(v)}，不用找了！」`); }
