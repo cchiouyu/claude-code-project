@@ -39,7 +39,7 @@ function arUI() {
   else { arText(n ? '有黃框的都能搬：按住就能拖，點一下可以轉向或收起來。拖空的地方看別處' : S.bx.length ? '東西都收起來了，點下面的擺回去' : '店裡還沒有能搬的東西，先按「買新的」'); $('arb').innerHTML = S.bx.map((q, j) => `<button data-j="${j}"><img src="${q.k ? knickIcon(q.t) : shelfIcon(q.t)}" alt=""><span>擺出${(q.k ? KNICK : CATS)[q.t].n}</span></button>`).join(''); }
 }
 /* 拖的時候每動一格就會叫（moveGhost、moveKnick） */
-const arSay = why => { arText(why ? `這裡不行：${why}` : S.lots ? '綠色就放得下。拖到畫面邊邊會往旁邊移' : '綠色就放得下', why); $('arz').disabled = !why && !AR.hist.length; };
+const arSay = (why, say) => { arText(why ? `這裡不行：${why}` : say || (S.lots ? '綠色就放得下。拖到畫面邊邊會往旁邊移' : '綠色就放得下'), why); $('arz').disabled = !why && !AR.hist.length; };
 
 /* ---- 選、拖、放 ---- */
 function arSel(q) {
@@ -49,7 +49,7 @@ function arSel(q) {
 /* 放得下就真的搬過去。end：換別的、結束的時候，放不下的回到原位 */
 function arKeep(end) {
   if (!GH) return; const k = arK(), i = GH.i, l = k ? S.dc : S.sh, s = GH.s, o = l[i], same = Math.abs(o.x - s.x) + Math.abs(o.z - s.z) < 0.002 && o.r === s.r;
-  if (!GH.bad && !same) { arSnap(); l[i] = { t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }; arFix(); snd('place', () => Snd.knock()); }
+  if (!GH.bad && !same) { arSnap(); l[i] = { t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }; arFix(); snd('drop', () => Snd.knock()); }
   if (!end) return arUI(); scene.remove(GH.g); arMod(k, i).visible = true; if (GH.bad) toast('放不下，先擺回原位', 1800); GH = null;
 }
 /* 店裡重新算一次：哪裡能走、客人站哪裡 */

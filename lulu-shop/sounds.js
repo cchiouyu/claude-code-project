@@ -4,6 +4,7 @@
   const { tone, noise, slide, now } = Snd.kit, H = Music.hit, put = o => { for (const k in o) Snd[k] = (...a) => { if (Snd.kit.ctx) try { o[k](...a); } catch (e) { console.warn('音效', k, e); } }; }, any_ = a => a[Math.random() * a.length | 0];
   const run = (k, ms, gap, len = 0.6, v = 1, d = 0) => ms.forEach((m, i) => H(k, m, d + i * gap, len, v)), strum = (ms, d = 0, len = 0.9, v = 1) => run('uke', ms, 0.018, len, v * 1.5, d);
   const C = [60, 64, 67, 72], G = [62, 67, 71, 74], F = [60, 65, 69, 72];
+  let roll = 0;
 
   put({
     /* ---- 原本就有的，換成跟配樂同一組樂器 ---- */
@@ -69,6 +70,11 @@
     /* ---- 點客人（cust），需求、結帳、小孩搗亂的畫面打開（panel）。像翻開一張小卡片，一天會聽幾十次，所以很短很小聲。使用者選的，不要跟佈置用同一個 ---- */
     cust() { noise(now(), 0.025, 0.24, 1500, 1.2); },
     panel() { slide(700, 2100, 0.13, 0.15); noise(now() + 0.12, 0.04, 0.28, 1100, 0.9); H('wood', 0.85, 0.12, 0, 0.35); },
+    /* ---- 佈置（tidy.js、grow.js）：像推有小輪子的貨架。lift 按住、drag 每移一格、turn 轉向、drop 放好。使用者選的。手指拖很快時 drag 會太密，隔不到 0.06 秒的跳過 ---- */
+    lift() { H('wood', 1.25, 0, 0, 0.5); },
+    drag() { const t = now(); if (t >= roll && t - roll < 0.06) return; roll = t; const r = 1.55 + Math.random() * 0.2; H('wood', r, 0, 0, 0.24); H('wood', r * 1.14, 0.045, 0, 0.18); noise(t, 0.07, 0.12, 2200, 1.1); },
+    turn() { [0, 0.07, 0.14].forEach((t, i) => { H('wood', 1.5 + i * 0.12, t, 0, 0.3); noise(now() + t, 0.06, 0.12, 2200, 1.1); }); },
+    drop() { H('wood', 1.05, 0, 0, 0.8); H('wood', 0.8, 0.07, 0, 0.9); noise(now() + 0.07, 0.05, 0.3, 800, 0.9); },
     /* ---- 勸導客人（tame.js）：嚕嚕好好說 → 聽進去了，或勸不聽 ---- */
     soft() { Snd.play('bark2', 0.42, 0.92); run('uke', [60, 64, 69], 0.06, 0.9, 1, 0.2); },
     softYes() { strum(F, 0, 0.5, 0.9); strum(C, 0.24, 1.2, 1); H('box', 88, 0.3, 1, 0.6); H('box', 91, 0.4, 1.2, 0.6); },
