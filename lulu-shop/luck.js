@@ -71,7 +71,7 @@ const tipIn = (v, at) => { earn(v); D.tip = (D.tip || 0) + v; at && pow({ x: at.
 
 /* ---- 連續好評 ---- */
 function joyPaid(c, fast, bad) {
-  c.fast = fast; c.sh = !!pay.short; c.lostm = !!pay.lost; // 寫評價時會用到
+  c.fast = fast; c.ct = pay.t; c.sh = !!pay.short; c.lostm = !!pay.lost; // 寫評價時會用到
   like(c, c.cart.some(i => FANS[c.ci] && i.z === FANS[c.ci].z) ? 3 : 2); const l = luckOf(), up = albUp(), a = S.vent ? 0 : c.cart.reduce((t, i) => t + (up[i.z] || 0), 0), ex = [], tip = fast ? lk('tip') : 0, ft = fes('tip', 0);
   D.alb = (D.alb || 0) + a; D.lkE = (D.lkE || 0) + tip + c.cart.reduce((t, i) => t + (l.price || 0) + ((l.zp || {})[i.z] || 0), 0); // 收集冊和今天的卡各多賺了多少
   if (a) ex.push(`收集冊 +${cash(a)}`); if (tip) { tipIn(tip); ex.push(`小費 +${cash(tip)}`); } if (ft) { tipIn(ft); ex.push(`點燈節 +${cash(ft)}`); } const m = ex.join('，'); if (bad) return comboOff(), m; if (c.warn) return m;
