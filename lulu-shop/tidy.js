@@ -29,9 +29,9 @@ function arDone() { if (!AR) return; arShut(); nightBack(); }
 function arBuy() { if (!AR) return; arShut(); martB = 1; mart = S.lots ? 'shelf' : 'knick'; nightGo('buy'); }
 
 /* ---- 畫面 ---- */
-const PADG = once(() => [new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: col('#f3c25e'), transparent: true, opacity: 0.75, depthWrite: false })]);
-/* 能搬的東西腳下的黃框 */
-function arPads() { AR.pads.clear(); for (const q of arList()) { if (GH && arK() === q.k && GH.i === q.i) continue; const o = arBox(q), m = new T.Mesh(...PADG()); m.rotation.x = -HP; m.position.set((o.x0 + o.x1) / 2, 0.011, (o.z0 + o.z1) / 2); m.scale.set(o.x1 - o.x0 + 0.2, o.z1 - o.z0 + 0.2, 1); m.renderOrder = 1; AR.pads.add(m); } }
+const PADG = once(() => { const g = new T.PlaneGeometry(1, 1), m = c => new T.MeshBasicMaterial({ color: col(c), transparent: true, opacity: 0.95, depthWrite: false }); return [[g, m('#3b2720'), 0.36], [g, m('#ffc21f'), 0.24]]; });
+/* 能搬的東西腳下的黃框。外面一圈深色，擴店後的黃綠格子地板上才看得出來 */
+function arPads() { AR.pads.clear(); for (const q of arList()) { if (GH && arK() === q.k && GH.i === q.i) continue; const o = arBox(q); PADG().forEach(([g, mt, w], j) => { const m = new T.Mesh(g, mt); m.rotation.x = -HP; m.position.set((o.x0 + o.x1) / 2, 0.01 + j * 0.002, (o.z0 + o.z1) / 2); m.scale.set(o.x1 - o.x0 + w, o.z1 - o.z0 + w, 1); m.renderOrder = 1 + j * 0.5; AR.pads.add(m); }); } }
 function arText(t, no) { $('art').textContent = t; $('art').classList.toggle('no', !!no); }
 function arUI() {
   const on = !!GH, k = on && arK(), n = arList().length; $('arh').textContent = on ? arName(k, GH.i) : '佈置'; $('arz').disabled = !AR.hist.length && !(on && GH.bad); $('arbuy').hidden = on; for (const e of ['arturn', 'arbox', 'arsell']) $(e).hidden = !on; $('arb').hidden = on || !S.bx.length;
