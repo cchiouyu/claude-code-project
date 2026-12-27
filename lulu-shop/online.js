@@ -31,7 +31,7 @@ function webStep() {
 const goodName = k => k[0] === 'g' ? CATS[+k.slice(1)].n : ZONES[+k][1];
 /* 嚕嚕去包：走到桌子前面按一下「包貨」，WPT 秒後進度條跑滿就寄出，沒有別的事就接著包下一張。走開就停下來，包到一半的會留著。
    白兔手上那一張排最後；只剩那一張的時候，按下去嚕嚕會接過來包 */
-const WPT = 1.4, atWeb = () => { const t = webAt(); return Math.hypot(t.x - P.x, t.z - P.z) < 0.55; };
+const WPT = 0.7, atWeb = () => { const t = webAt(); return Math.hypot(t.x - P.x, t.z - P.z) < 0.55; };
 const webTaken = o => { const h = crewOf('pack'); return h && S.staff.pack && h.ord === o ? 1 : 0; }, webCan = o => o.s || webZ(o.k, o.n) !== undefined;
 const webNext = () => (D.oq || []).filter(webCan).sort((a, b) => webTaken(a) - webTaken(b) || (b.p || 0) - (a.p || 0))[0];
 function webAct() {
@@ -48,10 +48,11 @@ function webTake(o) {
   if (webTaken(o)) { const h = crewOf('pack'); h.ord = h.path = h.cb = null; h.t = 0.8; setHand(h.a, null); say(h, '好，換你包！', 1.4); }
   if (!o.s) { const z = webZ(o.k, o.n); S.stock[z] -= o.n; o.s = 1; o.z = z; chipsN(); } WB.job = o; WB.k = 0; P.face = webFace();
 }
-/* 每一步：進度條往前跑。中間分三段，各點一次頭、響一聲，第三聲是拉膠帶封箱 */
+/* 每一步：進度條往前跑。中間分兩段，各點一次頭、響一聲，後面那聲（wrap 3）是拉膠帶封箱。
+   手機跑不動的時候遊戲時間會變慢（loop 一格最多算 0.05 秒），用 S.lag 補回來，才會真的是 WPT 秒 */
 function webPack(dt) {
   const o = WB.job; if (!o || S.st !== 'open') return; if (!(D.oq || []).includes(o) || !atWeb() || P.go || P.box) { WB.job = null; return; }
-  o.p = Math.min(1, (o.p || 0) + dt / WPT); S.pkT = S.t; const k = o.p < 0.4 ? 1 : o.p < 0.8 ? 2 : 3;
+  o.p = Math.min(1, (o.p || 0) + dt * (S.lag || 1) / WPT); S.pkT = S.t; const k = o.p < 0.5 ? 1 : 3;
   if (k > WB.k) { WB.k = k; lulu.nodT = 0.3; P.face = webFace(); snd('wrap', () => Snd.paper(), k); const t = webAt(); burst(t.x + Math.sin(webFace()) * 0.45, 0.95, t.z + Math.cos(webFace()) * 0.45, '#e8c48a', 6); }
   if (o.p < 1) return; WB.job = null; webShip(o, lulu); const q = webNext(); if (q && !webTaken(q) && !custs.some(hot) && !rudes().length && !kidOn() && !darkOn() && !S.aim) webTake(q);
 }
@@ -71,7 +72,7 @@ function packJob(h) {
   if (!h.ord) { h.ord = q.find(o => o !== WB.job && webCan(o)) || null; if (!h.ord) return goHome(h); }
   const o = h.ord; if (!o.s) { const z = webZ(o.k, o.n); if (z === undefined) { h.ord = null; return; } const s = aideShelf(z); return h.go(s[0], s[1], () => { h.face = FACE[z]; h.t = 0.4; if (h.ord !== o || o.s || !D.oq.includes(o)) return; if (S.stock[z] < o.n) { h.ord = null; return; } S.stock[z] -= o.n; o.s = 1; o.z = z; chipsN(); const m = makeItem(z, o.i); m.scale.setScalar(0.8); m.position.y = -0.04; setHand(h.a, m); }); }
   if (Math.hypot(h.x - T_.x, h.z - T_.z) > 0.3) return h.go(T_.x, T_.z, () => { h.face = FACE[8 + i]; h.t = 0.3; });
-  h.face = FACE[8 + i]; if (h.a.holdT) setHand(h.a, null); o.p = (o.p || 0) + 0.25; h.t = 0.55; h.a.nodT = 0.3; if (Math.hypot(P.x - h.x, P.z - h.z) < 4) Snd.paper(); if (o.p > 0.99) { h.ord = null; webShip(o, h.a); }
+  h.face = FACE[8 + i]; if (h.a.holdT) setHand(h.a, null); o.p = (o.p || 0) + 0.25; h.t = 0.3; h.a.nodT = 0.3; if (Math.hypot(P.x - h.x, P.z - h.z) < 4) Snd.paper(); if (o.p > 0.99) { h.ord = null; webShip(o, h.a); }
 }
 
 /* ---- 桌上的箱子、桌子上方的牌子 ---- */
