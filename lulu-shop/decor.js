@@ -79,7 +79,7 @@ const sideAt = () => (GH ? GH.s.x : AR ? AR.cam.x : 0) > RW;
 function sideUI() { const e = $(AR ? 'arside' : 'plside'); e.hidden = !S.lots || !!GH && !GH.dec; e.textContent = sideAt() ? '回本店' : '去新賣場'; }
 function sideGo() {
   const to = sideAt() ? 0 : 1; if (!GH) { Snd.pop(); Object.assign(AR.cam, to ? { x: HX + 2.4, z: 3.4 } : { x: 3.2, z: 2.6 }); return sideUI(); }
-  const { t } = GH.s, p = findKnick(t, null, GH.i, to); if (!p) { Snd.play('huh', 0.6); return toast(`${to ? '新賣場' : '本店'}放不下了，先挪出空位`, 2400); } if (!AR) snd('lift', Snd.pop); GH.s.r = p.r; moveKnick(p.x, p.z); Object.assign(GH.cam, { x: p.x, z: p.z }); if (AR) arKeep();
+  const { t } = GH.s, p = findKnick(t, null, GH.i, to); if (!p) { Snd.play('huh', 0.6); return toast(`${to ? '新賣場' : '本店'}放不下了，先挪出空位`, 2400); } snd('lift', Snd.pop); GH.s.r = p.r; moveKnick(p.x, p.z); Object.assign(GH.cam, { x: p.x, z: p.z }); if (AR) arKeep();
 }
 function putKnick() {
   if (!GH || GH.bad) return; const { s } = GH, c = KNICK[s.t], n = charmN(); if (S.money < c.p) return; S.money -= c.p; S.b0 += c.p; S.dc.push({ t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }); closePlace(1); applyUps(); snd('place', () => Snd.find()); lulu.happy = 1.2; burst(s.x, 0.8, s.z, '#ffd36a', 22); charmUp(c.n, c.c, n); save();

@@ -46,10 +46,10 @@ function arSel(q) {
   arKeep(1); if (q) { const s = { ...(q.k ? S.dc : S.sh)[q.i] }; q.k ? knickGhost(s, q.i) : shelfGhost(s, q.i); GH.cam = AR.cam; GH.bad = ''; GH.mat.forEach(m => m.material.color.copy(col('#4fb06a'))); }
   arPads(); arUI();
 }
-/* 放得下就真的搬過去。end：換別的、結束的時候，放不下的回到原位；hush：已經有別的聲音了，不用再放「放好」 */
-function arKeep(end, hush) {
+/* 放得下就真的搬過去。end：換別的、結束的時候，放不下的回到原位 */
+function arKeep(end) {
   if (!GH) return; const k = arK(), i = GH.i, l = k ? S.dc : S.sh, s = GH.s, o = l[i], same = Math.abs(o.x - s.x) + Math.abs(o.z - s.z) < 0.002 && o.r === s.r;
-  if (!GH.bad && !same) { arSnap(); l[i] = { t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }; arFix(); if (!hush) snd('place', () => Snd.knock()); }
+  if (!GH.bad && !same) { arSnap(); l[i] = { t: s.t, x: +s.x.toFixed(3), z: +s.z.toFixed(3), r: s.r }; arFix(); snd('place', () => Snd.knock()); }
   if (!end) return arUI(); scene.remove(GH.g); arMod(k, i).visible = true; if (GH.bad) toast('放不下，先擺回原位', 1800); GH = null;
 }
 /* 店裡重新算一次：哪裡能走、客人站哪裡 */
@@ -57,7 +57,7 @@ function arFix() { applyUps(); if (GH) arMod(arK(), GH.i).visible = false; arPad
 function arTurn() {
   if (!GH) return; const { x, z } = GH.s; snd('turn', Snd.pop); GH.s.r = (GH.s.r + 1) % 4; moveGhost(x, z);
   /* 轉過去剛好卡到：在旁邊找一個放得下的 */
-  if (GH.bad) { const d = GH.dec ? 0.125 : 0.25, l = []; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) l.push([a * d, b * d]); l.sort((p, q) => Math.hypot(...p) - Math.hypot(...q)); if (!l.some(([a, b]) => { moveGhost(x + a, z + b); return !GH.bad; })) moveGhost(x, z); } arKeep(0, 1);
+  if (GH.bad) { const d = GH.dec ? 0.125 : 0.25, l = []; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) l.push([a * d, b * d]); l.sort((p, q) => Math.hypot(...p) - Math.hypot(...q)); if (!l.some(([a, b]) => { moveGhost(x + a, z + b); return !GH.bad; })) moveGhost(x, z); } arKeep();
 }
 
 /* ---- 收起來、賣掉、擺回去、還原 ---- */
