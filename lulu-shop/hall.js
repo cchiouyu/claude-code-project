@@ -175,7 +175,7 @@ function plotSign() {
   const n = lots(), on = n < MAXL; PLOT.g.visible = PLOT.on = on; if (!on) return; const l = LOT(n), w = l.x1 - l.x0, d = l.z1 - l.z0; PLOT.line.scale.set(w - 0.3, d - 0.3, 1); PLOT.line.position.set((l.x0 + l.x1) / 2 + 0.05, -0.07, (l.z0 + l.z1) / 2); PLOT.post.position.set((l.x0 + l.x1) / 2 - (n ? 0 : 0.9), -0.07, l.z0 + (n < 3 ? 1.5 : 2.2)); PLOT.post.rotation.y = n < 3 ? 0.12 : 0;
   { const t = PLOT.line.material.map, g = t.image.getContext('2d'); g.clearRect(0, 0, 512, 512); g.fillStyle = '#fff8e01c'; g.fillRect(6, 6, 500, 500); g.strokeStyle = '#fff8e0'; g.lineWidth = 7; g.setLineDash([26, 18]); g.strokeRect(8, 8, 496, 496); g.setLineDash([]); t.needsUpdate = true; } { const t = PLOT.face.material.map, g = t.image.getContext('2d'); g.fillStyle = '#fbf3df'; g.fillRect(0, 0, 504, 312); g.strokeStyle = '#c8302a'; g.lineWidth = 10; g.strokeRect(12, 12, 480, 288); txt(g, n ? '這塊也要賣' : '隔壁空店面', 252, 92, 72, '#7a2a20'); txt(g, cash(LOTP[n]), 252, 208, 116, '#c8302a', { f: F2 }); t.needsUpdate = true; }
 }
-const LOTP = [3000, 9000, 20000, 38000, 65000, 100000];
+const LOTP = [5000, 14000, 32000, 62000, 105000, 160000];
 
 /* 擋陽光用的盒子（看不見，只留影子） */
 function hallShade(n) {

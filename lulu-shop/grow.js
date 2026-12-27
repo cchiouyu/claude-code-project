@@ -3,10 +3,10 @@
 let SHM = [], crew = [], GH = null, sub = 'land';
 const RP = [], SPOOL = {}, GI = {}, MAXT = t => CATS[t].pack ? 1 : CATS[t].kiosk ? 2 : 3;
 const AD = [{ id: 'fly', n: '傳單', p: 400, d: 1, c: 3, t: '今天多 3 位客人' }, { id: 'news', n: '報紙廣告', p: 2500, d: 3, c: 4, t: '連續 3 天，每天多 4 位客人' }, { id: 'tv', n: '電視廣告', p: 8000, d: 5, c: 6, t: '連續 5 天，每天多 6 位客人' }, { id: 'web', n: '網路廣告', p: 3000, d: 3, c: 0, web: 1, t: '連續 3 天，網路訂單每天多 6 張' }];
-/* 城裡的文具店（都是虛構的）：一天最多收進多少 */
-const RIV = [['河馬紙行', 900], ['刺蝟文具', 1100], ['水獺筆店', 1350], ['企鵝卡片屋', 1650], ['長頸鹿書局', 2000], ['浣熊雜貨', 2450], ['樹懶文具', 3000], ['羊駝紙品', 3650], ['海豹貼紙店', 4450], ['犀牛文具', 5450], ['孔雀禮品', 6650], ['袋鼠書包行', 8100], ['獵豹文具', 9900], ['無尾熊畫材', 12100], ['鯨魚文具城', 14800], ['老鷹量販', 18100], ['大象文具百貨', 22100], ['獅子文具總店', 27000], ['恐龍文具大樓', 33000]];
+/* 城裡的文具店（都是虛構的）：[名字, 一天最多收進多少, 評價幾顆星, 一天最多幾位客人, 總資產]。照收入由少到多排，其他三樣各有高低 */
+const RIV = [['河馬紙行', 900, 3.62, 9, 5200], ['刺蝟文具', 1100, 4.38, 8, 9800], ['水獺筆店', 1350, 4.21, 13, 7400], ['企鵝卡片屋', 1650, 4.57, 11, 18000], ['長頸鹿書局', 2000, 3.95, 18, 15000], ['浣熊雜貨', 2450, 2.41, 24, 12500], ['樹懶文具', 3000, 2.86, 7, 31000], ['羊駝紙品', 3650, 4.46, 16, 26000], ['海豹貼紙店', 4450, 4.29, 27, 22000], ['犀牛文具', 5450, 3.18, 21, 47000], ['孔雀禮品', 6650, 3.74, 15, 95000], ['袋鼠書包行', 8100, 4.08, 30, 56000], ['獵豹文具', 9900, 3.45, 42, 68000], ['無尾熊畫材', 12100, 4.65, 19, 80000], ['鯨魚文具城', 14800, 3.86, 38, 165000], ['老鷹量販', 18100, 2.65, 55, 125000], ['大象文具百貨', 22100, 4.15, 47, 240000], ['獅子文具總店', 27000, 3.31, 34, 420000], ['恐龍文具大樓', 33000, 3.04, 60, 650000]];
 const CITY = ['基隆', '台北', '新北', '桃園', '新竹市', '新竹縣', '苗栗', '台中', '彰化', '南投', '雲林', '嘉義市', '嘉義縣', '台南', '高雄', '屏東', '宜蘭', '花蓮', '台東', '澎湖', '金門', '連江'];
-const brP = () => Math.round(60000 * Math.pow(1.06, S.br.length) / 1000) * 1000, BRV = 2500, ranking = () => RIV.filter(r => r[1] >= S.best).length + 1, adN = () => AD.reduce((s, a) => s + ((S.ads || {})[a.id] > 0 ? a.c : 0), 0), shelfN = () => S.sh.filter(s => !CATS[s.t].kiosk).length, PAID = ['cash', 'clean', 'stock', 'pack'], wages = () => PAID.reduce((s, k) => s + (S.staff[k] ? CREW[k].w : 0), 0);
+const brP = (n = S.br.length) => Math.round(60000 * Math.pow(1.06, n) / 1000) * 1000, BRV = 2500, ranking = () => RIV.filter(r => r[1] >= S.best).length + 1, adN = () => AD.reduce((s, a) => s + ((S.ads || {})[a.id] > 0 ? a.c : 0), 0), shelfN = () => S.sh.filter(s => !CATS[s.t].kiosk).length, PAID = ['cash', 'clean', 'stock', 'pack'], wages = () => PAID.reduce((s, k) => s + (S.staff[k] ? CREW[k].w : 0), 0);
 
 /* ================= 貨架變成商品區 ================= */
 const placed = s => { const a = s.r * HP, sn = Math.round(Math.sin(a)), cs = Math.round(Math.cos(a)), c = CATS[s.t], w = sn ? c.d : c.w, d = sn ? c.w : c.d; return { a, sn, cs, x0: s.x - w / 2, x1: s.x + w / 2, z0: s.z - d / 2, z1: s.z + d / 2, sx: s.x + sn * (c.d / 2 + 0.4), sz: s.z + cs * (c.d / 2 + 0.4) }; };
@@ -121,7 +121,7 @@ function cashJob(h, dt) {
   h.t -= dt; const n = Math.floor((1 - h.t / h.t0) * (h.c.cart.length + 0.5)); if (n > h.n && n <= h.c.cart.length) { h.n = n; Snd.beep(); h.a.nodT = 0.3; } if (h.t <= 0) { const c = h.c; h.c = null; h.a.happy = 0.6; autoPaid(c); }
 }
 /* 不經過玩家的結帳 */
-function autoPaid(c) { const v0 = c.cart.reduce((s, i) => s + PRICE[i.z], 0) + (has('u_gacha') ? 30 : 0), v = Math.round(v0 * (c.off || 1) / 10) * 10; earn(v); S.served++; D.served++; D.auto = (D.auto || 0) + 1; D.chg++; /* 收銀員和機器找的也算沒找錯，熟客拜託的事才做得到 */ rep(c.warn ? 0.01 : 0.035); Snd.drawer(); pow({ x: c.x, y: 1.1, z: c.z }, '+' + cash(v)); const b = bagModel(); b.scale.setScalar(0.85); b.position.y = -0.1; setHand(c.a, b); c.a.happy = 1; c.a.wave = 1.2; leave(c, 1); c.hold = 0.8; goals(); }
+function autoPaid(c) { const v0 = c.cart.reduce((s, i) => s + PRICE[i.z], 0) + (has('u_gacha') ? 30 : 0), v = Math.round(v0 * (c.off || 1) / 10) * 10; earn(v); S.served++; S.ppl = Math.max(S.ppl, ++D.served); D.auto = (D.auto || 0) + 1; D.chg++; /* 收銀員和機器找的也算沒找錯，熟客拜託的事才做得到 */ rep(c.warn ? 0.01 : 0.035); Snd.drawer(); pow({ x: c.x, y: 1.1, z: c.z }, '+' + cash(v)); const b = bagModel(); b.scale.setScalar(0.85); b.position.y = -0.1; setHand(c.a, b); c.a.happy = 1; c.a.wave = 1.2; leave(c, 1); c.hold = 0.8; goals(); }
 /* 自助結帳機 */
 const freeKiosk = () => S.sh ? S.sh.findIndex((s, i) => CATS[s.t].kiosk && !CATS[s.t].pack && !custs.some(c => c.kz === i)) : -1;
 function selfPay(c, i) { c.kz = i; const p = ZP[8 + i]; walk(c, p.x, p.z, () => { c.st = 'self'; c.face = FACE[8 + i]; c.t = 5 + c.cart.length * 1.4; }); }
@@ -155,10 +155,4 @@ function growClick(b) {
 }
 
 /* ================= 排行榜、分店 ================= */
-function openRank(br) {
-  if (S.st !== 'prep' && S.st !== 'rank') return; S.st = 'rank'; Snd.paper(); $('rankh').textContent = br ? '要去哪裡開分店？' : '城裡的文具店排行'; $('rankp').textContent = br ? `下一間 ${cash(brP())}。每間分店每天匯回 ${cash(BRV)}。你有 ${cash(S.money)}` : '比一天最多收進多少錢。拿到第一名，就能到別的縣市開分店。'; $('rankgo').textContent = br ? '回去' : '知道了'; $('rankl').className = br ? 'cities' : 'rankl';
-  if (br) $('rankl').innerHTML = CITY.map((c, i) => `<li><button data-c="${i}"${S.br.includes(i) || S.money < brP() ? ' disabled' : ''} class="${S.br.includes(i) ? 'on' : ''}">${c}</button></li>`).join(''); else { const a = [...RIV.map(r => ({ n: r[0], v: r[1] })), { n: '陸陸文具所', v: S.best, me: 1 }].sort((a, b) => b.v - a.v || (a.me ? 1 : -1)); $('rankl').innerHTML = a.map((r, i) => `<li class="${r.me ? 'me' : ''}"><i>${i + 1}</i><b>${r.n}</b><em>${cash(r.v)}</em></li>`).join(''); }
-  ui('rank'); const me = $('rankl').querySelector('.me'); if (me) $('rankl').scrollTop = me.offsetTop - $('rankl').offsetTop - 90; $('rankgo').focus({ preventScroll: true });
-}
-function closeRank() { if (S.st !== 'rank') return; Snd.back(); S.st = 'prep'; ui('prep'); drawPrep(); }
 function openBranch(i) { if (S.br.includes(i) || S.money < brP()) return; const p = brP(); S.money -= p; S.b0 += p; S.br.push(i); snd('rankUp', () => Snd.find()); Snd.play('bark2', 0.7); save(); if (S.br.length === 22 && !S.all) { S.all = 1; save(); return cut(() => certUI(3)); } openRank(1); toast(`${CITY[i]}分店開幕了！`, 2200); }
