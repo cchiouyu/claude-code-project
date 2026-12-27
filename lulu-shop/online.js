@@ -72,5 +72,5 @@ function webList(li, btn) {
   const c = CATS[WEBT]; if (!S.lots) return `<li class="hd">先買下隔壁的地，才有地方擺包貨桌</li>` + li(shelfIcon(WEBT), '開網路商店', c.t, `<em>${cash(c.p)}</em>`, ' lock');
   if (!webOn()) return li(shelfIcon(WEBT), '開網路商店', '擺一張包貨桌就開張。網友下單，包好寄出去就收錢', boxN(0, WEBT) ? '<em>到「佈置」擺回去</em>' : '<button class="btn sm" data-g="mart" data-v="shelf">去買包貨桌</button>');
   const g = webG(), n = webN(), e = webEst(), q = e < 300 ? 10 : 50; return `<li class="hd">${g.length ? `明天大約 ${n} 張訂單，大約賺 ${cash(Math.round(e / q) * q)}` : '還沒有東西上架，不會有訂單'}</li><li class="wide"><div class="mine cl">${pzKinds().sort((a, b) => PRICE[b] - PRICE[a]).map(z => { const k = pzKey(z), on = g.includes(k); return `<button data-g="web" data-v="${k}" class="${on ? 'on' : ''}" aria-pressed="${on}"><img src="${icons[z + '-' + (z + S.day) % 6]}" alt=""><span>${goodName(k)}</span><em>${on ? '上架中' : cash(PRICE[z])}</em></button>`; }).join('')}</div></li><li class="hd">最多上架 ${WEBMAX} 樣。魅力越高、評價越好，訂單越多</li>`
-    + staffRow(li, 'pack') + adRow(li, btn, AD.find(a => a.web));
+    + crewRow(li, 'pack') + adRow(li, btn, AD.find(a => a.web));
 }
