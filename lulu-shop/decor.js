@@ -37,10 +37,10 @@ const knickIcon = t => { const id = 'kn' + t; if (icons[id]) return icons[id]; c
 /* ---- 能不能放 ---- */
 const KDOOR = [2.55, -0.2, 3.85, 1.25];
 /* 店裡每個要走得到的地方：商品前面、排隊的位子、倉庫、收銀機、店員站的地方 */
-const mustGo = () => [...zs().map(z => ZP[z]), ...QUE, DOOR2, DESK, { x: PASPOT[0], z: PASPOT[1] }, ...Object.keys(CREW).filter(k => CREW[k].on()).map(k => CREW[k]), ...(S.lots ? [{ x: DOOR3.x + 0.2, z: DOOR3.z }, { x: DX, z: 0.7 }, { x: 7.1, z: 4.4 }] : [])];
+const mustGo = () => [...zs().map(z => ZP[z]), ...QUE, DOOR2, DESK, { x: PASPOT[0], z: PASPOT[1] }, ...Object.keys(CREW).filter(k => CREW[k].on()).map(k => CREW[k]), ...(S.lots ? [{ x: DOOR3.x + 0.2, z: DOOR3.z }, { x: 7.1, z: 4.4 }] : [])];
 function knickBad(s, skip) {
   const c = KNICK[s.t], q = kplaced(s), m = c.rug ? 0.06 : 0; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { const x = lerp(q.x0 + m, q.x1 - m, i / 4), z = lerp(q.z0 + m, q.z1 - m, j / 4); if (shut0(x, z) && !(z < 0.24 && z > 0.02 && x > 0.05 && x < RW - 0.05 && shut0(x, 0.3) === false)) return S.lots && q.x0 < HX && q.x1 > RW - 0.24 ? '這裡是中間的牆，再拖過去一點就好' : '超出店面了'; } if (c.rug) return S.dc.some((o, i) => i !== skip && KNICK[o.t].rug && cross(q, kplaced(o), 0.05)) ? '跟別的地毯疊在一起' : '';
-  const own = skip === undefined ? null : kplaced(S.dc[skip]), rest = SOL.filter(b => !(own && b.kn && b.x0 === own.x0 && b.z0 === own.z0)); const hit = rest.find(b => cross(q, b, 0.01)); if (hit) return !hit.hall ? '跟別的東西疊在一起' : q.x0 < HX && q.x1 > RW - 0.24 ? '這裡是中間的牆，再拖過去一點就好' : '碰到牆、柱子或盆栽了'; if (cross(q, { x0: KDOOR[0], z0: KDOOR[1], x1: KDOOR[2], z1: KDOOR[3] }, 0.01) || (S.lots && cross(q, { x0: DX - 0.75, z0: -0.2, x1: DX + 0.75, z1: 1.15 }, 0.01))) return '會擋住門口';
+  const own = skip === undefined ? null : kplaced(S.dc[skip]), rest = SOL.filter(b => !(own && b.kn && b.x0 === own.x0 && b.z0 === own.z0)); const hit = rest.find(b => cross(q, b, 0.01)); if (hit) return !hit.hall ? '跟別的東西疊在一起' : q.x0 < HX && q.x1 > RW - 0.24 ? '這裡是中間的牆，再拖過去一點就好' : '碰到牆、柱子或盆栽了'; if (cross(q, { x0: KDOOR[0], z0: KDOOR[1], x1: KDOOR[2], z1: KDOOR[3] }, 0.01)) return '會擋住門口';
   const [was, now] = navTry(rest, [q], mustGo()); return now.some((ok, i) => !ok && was[i]) ? '會把路擋住' : '';
 }
 const kLim = () => [has('u_room') ? XR.x0 : 0, 0, S.lots ? hallX() : RW, S.lots > 3 ? HD : RD];

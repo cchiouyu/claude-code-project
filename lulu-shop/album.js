@@ -32,7 +32,7 @@ function pageDone(a) { joyCount(); reprice(); return PAGES[a].s.every(owns); }
 /* ---- 趕走奧客 ---- */
 /* soft：用勸的，圖鑑一樣算一次，但沒有趕走奧客的獎金 */
 function caught(k, soft) {
-  if (S.vent) return; const b = soft ? 0 : boon('bad'), h = soft || k === 'kid' ? 0 : lk('hunt'); if (b + h) after(0.5, () => { tipIn(b + h, P); albGain('bad', b, P); D.lkE = (D.lkE || 0) + h; Snd.coin(); });
+  if (S.vent) return; const b = soft ? 0 : boon('bad'), h = soft || k === 'kid' ? 0 : lk('hunt'); if (b + h) after(0.5, () => { tipIn(b + h, P); albGain('bad', b); D.lkE = (D.lkE || 0) + h; Snd.coin(); });
   const i = PAGES[BAD].s.findIndex(s => s.k === k); if (i < 0) return; S.bad6[k] = badN(k) + 1; if (S.bad6[k] === PAGES[BAD].s[i].c) { S.mail.push(['b', i]); pageDone(BAD); }
 }
 

@@ -1,6 +1,6 @@
 /* 擴店：正門右手邊（畫面左邊）的新賣場。一塊一塊買地，買了才蓋；貨架是一座一座擺進去的。
    地分六塊，前排三塊、後排三塊，照順序買。牆跟著買到哪裡長到哪裡，所以每種大小各算一份光（light3.bin）。 */
-const HX = 6.5, LW = 5, HD = 12.4, MAXL = 6, DW = { a: 3.9, b: 4.92, h: 2.16 }, DX = HX + 2.5, DOOR3 = { x: 7.0, z: 6.3 }, HK = {};
+const HX = 6.5, LW = 5, HD = 12.4, MAXL = 6, DW = { a: 3.9, b: 4.92, h: 2.16 }, DOOR3 = { x: 7.0, z: 6.3 }, HK = {};
 const LOT = i => ({ x0: HX + i % 3 * LW, x1: HX + i % 3 * LW + LW, z0: i < 3 ? 0 : RD, z1: i < 3 ? RD : HD });
 const lots = () => S.lots || 0, hallX = (n = lots()) => HX + Math.min(3, n) * LW, inHall = x => x > HX - 0.06;
 /* 某個點在不在買下來的地上（m：離邊界留多少） */
@@ -51,13 +51,15 @@ const DECO = [
 const PIECE = {
   /* 地板：奶油色和淡綠色的棋盤格，一格半公尺 */
   hi(g, i) { const l = LOT(i), nz = i < 3 ? 15 : 10, dz = (l.z1 - l.z0) / nz, a = col('#dccba8'), b = col('#a3b996'); for (let x = 0; x < 10; x++) for (let z = 0; z < nz; z++) g.tile.box(l.x0 + x * 0.5 + 0.25, -0.03, l.z0 + (z + 0.5) * dz, 0.5, 0.03, dz, (x + z + (i > 2 ? 1 : 0)) % 2 ? mixc(a, K.whi, R() * 0.16) : mixc(b, a, R() * 0.14), { r: 0, step: 0.26, skip: ['bottom', 'left', 'right', 'front', 'back'] }); g.paper.box((l.x0 + l.x1) / 2, -0.07, (l.z0 + l.z1) / 2, LW + 0.2, 0.038, l.z1 - l.z0 + 0.2, col('#5a4330'), { r: 0 });
-    if (i === 0) { push(DX, 0.003, 0.62, Math.PI, -HP); g.print.quad(0, 0, 0, 1.3, 0.61, AT2.m.mat); pop(); potted(g, l.x0 + 0.34, 0.36, 'tree', 1.05, '#e3b04f'); } if (i === 1) potted(g, l.x0 + 2.5, 0.34, 'mon', 0.8); if (i === 2) potted(g, l.x1 - 0.45, 0.45, 'mon', 1.0); if (i === 5) potted(g, l.x1 - 0.45, HD - 0.45, 'mon', 1.1); },
-  /* 正面：L0 是大門，其他是大窗；上面有招牌，外面有遮陽棚 */
+    if (i === 0) potted(g, l.x0 + 0.34, 0.36, 'tree', 1.05, '#e3b04f'); if (i === 1) potted(g, l.x0 + 2.5, 0.34, 'mon', 0.8); if (i === 2) potted(g, l.x1 - 0.45, 0.45, 'mon', 1.0); if (i === 5) potted(g, l.x1 - 0.45, HD - 0.45, 'mon', 1.1); },
+  /* 正面：都是大窗（客人只從本店的門進出）；上面有招牌，外面有遮陽棚。
+     第一塊以前是第二個大門，light3.bin 的光是照那時候的形狀算的，所以 hf0 不動，中間那段由 hw 補成窗戶 */
   hf(g, i) { const l = LOT(i), c = l.x0 + 2.5, W = [[l.x0 + 0.25, i ? l.x1 - 0.25 : c - 1.2]]; if (!i) W.push([c + 1.2, l.x1 - 0.25]); wl(g, l.x0, l.x1, 2.16, RH, -0.1, 0); wl(g, l.x0, l.x0 + 0.25, 0, 2.16, -0.1, 0); wl(g, l.x1 - 0.25, l.x1, 0, 2.16, -0.1, 0);
     for (const [a, b] of W) { wl(g, a, b, 0, 0.42, -0.1, 0); g.wood.box((a + b) / 2, 0.42, -0.01, b - a, 0.035, 0.24, HK.rail, { r: 0.004 }); g.wood.box((a + b) / 2, 2.1, -0.05, b - a, 0.07, 0.11, K.whi, { r: 0.004 }); const n = Math.max(1, Math.round((b - a) / 1.15)); for (let k = 0; k <= n; k++) g.wood.box(clamp(a + (b - a) * k / n, a + 0.03, b - 0.03), 0.45, -0.05, 0.06, 1.66, 0.1, K.whi, { r: 0.004 }); g.gloss.box((a + b) / 2, 0, -0.108, b - a + 0.02, 0.42, 0.016, HK.teal, { r: 0 }); }
     if (!i) { for (const s of [-1, 1]) g.wood.box(c + s * 1.14, 0, -0.05, 0.11, 2.16, 0.12, K.whi, { r: 0.004 }); g.wood.box(c, 2.1, -0.05, 2.2, 0.08, 0.12, K.whi, { r: 0.004 }); }
     { const W2 = i ? 4.3 : 3.5; push(c + (i ? 0 : 0.35), i ? 2.52 : 2.55, -0.19, Math.PI); g.wood.box(0, 0, 0, W2, i ? 0.66 : 0.56, 0.06, K.walD, { r: 0.01 }); g.print.quad(0, i ? 0.33 : 0.28, 0.032, W2 - 0.2, (W2 - 0.2) * 140 / 940, AT2.m['sign' + i]); pop(); } /* 第一塊緊貼本店的直式招牌，左邊兩格不做遮陽棚 */ for (let k = i ? 0 : 2; k < 10; k++) { push(l.x0 + 0.25 + k * 0.5, 2.44, -0.1, 0, -0.42); g.cloth.box(0, 0, -0.39, 0.5, 0.012, 0.78, k % 2 ? HK.cream : HK.red, { r: 0, step: 0.2 }); pop(); g.cloth.box(l.x0 + 0.25 + k * 0.5, 2.03, -0.815, 0.44, 0.1, 0.012, k % 2 ? HK.cream : HK.red, { r: 0 }); }
     push(c + (i ? 0.9 : 1.62), 1.35, -0.045, Math.PI); g.print.quad(0, 0, 0.012, 0.42, 0.566, AT2.m[['po1', 'po0', 'po2'][i]]); pop(); if (i) { for (let k = 0; k < 6; k++) { push(c - 1.7 + k * 0.42 + (k > 2 ? 0.9 : 0), 0.455, -0.02, Math.PI + rr(-0.3, 0.3)); mod(g, k % 2 ? 'teddy' : 'plush' + k % 3, { c: K.cute[(k * 3 + i) % 7], s: k % 2 ? 0.75 : 1.2 }); pop(); } } },
+  hw(g) { const c = HX + 2.5; wl(g, c - 1.2, c + 1.2, 0, 0.42, -0.1, 0.012); g.wood.box(c, 0.42, -0.01, 2.4, 0.035, 0.24, HK.rail, { r: 0.004 }); g.wood.box(c, 0.45, -0.05, 0.06, 1.66, 0.1, K.whi, { r: 0.004 }); g.gloss.box(c, 0, -0.1085, 2.42, 0.42, 0.017, HK.teal, { r: 0 }); },
   /* 後牆 */
   hb(g, i) { const l = LOT(i), z = l.z1; wl(g, l.x0, l.x1 + 0.1, 0, RH, z, z + 0.1); push((l.x0 + l.x1) / 2, 0, z, Math.PI); dado(g, -2.5, 2.5); DECO[i](g); pop(); },
   /* 左邊界（畫面左側）的牆 */
@@ -74,7 +76,7 @@ const PIECE = {
   ht(g, i) { const l = LOT(i), x0 = i ? l.x0 : 7.45; g.tile.box((x0 + l.x1) / 2, -0.079, -0.95, l.x1 - x0, 0.075, 1.7, col('#c9c5bb'), { r: 0.012, step: 0.24 }); const px = i ? [l.x0 + 0.4, l.x1 - 0.4] : [l.x0 + 1.0, l.x1 - 0.75]; for (const x of px) { push(0, 0, -0.32); potted(g, x, 0, R() < 0.5 ? 'tree' : 'pot', 0.95, pk(['#d98a6a', '#e9e2d4', '#7f9f8c'])); pop(); } if (i) { g.wood.box(l.x0 + 2.5, 0.36, -0.5, 1.5, 0.045, 0.36, HK.oak, { r: 0.008 }); for (const s of [-1, 1]) g.wood.box(l.x0 + 2.5 + s * 0.62, 0, -0.5, 0.05, 0.36, 0.32, K.walD, { r: 0.004 }); } } };
 const lampAt = i => { const l = LOT(i), o = [], d = l.z1 - l.z0; for (const x of [1.35, 3.65]) for (const z of i < 3 ? [0.2, 0.5, 0.8] : [0.27, 0.73]) o.push([l.x0 + x, l.z0 + z * d]); return o; };
 /* 買了 n 塊地的時候，要有哪些東西 */
-const pieces = n => { const o = n ? ['hl', 'hd'] : []; for (let i = 0; i < n; i++) { o.push('hi' + i, 'hc' + i); if (i < 3) o.push('hf' + i, 'ht' + i); if (i > 2 || n <= i + 3) o.push('hb' + i); if (i < 3 ? Math.min(n, 3) === i + 1 : n === i + 1) o.push('hr' + i); } if (n > 3) o.push('hk'); if (n > 1) o.push('hp1'); if (n > 2) o.push('hp2'); return o; };
+const pieces = n => { const o = n ? ['hl', 'hd'] : []; for (let i = 0; i < n; i++) { o.push('hi' + i, 'hc' + i); if (i < 3) o.push('hf' + i, 'ht' + i); if (!i) o.push('hw0'); if (i > 2 || n <= i + 3) o.push('hb' + i); if (i < 3 ? Math.min(n, 3) === i + 1 : n === i + 1) o.push('hr' + i); } if (n > 3) o.push('hk'); if (n > 1) o.push('hp1'); if (n > 2) o.push('hp2'); return o; };
 
 /* ---- 貨架：原點在地面中央，正面朝 +z ---- */
 const crateW = (g, x, y, z, w, h, d, lip, c = HK.oak) => crate(g.wood, x, y, z, w, h, d, c, 0.016, { lip });
@@ -149,6 +151,17 @@ function softLight(g, a, b, q) {
 }
 /* 從 light3.bin 填一塊網格的光；sec 是「買了幾塊地」或 's'（貨架） */
 function hallLight(g, sec, name, k = 1) { const n = g.attributes.position.count, e = HL.h && HL.h[sec] && HL.h[sec][name], a = new Uint8Array(n * 3), b = new Uint8Array(n * 3), q = Math.sqrt(k); if (e && e[1] === n) for (let i = 0, o = e[0]; i < n; i++, o += 6) for (let c = 0; c < 3; c++) { a[i * 3 + c] = Math.min(255, HL.d[o + c] * q); b[i * 3 + c] = Math.min(255, HL.d[o + 3 + c] * q); } else softLight(g, a, b, q); g.setAttribute('lD', new T.BufferAttribute(a, 3, true)); g.setAttribute('lN', new T.BufferAttribute(b, 3, true)); }
+/* light3.bin 裡沒有 hw0：照同一面牆上最近、朝向一樣的那一點 */
+function sideLight(m) {
+  const f = HM.hf0.children.find(q => q.name === m.name.replace('hw0', 'hf0')).geometry.attributes, g = m.geometry, p = g.attributes.position, u = g.attributes.normal, n = p.count, a = new Uint8Array(n * 3), b = new Uint8Array(n * 3);
+  for (let i = 0; i < n; i++) { let k = 0, bd = 1e9; for (let j = 0; j < f.position.count; j++) { const d = 4 * Math.abs(p.getY(i) - f.position.getY(j)) + 4 * Math.abs(p.getZ(i) - f.position.getZ(j)) + 0.2 * Math.abs(p.getX(i) - f.position.getX(j)) + 9 * (1 - u.getX(i) * f.normal.getX(j) - u.getY(i) * f.normal.getY(j) - u.getZ(i) * f.normal.getZ(j)); if (d < bd) { bd = d; k = j; } } for (let c = 0; c < 3; c++) { a[i * 3 + c] = f.lD.array[k * 3 + c]; b[i * 3 + c] = f.lN.array[k * 3 + c]; } }
+  g.setAttribute('lD', new T.BufferAttribute(a, 3, true)); g.setAttribute('lN', new T.BufferAttribute(b, 3, true));
+}
+/* 光是門口還有踏墊的時候算的，墊子底下的地板是黑的：用前後兩排的亮度補 */
+function matGone(g) {
+  const p = g.attributes.position, un = i => Math.abs(p.getX(i) - HX - 2.5) < 0.72 && p.getZ(i) > 0.3 && p.getZ(i) < 0.95;
+  for (let i = 0; i < p.count; i++) if (un(i)) for (const a of [g.attributes.lD.array, g.attributes.lN.array]) for (let c = 0; c < 3; c++) { let s = 0, w = 0; for (let j = 0; j < p.count; j++) if (!un(j) && p.getZ(j) < 1.1 && Math.abs(p.getX(j) - p.getX(i)) < 0.02) { const k = 1 / (0.05 + Math.abs(p.getZ(j) - p.getZ(i))); s += a[j * 3 + c] * k; w += k; } if (w) a[i * 3 + c] = s / w; }
+}
 const hallProbe = (x, z, out) => { const p = HL.h && HL.h[lots()] && HL.h[lots()].probe; if (!p) return probeIn(PR, clamp(x - 6, 0.5, 5.5), z, out); probeIn({ nx: HL.nx, nz: HL.nz, x0: HL.x0, z0: HL.z0, s: HL.s, d: HL.d.subarray(p[0]) }, x, z, out); };
 
 /* ---- 蓋起來 ---- */
@@ -180,18 +193,18 @@ const LOTP = [5000, 14000, 32000, 62000, 105000, 160000];
 /* 擋陽光用的盒子（看不見，只留影子） */
 function hallShade(n) {
   if (HL.sh) { scene.remove(HL.sh); HL.sh.traverse(m => m.geometry && m.geometry.dispose()); } const G = HL.sh = new T.Group(); scene.add(G); if (!n) return; const inv = HL.inv || (HL.inv = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })), bx = (x0, x1, y0, y1, z0, z1) => { const m = new T.Mesh(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), inv); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.castShadow = true; G.add(m); };
-  for (let i = 0; i < n; i++) { const l = LOT(i); bx(l.x0, l.x1, RH, RH + 0.06, l.z0 - 0.1, l.z1 + 0.1); if (i > 2) continue; bx(l.x0, l.x1, 2.1, RH, -0.1, 0); bx(l.x0, l.x0 + 0.28, 0, 2.2, -0.1, 0); bx(l.x1 - 0.28, l.x1, 0, 2.2, -0.1, 0); const c = l.x0 + 2.5; if (i) { bx(l.x0, l.x1, 0, 0.45, -0.1, 0); for (const s of [-1, 0, 1]) bx(c + s * 1.12 - 0.03, c + s * 1.12 + 0.03, 0.45, 2.1, -0.1, 0); } else { bx(l.x0, c - 1.09, 0, 0.45, -0.1, 0); bx(c + 1.09, l.x1, 0, 0.45, -0.1, 0); for (const s of [-1, 1]) bx(c + s * 1.14 - 0.06, c + s * 1.14 + 0.06, 0, 2.1, -0.1, 0); bx(c - 1.09, c + 1.09, 0, 2.1, -0.1, -0.05); } } const X = hallX(n); bx(X, X + 0.1, 0, RH, 0, n > 5 ? HD : RD); }
+  for (let i = 0; i < n; i++) { const l = LOT(i); bx(l.x0, l.x1, RH, RH + 0.06, l.z0 - 0.1, l.z1 + 0.1); if (i > 2) continue; bx(l.x0, l.x1, 2.1, RH, -0.1, 0); bx(l.x0, l.x0 + 0.28, 0, 2.2, -0.1, 0); bx(l.x1 - 0.28, l.x1, 0, 2.2, -0.1, 0); const c = l.x0 + 2.5; bx(l.x0, l.x1, 0, 0.45, -0.1, 0); for (const s of [-1, 0, 1]) bx(c + s * 1.12 - 0.03, c + s * 1.12 + 0.03, 0.45, 2.1, -0.1, 0); } const X = hallX(n); bx(X, X + 0.1, 0, RH, 0, n > 5 ? HD : RD); }
 /* 牆、柱子、盆栽會擋路 */
 function hallSolids(n) {
-  const o = [], s = (x0, z0, x1, z1) => o.push({ x0, z0, x1, z1, hall: 1 }); if (!n) return o; s(6.38, -0.1, HX + 0.02, DW.a + 0.02); s(6.38, DW.b - 0.02, HX + 0.02, n > 3 ? HD + 0.1 : RD + 0.1); const X = hallX(n); s(X, -0.1, X + 0.2, HD); for (let i = 0; i < Math.min(3, n); i++) { const l = LOT(i); if (i) s(l.x0, -0.2, l.x1, 0); else { s(l.x0, -0.2, DX - 0.62, 0); s(DX + 0.62, -0.2, l.x1, 0); } if (n <= i + 3) s(l.x0 - 0.1, RD, l.x1 + 0.1, RD + 0.2); } for (let i = 3; i < n; i++) { const l = LOT(i); s(l.x0, HD, l.x1 + 0.1, HD + 0.2); if (n === i + 1) s(l.x1, RD, l.x1 + 0.2, HD); }
+  const o = [], s = (x0, z0, x1, z1) => o.push({ x0, z0, x1, z1, hall: 1 }); if (!n) return o; s(6.38, -0.1, HX + 0.02, DW.a + 0.02); s(6.38, DW.b - 0.02, HX + 0.02, n > 3 ? HD + 0.1 : RD + 0.1); const X = hallX(n); s(X, -0.1, X + 0.2, HD); for (let i = 0; i < Math.min(3, n); i++) { const l = LOT(i); s(l.x0, -0.2, l.x1, 0); if (n <= i + 3) s(l.x0 - 0.1, RD, l.x1 + 0.1, RD + 0.2); } for (let i = 3; i < n; i++) { const l = LOT(i); s(l.x0, HD, l.x1 + 0.1, HD + 0.2); if (n === i + 1) s(l.x1, RD, l.x1 + 0.2, HD); }
   s(HX + 0.16, 0.18, HX + 0.52, 0.54); if (n > 1) { s(HX + LW - 0.15, RD - 0.15, HX + LW + 0.15, RD + 0.15); s(HX + LW + 2.32, 0.1, HX + LW + 2.68, 0.52); } if (n > 2) { s(HX + LW * 2 - 0.15, RD - 0.15, HX + LW * 2 + 0.15, RD + 0.15); s(HX + 14.36, 0.26, HX + 14.74, 0.64); } if (n > 5) s(HX + 14.34, HD - 0.66, HX + 14.76, HD - 0.24); return o;
 }
-let hallDoor = null;
+let hallWin = null;
 function applyHall() {
   const n = lots(); plotSign(); if (HL.cfg !== n) {
-    const on = pieces(n); for (const k in HM) if (!on.includes(k)) HM[k].on = false; for (const k of on) { const G = makePiece(k); if (!G.parent) scene.add(G); G.on = true; for (const m of G.children) if (m.bake) hallLight(m.geometry, n, m.name); } HL.cfg = n; hallShade(n);
-    if (n && !hallDoor) { hallDoor = new T.Group(); scene.add(hallDoor); const s0 = seed; seed = 77; leafs(DX, hallDoor); seed = s0; for (let i = 0; i < 3; i++) { const l = LOT(i), q = new T.Mesh(new T.PlaneGeometry(LW - 0.5, 1.66), GLASS()), G = q.lot = i; q.position.set(l.x0 + 2.5, 1.28, -0.05); q.material = q.material.clone(); q.material.side = 2; q.renderOrder = 5; if (!i) { q.scale.x = 1.05 / 4.5; q.position.x = l.x0 + 0.775; const r = q.clone(); r.lot = 0; r.position.x = l.x1 - 0.775; hallDoor.add(r); } hallDoor.add(q); } HL.sb = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: haloT(), color: 0x04120e, opacity: 0.7 })); HL.sb.rotation.x = -HP; scene.add(HL.sb); }
-    if (hallDoor) hallDoor.children.forEach(q => { if (q.lot !== undefined) q.on = q.lot < n; }); if (HL.sb) { const X = hallX(n), z = n > 3 ? HD : RD; HL.sb.visible = n > 0; HL.sb.scale.set((X - HX) * 1.5 + 2, z * 1.5 + 2, 1); HL.sb.position.set((X + HX) / 2, -0.077, z / 2); }
+    const on = pieces(n); for (const k in HM) if (!on.includes(k)) HM[k].on = false; for (const k of on) { const G = makePiece(k); if (!G.parent) scene.add(G); G.on = true; for (const m of G.children) if (m.bake) { if (k === 'hw0') sideLight(m); else hallLight(m.geometry, n, m.name); if (m.name === 'hi0/tile') matGone(m.geometry); } } HL.cfg = n; hallShade(n);
+    if (n && !hallWin) { hallWin = new T.Group(); scene.add(hallWin); for (let i = 0; i < 3; i++) { const l = LOT(i), q = new T.Mesh(new T.PlaneGeometry(LW - 0.5, 1.66), GLASS()); q.lot = i; q.position.set(l.x0 + 2.5, 1.28, -0.05); q.material = q.material.clone(); q.material.side = 2; q.renderOrder = 5; hallWin.add(q); } HL.sb = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: haloT(), color: 0x04120e, opacity: 0.7 })); HL.sb.rotation.x = -HP; scene.add(HL.sb); }
+    if (hallWin) hallWin.children.forEach(q => { if (q.lot !== undefined) q.on = q.lot < n; }); if (HL.sb) { const X = hallX(n), z = n > 3 ? HD : RD; HL.sb.visible = n > 0; HL.sb.scale.set((X - HX) * 1.5 + 2, z * 1.5 + 2, 1); HL.sb.position.set((X + HX) / 2, -0.077, z / 2); }
     // 開門洞；切割墊上那幾樣大文具讓出位置
     if (!HX_.cut) { const pick = (n, k, f) => { const b = GB[n][k], m = GR[n].children.find(q => q.name === n + '/' + k), x = []; for (let i = 0; i < b.x.length; i += 3) { const c = [0, 1, 2].map(q => (b.p[b.x[i] * 3 + q] + b.p[b.x[i + 1] * 3 + q] + b.p[b.x[i + 2] * 3 + q]) / 3); if (!f(c)) x.push(b.x[i], b.x[i + 1], b.x[i + 2]); } return [m.geometry, m.geometry.index, new T.Uint32BufferAttribute(x, 1)]; }, hole = c => c[0] > 6.2 && c[1] < DW.h + 0.45 && c[2] > DW.a - 0.05 && c[2] < DW.b + 0.12, off = c => c[0] > 7.3 || (c[0] > 6.7 && c[2] < -1.0 && c[1] > 0.3); HX_.cut = [pick('r', 'wall', c => hole(c) && c[1] < DW.h), ...['paper'].map(k => pick('u_cards', k, hole)), ...['wood', 'gloss', 'metal'].map(k => pick('ext', k, off))]; }
     for (const [g, full, cut] of HX_.cut) g.setIndex(n ? cut : full);
@@ -200,6 +213,6 @@ function applyHall() {
 const HX_ = { cut: null };
 /* 鏡頭在哪一邊，就收起擋住視線的牆 */
 function cullHall(q, out) {
-  const n = lots(), low = q.y < RH; for (const k in HM) { const G = HM[k]; if (!G.on) { G.visible = false; continue; } const t = k[1], i = +k[2] || 0, l = LOT(i); G.visible = t === 'c' ? low && !out : t === 'f' ? q.z > -0.02 || out : t === 'b' ? q.z < l.z1 && !out : t === 'r' ? q.x < l.x1 && (!out || i < 3) : t === 'l' ? q.x > HX && !out : t === 'k' ? q.x > HX && !out : t === 'd' ? !out : true; }
-  if (hallDoor) { hallDoor.visible = n > 0 && (q.z > -0.02 || out); hallDoor.children.forEach(m => { if (m.on !== undefined) m.visible = m.on; }); } if (PLOT.g) PLOT.g.visible = PLOT.on && !S.vent; SHM.forEach((m, i) => m.visible = (!out || S.st === 'title') && !(GH && !GH.dec && GH.i === i)); /* 正在搬的那座拿在手上，原地的不要畫 */ if (HL.sh) HL.sh.visible = n > 0;
+  const n = lots(), low = q.y < RH; for (const k in HM) { const G = HM[k]; if (!G.on) { G.visible = false; continue; } const t = k[1], i = +k[2] || 0, l = LOT(i); G.visible = t === 'c' ? low && !out : t === 'f' || t === 'w' ? q.z > -0.02 || out : t === 'b' ? q.z < l.z1 && !out : t === 'r' ? q.x < l.x1 && (!out || i < 3) : t === 'l' ? q.x > HX && !out : t === 'k' ? q.x > HX && !out : t === 'd' ? !out : true; }
+  if (hallWin) { hallWin.visible = n > 0 && (q.z > -0.02 || out); hallWin.children.forEach(m => { if (m.on !== undefined) m.visible = m.on; }); } if (PLOT.g) PLOT.g.visible = PLOT.on && !S.vent; SHM.forEach((m, i) => m.visible = (!out || S.st === 'title') && !(GH && !GH.dec && GH.i === i)); /* 正在搬的那座拿在手上，原地的不要畫 */ if (HL.sh) HL.sh.visible = n > 0;
 }

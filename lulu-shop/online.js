@@ -58,8 +58,8 @@ function webPack(dt) {
 function webShip(o, a) {
   D.oq = D.oq.filter(q => q !== o); const z = zs().find(z => pzKey(z) === o.k), t = webAt(), f = webFace(), lv = webLv(); let v = z === undefined ? 0 : PRICE[z] * o.n;
   /* 順便買的，寄出時架上有才放進去，沒有就算了，不會卡住訂單 */
-  for (const k of o.x || []) { const q = webZ(k, 1); if (q === undefined) continue; S.stock[q]--; v += PRICE[q]; D.oa = (D.oa || 0) + 1; if (ALBZ[q]) albGain(ALBZ[q], boon(ALBZ[q]), t); chipsN(); tipOnce('webx', `網路客人順便多買了${goodName(k)}`); }
-  earn(v); D.ow = (D.ow || 0) + 1; D.oi = (D.oi || 0) + v; S.web.n = (S.web.n || 0) + 1; a.happy = 0.7; Snd.drawer(); pow({ x: t.x + Math.sin(f) * 0.4, y: 1.25, z: t.z + Math.cos(f) * 0.4 }, '寄出 +' + cash(v)); if (z !== undefined && ALBZ[z]) albGain(ALBZ[z], boon(ALBZ[z]) * o.n, t); WB.n = WB.n % 8 + 1; webPile(); if (webLv() > lv) { D.ou = webLv(); snd('webUp', () => Snd.find()); toast(`網店 ${webLv()} 級了！今晚可以上架 ${webMax()} 種`, 3000); } goals();
+  for (const k of o.x || []) { const q = webZ(k, 1); if (q === undefined) continue; S.stock[q]--; v += PRICE[q]; D.oa = (D.oa || 0) + 1; if (ALBZ[q]) albGain(ALBZ[q], boon(ALBZ[q])); chipsN(); tipOnce('webx', `網路客人順便多買了${goodName(k)}`); }
+  earn(v); D.ow = (D.ow || 0) + 1; D.oi = (D.oi || 0) + v; S.web.n = (S.web.n || 0) + 1; a.happy = 0.7; Snd.drawer(); goldPop({ x: t.x + Math.sin(f) * 0.4, z: t.z + Math.cos(f) * 0.4 }, v); if (z !== undefined && ALBZ[z]) albGain(ALBZ[z], boon(ALBZ[z]) * o.n); WB.n = WB.n % 8 + 1; webPile(); if (webLv() > lv) { D.ou = webLv(); snd('webUp', () => Snd.find()); toast(`網店 ${webLv()} 級了！今晚可以上架 ${webMax()} 種`, 3000); } goals();
 }
 /* 打烊：沒包完的取消 */
 function webClose() { const l = D.oq || []; if (!l.length) return; for (const o of l) if (o.s && S.stock[o.z] !== undefined) S.stock[o.z] = Math.min(cap(), S.stock[o.z] + o.n); D.ox = l.length; rep(-0.03 * Math.min(5, l.length)); D.oq = []; }
