@@ -12,6 +12,7 @@
 | 衣服、鞋子、帽子、手上的東西、圍裙 | 改 `wear.py`，再跑 `python animals.py` | `../animals.bin` |
 | 桌布、公仔、植物等小擺設 | `python props.py` | `../props.bin` |
 | 左邊小房間的擺設、布包、馬克杯 | `python room.py` | `../room.bin` |
+| 擺飾「休息角落」（Kenney 的 Furniture Kit，CC0，原檔在 `kenney/`） | `python kenney.py` | `../rest.js` |
 | 新賣場的商品（零食、鉛筆盒、書包、雨傘、玩偶） | `python goods.py` | `../goods.bin` |
 | 店裡的光（搬動過家具就要重算） | `node export.js <資料夾>`，再 `python bake.py <資料夾> 160` | `../light.bin` |
 | 左邊小房間的光（`../room.js` 改過就要重算） | 先跑同一個 `export.js`，再 `python bake.py <資料夾> 112 room` | `../light2.bin` |
